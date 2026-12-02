@@ -12,12 +12,12 @@ Tarih: 02.12.2026 · Değerlendiren: Antigravity (Claude)
 | Fikir ve ürün odağı | Güçlü |
 | Güvenlik tasarımı (sim'e yazmama) | Çok iyi |
 | Checklist doğruluğu / yanlış onay koruması | İyi tasarım, kanıt kısmen |
-| Canlı uçuş kanıtı | **Zayıf nokta** |
+| Canlı uçuş kanıtı | **Orta**: PMDG 737 ve iFly 12/12, Fenix kısmi. 0.6.x ile tekrarlanmadı |
 | Kod organizasyonu | Orta (büyük dosyalar) |
 | Test | Kapsamlı ama tek dosyada |
 | Dağıtım ve hukuki durum | Açık riskler var |
 
-Kısa hüküm: Mühendislik disiplini beklenenden iyi. En büyük açık, **tasarım ile canlı uçuş kanıtı arasındaki fark**.
+Kısa hüküm: Mühendislik disiplini beklenenden iyi. En büyük açık, **eski sürümlerde alınan canlı kanıtın 0.6.9 ile ve gerçek pilot temposuyla tekrarlanmamış olması**.
 
 ---
 
@@ -31,7 +31,12 @@ Kısa hüküm: Mühendislik disiplini beklenenden iyi. En büyük açık, **tasa
 - **Uçak kapsamı geniş:** Fenix, FBW, iniBuilds, FSLabs, ToLiss, PMDG 737/777, iFly.
 
 ### Riskler ve eksikler
-1. **Canlı kanıt çok az.** Belgelere göre canlı sınanmış olan: 777 ve A350 (0.6.6'da), LTFJ'de A330 yalnız `Parked` evresi ve sinyal okuma (0.6.8). `docs/UYUMLULUK.md` "tam uçuş ve anahtar konumu karşılaştırması açık" diyor. Yani Fenix, FBW ve 737 için yazılan eşlemelerin çoğu uçuşta kanıtlanmış değil. Pilot "otomatik mod"a güvenmeden önce Sinyal testini kendisi yapmalı. Bu README'de açıkça yazılmalı (yazıldı, ama öne çıkarılabilir).
+1. **Canlı kanıt var ama kapsamı dar ve sonradan değişen koda bağlı.** Belgelere göre (`UYUMLULUK.md`, `docs/simtest/*`):
+   - **PMDG 737-800 (29.11):** 12 listenin 12'si canlıda geldi, 5–12 arası tek kesintisiz uçuşta (LTFM). Veri yayını, window heat, APU, kemer, iniş takımı canlı geçti.
+   - **iFly 737 MAX 8:** 12/12 liste, GSX geri itme, pas geçme, park geçişi canlı kaydedildi (0 telemetri uyuşmazlığı).
+   - **Fenix A320 (29.11, 0.4.2):** Cockpit preparation (180 sn), Before start, After start sırası canlı geçti. İkinci denemede park yerinden pist başına taksi başarılı. Taxi, Line up, Approach, Landing, After landing, Parking ve Securing bu kayıtlarda "denenmedi". Fenix iniş takımı okuması **hatalıydı** (kayıtta yakalanmış).
+   - **Kalan boşluklar:** Bu testler eski sürümlerde (0.4.x) yapıldı. 0.6.x'te Fenix ve 737 için yeni tam uçuş yok. Testler `SimPilot` ile yapay uçuşla ve **"Yalnız oku"** modunda yürütüldü, yani madde cevapları ve ses uçuşta sınanmadı. Fiziksel mikrofon ve joystick açık. Fenix tam uçuş listesi, iniBuilds A320neo V2 ve FlyByWire için canlı senaryo yok.
+   Sonuç: "kanıt yok" değil, **"kanıt var, güncel sürümle ve gerçek pilot temposuyla tekrarlanmalı"**. Test araçları (`SimKumanda`, `SimPilot`) simülatöre yazıyor ama uygulama paketine girmiyor.
 2. **Profillerde `verifiedOn` boş.** Dosyalardaki `verifiedOn` listeleri boş. Doğrulama kullanıcının yerel ayarında tutuluyor. Bu mantıklı, ama deponun "kim neyi doğruladı" bilgisi taşımaması paylaşılan güveni engelliyor. Doğrulanan eşlemeleri profile geri aktaran bir akış faydalı olur.
 3. **Yalnız İngilizce ses.** Türk pilot için doğal ama yabancı kullanıcı için sorun yok. Türkçe arayüz var, komutlar yok. Beklenti açık yazılmış.
 4. **Tanıma oranı.** Belgeye göre bağlamsal gramerle 137/143 madde cevabı doğru. Yani yaklaşık %4 kaçırma. Gerçek uçuşta kabin gürültüsü ve gerçek mikrofonla ölçülmemiş ("gerçek mikrofon doğrulaması açık").
@@ -74,7 +79,7 @@ Kısa hüküm: Mühendislik disiplini beklenenden iyi. En büyük açık, **tasa
 
 | # | İş | Etki | Çaba |
 |---|---|---|---|
-| 1 | Fenix A320 ve PMDG 737 ile **tam uçuş** canlı test + Sinyal testi, sonuçları `UYUMLULUK.md`'ye yaz | Çok yüksek | Orta |
+| 1 | Fenix A320 tam uçuş (Taxi→Securing) ve PMDG 737 / iFly için **0.6.9 ile tekrar** canlı test, "Yalnız oku" yerine Otomatik modda, sonuçları `UYUMLULUK.md`'ye yaz | Yüksek | Orta |
 | 2 | `global.json`'a `rollForward` ekle, SDK 10'u bu makineye kur | Yüksek | Düşük |
 | 3 | `CODEX_ILERLEME.md`'ye 0.6.8 ve 0.6.9 girişlerini ekle | Orta | Düşük |
 | 4 | Testleri xUnit'e taşı ve GitHub Actions ile otomatik çalıştır | Yüksek | Orta |
