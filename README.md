@@ -43,6 +43,17 @@ CheckerenList, simülatörde uçarken yanında oturan bir yardımcı pilot gibi 
 
 Paket .NET 10 çalışma zamanını, tüm uçak profillerini, Vosk ses tanıma modelini ve 222 Eren ses kaydını içerir. Ayrı bir kurulum gerekmez. Ayrıntılı kullanım: [Kılavuz (PDF)](docs/CheckerenList_Kilavuz.pdf).
 
+### 🛡️ Windows uyarısı ve dosya doğrulama
+
+CheckerenList henüz **kod imzalı değildir** (imza sertifikası ücretlidir). Bu yüzden Windows SmartScreen ilk açılışta "Windows bilgisayarınızı korudu" ya da "bilinmeyen yayımcı" uyarısı verebilir, bazı antivirüsler yanlış alarm üretebilir. Bu, imzasız her programda görülür ve programın zararlı olduğu anlamına gelmez. Kaynak kod bu depoda açıktır.
+
+İndirdiğin arşivin bozulmadığını ve bizim yayınladığımız dosya olduğunu şöyle doğrularsın. Arşivle birlikte yayınlanan `.sha256` dosyasındaki değeri karşılaştır:
+
+```powershell
+Get-FileHash .\CheckerenList-0.6.9.rar -Algorithm SHA256
+```
+
+Çıkan değer `CheckerenList-0.6.9.rar.sha256` içindekiyle **aynı değilse** dosyayı çalıştırma. Açarken: **Ek bilgi → Yine de çalıştır**.
 ## ✨ Özellikler
 
 | | Özellik | Ne yapar |
