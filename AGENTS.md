@@ -15,7 +15,8 @@ Depoya **her yükleme (commit/push) öncesi** `README.md` kontrol edilir ve gere
 - **Görseller:** arayüz belirgin değiştiyse `docs/images/` altındaki ekran görüntüleri yenilenir.
   Görsel ekleme kuralları: PNG, en çok ~1100 px genişlik, anlamlı dosya adı, README'de `alt` metni ve alt yazı.
   Ekran görüntüsünde **kişisel bilgi** (kullanıcı adı, yerel yol, SimBrief ID, e-posta) olmamalıdır.
-- README **modern, detaylı ve Türkçe** kalır: ortalanmış başlık, rozetler, tablolar, mermaid şeması,
+- README'nin **en üstü iki dillidir**: önce sade İngilizce (# 🇬🇧 English: nedir, ne gerekir, kurulum), sonra Türkçe (# 🇹🇷 Türkçe). Hiçbir şey bilmeyen biri ilk ekranda ne olduğunu ve nasıl kurulacağını anlamalıdır. İki bölüm birbirine denk tutulur, biri değişince diğeri de güncellenir. Ayrıntılı bölümler Türkçe kalır.
+- README **modern, detaylı** kalır: ortalanmış başlık, rozetler, tablolar, mermaid şeması,
   `> [!NOTE]` / `> [!IMPORTANT]` uyarı blokları ve emoji başlıklarıyla. Bu düzeni bozma, genişlet.
 - Uzun sürüm notları README'ye yazılmaz: `docs/CODEX_ILERLEME.md` ve `docs/UYUMLULUK.md` içine yazılır,
   README yalnız bunlara bağlantı verir.
@@ -45,4 +46,4 @@ Depoya **her yükleme (commit/push) öncesi** `README.md` kontrol edilir ve gere
 
 ## 5. Dil
 
-- Kullanıcıya yanıtlar, belgeler ve README **Türkçe** yazılır. Kod tanımlayıcıları ve standart teknik terimler olduğu gibi kalır.
+- Kullanıcıya yanıtlar, belgeler ve README'nin ayrıntılı kısmı **Türkçe**, giriş kısmı İngilizce + Türkçe yazılır. Kod tanımlayıcıları ve standart teknik terimler olduğu gibi kalır.

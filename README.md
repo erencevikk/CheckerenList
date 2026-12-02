@@ -2,36 +2,103 @@
 
 <img src="assets/wordmark.svg" alt="CheckerenList" width="380">
 
-### Sanal pilotun yanında oturan, uçağa özel checklisti doğru zamanda okuyan ücretsiz yardımcı pilot
+### 🇬🇧 A free co-pilot that reads your flight sim checklists · 🇹🇷 Uçuş simülatörü için ücretsiz yardımcı pilot
 
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.6.9-00E5FF?style=for-the-badge&labelColor=0A0E17)
-![Platform](https://img.shields.io/badge/Windows-x64-0A0E17?style=for-the-badge&logo=windows&logoColor=00E5FF)
-![.NET](https://img.shields.io/badge/.NET-10_LTS-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![Version](https://img.shields.io/badge/version-0.6.9-00E5FF?style=for-the-badge&labelColor=0A0E17)
+![Windows](https://img.shields.io/badge/Windows-10%2F11_x64-0A0E17?style=for-the-badge&logo=windows&logoColor=00E5FF)
 ![MSFS](https://img.shields.io/badge/MSFS-2020_%7C_2024-1E293B?style=for-the-badge)
 ![X-Plane](https://img.shields.io/badge/X--Plane-12-1E293B?style=for-the-badge)
-![Çevrimdışı](https://img.shields.io/badge/internet-gerekmez-22C55E?style=for-the-badge)
-![Salt okunur](https://img.shields.io/badge/sim''e%20yazmaz-salt%20okunur-22C55E?style=for-the-badge)
-![Lisans](https://img.shields.io/badge/lisans-GPL--3.0-blue?style=for-the-badge)
+![Offline](https://img.shields.io/badge/offline-no_internet_needed-22C55E?style=for-the-badge)
+![Read only](https://img.shields.io/badge/read--only-never_writes_to_the_sim-22C55E?style=for-the-badge)
+![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 
-**[Hızlı başlangıç](#-hızlı-başlangıç) · [Özellikler](#-özellikler) · [Desteklenen uçaklar](#️-desteklenen-uçaklar) · [Sesli kullanım](#️-sesli-kullanım) · [Mimari](#️-mimari) · [Geliştirme](#️-geliştirme) · [Yol haritası](#️-yol-haritası)**
+**🇬🇧 [English](#-english) · 🇹🇷 [Türkçe](#-türkçe)**
 
 </div>
 
 ---
 
+<div align="center">
+<img src="docs/images/checklist.png" alt="CheckerenList checklist screen / Checklist ekranı" width="860">
+<br><sub>The checklist screen. / Checklist ekranı. (Screenshot from an older version / eski sürümden ekran görüntüsü.)</sub>
+</div>
+
+---
+
+# 🇬🇧 English
+
+## What is it?
+
+You fly a plane in **Microsoft Flight Simulator** or **X-Plane**. Before start, before takeoff, before landing, real pilots run checklists. **CheckerenList does this with you, like a co-pilot sitting next to you.**
+
+1. It **watches the sim** and knows what you are doing (parked, taxiing, taking off, landing…).
+2. At the right moment it **starts the right checklist** for your aircraft and **reads each item aloud**.
+3. It **checks the cockpit by itself** (for example, "Beacon: ON?") and tells you if something is wrong.
+4. If it cannot check an item, **you confirm** by voice, key, or button.
+
+That is all. It never flies the plane and never changes anything in the sim.
+
+## What do I need?
+
+- Windows 10 or 11 (64-bit)
+- MSFS 2020 / 2024, or X-Plane 12 (you can also try it **without any sim**, see below)
+- A microphone is optional (only for voice commands)
+- No internet, no account, no API key
+
+## Install in 1 minute
+
+1. Download `CheckerenList-0.6.9.rar` from the **Releases** page and extract it **completely** (WinRAR or 7-Zip).
+2. Open the folder and run **`CheckerenList.exe`**. Keep all the files together.
+3. Windows may warn "unknown publisher" because the app is not code-signed yet. Click **More info → Run anyway** (see the file check below).
+4. Start your sim. The app finds your aircraft by itself.
+
+**Try it without a sim:** open the **Örnek veri / Sample data** tab → `fenix-yer-akisi` → **Start**.
+
+## Good to know
+
+- **Safe:** it only reads from the sim. It never sends commands or writes data.
+- **Languages:** the app screen is available in Turkish and English (Settings → Language). The co-pilot **speaks and understands English only** for now.
+- **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330, A350, Boeing 737 (PMDG, iFly), Boeing 777 (PMDG). Other aircraft use a simple "you confirm each item" checklist. Details: [compatibility notes](docs/UYUMLULUK.md).
+- **Voice:** hold your push-to-talk key and say, for example, *"after start checklist"*. You can also just click ✓ on screen.
+- **Free and open source** under GPL-3.0.
+
+### 🛡️ Windows warning and file check
+
+The app is **not code-signed yet** (certificates are paid), so Windows SmartScreen or an antivirus may show a warning. That happens with any unsigned program. The source code is public in this repository. To check your download, compare its hash with the `.sha256` file published next to it:
+
+```powershell
+Get-FileHash .\CheckerenList-0.6.9.rar -Algorithm SHA256
+```
+
+If the values are **different**, do not run the file.
+
+➡️ Want the details? Everything below is in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
+
+---
+
+# 🇹🇷 Türkçe
+
 ## Nedir?
 
-CheckerenList, simülatörde uçarken yanında oturan bir yardımcı pilot gibi çalışır. Uçuş evresini (park, pushback, taksi, kalkış, yaklaşma, iniş…) simülatörden okur ve uçağa özel checklisti **doğru anda** başlatır. Maddeyi sorar, **kokpitten okuduğu gerçek değerle** doğrular ve cevabı sesli söyler. Okuyamadığı maddede pilotun onayını bekler. Uçuş sırasında internet, hesap veya API anahtarı gerekmez.
+**Microsoft Flight Simulator** ya da **X-Plane** ile uçuyorsun. Gerçek pilotlar kalkıştan, inişten önce checklist okur. **CheckerenList bunu yanında oturan bir yardımcı pilot gibi seninle birlikte yapar.**
+
+1. **Simülatörü izler** ve ne yaptığını anlar (park, taksi, kalkış, iniş…).
+2. Doğru anda uçağına uygun **checklisti başlatır** ve her maddeyi **sesli okur**.
+3. Kokpite **kendisi bakıp doğrular** (örneğin "Beacon: ON mu?"), yanlış bir şey varsa söyler.
+4. Bir maddeyi kendisi kontrol edemiyorsa **sen onaylarsın**: sesle, tuşla ya da düğmeyle.
+
+Bu kadar. Uçağı uçurmaz, simülatörde hiçbir şeyi değiştirmez.
 
 > [!IMPORTANT]
 > Uygulama simülatöre **hiçbir şey yazmaz** (SimConnect olayı veya DataRef yazımı yok). Yalnız okur, yalnız simülasyon içindir. Gerçek uçuşta kullanılmaz.
 
-<div align="center">
-<img src="docs/images/checklist.png" alt="Checklist ekranı: soru, beklenen cevap, telemetri doğrulaması" width="860">
-<br><sub>Checklist ekranı. Madde sorulur, telemetriyle doğrulanır, pilot onayı gereken maddeler açık kalır. (Örnek veri modunda alınmış, eski bir sürüme ait ekran görüntüsü.)</sub>
-</div>
+## Neler gerekir?
 
-## 🚀 Hızlı başlangıç
+- Windows 10 veya 11 (64 bit)
+- MSFS 2020 / 2024 ya da X-Plane 12 (aşağıdaki yolla **simülatör olmadan da** deneyebilirsin)
+- Mikrofon isteğe bağlıdır (yalnız sesli komut için)
+- İnternet, hesap veya API anahtarı gerekmez
+## 🚀 Hızlı başlangıç (1 dakika)
 
 1. `CheckerenList-0.6.9.rar` arşivini **tamamen** çıkar. (Arşiv boyutu nedeniyle depoda yoktur, sürüm olarak dağıtılır.)
 2. `CheckerenList-0.6.9\CheckerenList.exe` dosyasını çalıştır. Klasörün içeriğini birlikte tut.
