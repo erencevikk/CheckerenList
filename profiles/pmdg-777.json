@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "id": "pmdg-777",
+  "version": "1.0",
+  "name": "PMDG 777 (200ER / 200LR / 777F / 300ER)",
+  "developer": "PMDG",
+  "variant": "777-200ER, 777-200LR, 777F, 777-300ER",
+  "license": "PMDG 777 resmi B777_Checklist.xml ve PMDG_777X_SDK.h ECL yapısıyla uyumlu; sinyal eşlemeleri MIT.",
+  "notes": "ADIRU, pencere ısıtması, kokpit kapısı, kemer ikazı, dış ışıklar, anti-ice, pack, yakıt pompaları, flap, speedbrake, autobrake, park freni, yakıt şalterleri ve uçak içi Electronic Checklist (CHKL ekranı + 10 checklist yeşil tamamlanma durumu) PMDG_777X_Data yayınından salt-okunur alınır. İlgili work klasöründeki 777_Options.ini dosyasında [SDK] EnableDataBroadcast=1 açık olmalıdır; CheckerenList bunu otomatik denetler.",
+  "match": [
+    {
+      "sims": ["msfs2020", "msfs2024"],
+      "pathContains": ["PMDG 777", "pmdg-aircraft-77"],
+      "exclude": ["FSLTL"],
+      "score": 90
+    },
+    {
+      "sims": ["msfs2020", "msfs2024"],
+      "titleContains": ["PMDG 777"],
+      "exclude": ["FSLTL"],
+      "score": 75
+    }
+  ],
+  "signals": {
+    "b777.adiru": {
+      "label": "ADIRU anahtarı (PMDG 777)",
+      "msfs": { "var": "PMDG777:adiru", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ADIRU_Sw_On (offset 28).",
+      "verifiedOn": []
+    },
+    "b777.battery": {
+      "label": "Batarya anahtarı (PMDG 777)",
+      "msfs": { "var": "PMDG777:battery", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ELEC_Battery_Sw_ON (offset 37).",
+      "verifiedOn": []
+    },
+    "b777.apuSelector": {
+      "label": "APU seçici (PMDG 777: 0 OFF, 1 ON, 2 START)",
+      "msfs": { "var": "PMDG777:apuSelector", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ELEC_APU_Selector (offset 41).",
+      "verifiedOn": []
+    },
+    "b777.emerLights": {
+      "label": "Emergency lights seçici (PMDG 777: 0 OFF, 1 ARMED, 2 ON)",
+      "msfs": { "var": "PMDG777:emerLights", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: LTS_EmerLightsSelector (offset 67).",
+      "verifiedOn": []
+    },
+    "b777.windowHeat1": {
+      "label": "Window heat L-Side (PMDG 777)",
+      "msfs": { "var": "PMDG777:windowHeat1", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ICE_WindowHeat_Sw_ON[0] (offset 71).",
+      "verifiedOn": []
+    },
+    "b777.windowHeat2": {
+      "label": "Window heat L-Fwd (PMDG 777)",
+      "msfs": { "var": "PMDG777:windowHeat2", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ICE_WindowHeat_Sw_ON[1] (offset 72).",
+      "verifiedOn": []
+    },
+    "b777.windowHeat3": {
+      "label": "Window heat R-Fwd (PMDG 777)",
+      "msfs": { "var": "PMDG777:windowHeat3", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ICE_WindowHeat_Sw_ON[2] (offset 73).",
+      "verifiedOn": []
+    },
+    "b777.windowHeat4": {
+      "label": "Window heat R-Side (PMDG 777)",
+      "msfs": { "var": "PMDG777:windowHeat4", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ICE_WindowHeat_Sw_ON[3] (offset 74).",
+      "verifiedOn": []
+    },
+    "b777.seatBelts": {
+      "label": "Seat belts seçici (PMDG 777: 0 OFF, 1 AUTO, 2 ON)",
+      "msfs": { "var": "PMDG777:seatBelts", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: SIGNS_SeatBeltsSelector (offset 99).",
+      "verifiedOn": []
+    },
+    "b777.landingLights": {
+      "label": "Landing lights (PMDG 777)",
+      "msfs": { "var": "PMDG777:landingLights", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: LTS_LandingLights_Sw_ON[3] (offset 109).",
+      "verifiedOn": []
+    },
+    "b777.beacon": {
+      "label": "Beacon anahtarı (PMDG 777)",
+      "msfs": { "var": "PMDG777:beacon", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: LTS_Beacon_Sw_ON (offset 112).",
+      "verifiedOn": []
+    },
+    "b777.fuelPumpsAny": {
+      "label": "Yakıt pompaları (PMDG 777: en az biri açık = 1, tümü kapalı = 0)",
+      "msfs": { "var": "PMDG777:fuelPumpsAny", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: FUEL_PumpFwd_Sw/Aft_Sw/Ctr_Sw (offset 148..153).",
+      "verifiedOn": []
+    },
+    "b777.antiIce": {
+      "label": "Anti-ice seçicileri (PMDG 777: 0 tümü OFF, 1 tümü AUTO, 2 ON)",
+      "msfs": { "var": "PMDG777:antiIce", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ICE_WingAntiIceSw + ICE_EngAntiIceSw[2] (offset 170..172).",
+      "verifiedOn": []
+    },
+    "b777.pack1": {
+      "label": "Pack L AUTO (PMDG 777)",
+      "msfs": { "var": "PMDG777:pack1", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: AIR_Pack_Sw_AUTO[0] (offset 173).",
+      "verifiedOn": []
+    },
+    "b777.pack2": {
+      "label": "Pack R AUTO (PMDG 777)",
+      "msfs": { "var": "PMDG777:pack2", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: AIR_Pack_Sw_AUTO[1] (offset 174).",
+      "verifiedOn": []
+    },
+    "b777.gearLever": {
+      "label": "İniş takımı kolu (PMDG 777: 0 UP, 1 DOWN)",
+      "msfs": { "var": "PMDG777:gearLever", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: GEAR_Lever (offset 212).",
+      "verifiedOn": []
+    },
+    "b777.autobrake": {
+      "label": "Autobrake (PMDG 777: 0 RTO, 1 OFF, 2 DISARM, 3..6 = 1..4, 7 MAX)",
+      "msfs": { "var": "PMDG777:autobrake", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: BRAKES_AutobrakeSelector (offset 222).",
+      "verifiedOn": []
+    },
+    "b777.speedbrakeArmed": {
+      "label": "Speedbrake ARMED (PMDG 777)",
+      "msfs": { "var": "PMDG777:speedbrakeArmed", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: FCTL_Speedbrake_Lever == 25 (offset 420).",
+      "verifiedOn": []
+    },
+    "b777.flaps": {
+      "label": "Flap kolu (PMDG 777: 0 UP, 1=1, 2=5, 3=15, 4=20, 5=25, 6=30)",
+      "msfs": { "var": "PMDG777:flapsLever", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: FCTL_Flaps_Lever (offset 421).",
+      "verifiedOn": []
+    },
+    "b777.fuelControl1": {
+      "label": "Sol yakıt şalteri RUN (PMDG 777)",
+      "msfs": { "var": "PMDG777:fuelControl1", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ENG_FuelControl_Sw_RUN[0] (offset 422).",
+      "verifiedOn": []
+    },
+    "b777.fuelControl2": {
+      "label": "Sağ yakıt şalteri RUN (PMDG 777)",
+      "msfs": { "var": "PMDG777:fuelControl2", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ENG_FuelControl_Sw_RUN[1] (offset 423).",
+      "verifiedOn": []
+    },
+    "b777.parkBrake": {
+      "label": "Park freni kolu (PMDG 777)",
+      "msfs": { "var": "PMDG777:parkBrake", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: BRAKES_ParkingBrakeLeverOn (offset 424).",
+      "verifiedOn": []
+    },
+    "b777.xpdrMode": {
+      "label": "Transponder modu (PMDG 777)",
+      "msfs": { "var": "PMDG777:xpdrMode", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: XPDR_ModeSel (offset 449).",
+      "verifiedOn": []
+    },
+    "b777.cockpitDoorClosed": {
+      "label": "Kokpit kapısı kapalı (PMDG 777)",
+      "msfs": { "var": "PMDG777:cockpitDoorClosed", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: DOOR_CockpitDoorOpen == false (offset 483).",
+      "verifiedOn": []
+    },
+    "b777.eclOpen": {
+      "label": "Electronic Checklist (CHKL) ekranı açık (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclOpen", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: EFIS_Display[0..5] == 7 (offset 536..541).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete0": {
+      "label": "ECL tamamlandı: Preflight (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete0", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[0] (offset 588).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete1": {
+      "label": "ECL tamamlandı: Before Start (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete1", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[1] (offset 589).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete2": {
+      "label": "ECL tamamlandı: Before Taxi (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete2", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[2] (offset 590).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete3": {
+      "label": "ECL tamamlandı: Before Takeoff (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete3", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[3] (offset 591).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete4": {
+      "label": "ECL tamamlandı: After Takeoff (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete4", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[4] (offset 592).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete5": {
+      "label": "ECL tamamlandı: Descent (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete5", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[5] (offset 593).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete6": {
+      "label": "ECL tamamlandı: Approach (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete6", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[6] (offset 594).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete7": {
+      "label": "ECL tamamlandı: Landing (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete7", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[7] (offset 595).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete8": {
+      "label": "ECL tamamlandı: Shutdown (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete8", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[8] (offset 596).",
+      "verifiedOn": []
+    },
+    "b777.eclComplete9": {
+      "label": "ECL tamamlandı: Secure (PMDG 777)",
+      "msfs": { "var": "PMDG777:eclComplete9", "unit": "number" },
+      "evidence": "PMDG_777X_SDK.h: ECL_ChecklistComplete[9] (offset 597).",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": { "var": "GEAR TOTAL PCT EXTENDED", "unit": "percent" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:1", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:2", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "b777.json",
+  "checklists": []
+}

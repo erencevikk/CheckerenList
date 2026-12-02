@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "a32x-inibuilds",
+  "version": "1.0",
+  "name": "iniBuilds / MSFS A320neo ve A321",
+  "developer": "iniBuilds / Microsoft",
+  "variant": "A320neo, A321LR (microsoft-a320neo, microsoft-a321)",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Standart SimVar'lar ve 'IniBuilds/A320' ön ayarındaki auto brake değişkeni.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "microsoft-a320neo",
+        "microsoft-a321",
+        "inibuilds-a320",
+        "inibuilds-a321"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "iniBuilds A320",
+        "iniBuilds A321"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "a32x.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": {
+        "var": "BRAKE PARKING POSITION",
+        "unit": "position"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon (standart)",
+      "msfs": {
+        "var": "LIGHT BEACON",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı (standart)",
+      "msfs": {
+        "var": "CABIN SEATBELTS ALERT SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": {
+        "var": "FLAPS HANDLE INDEX",
+        "unit": "number"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light (standart)",
+      "msfs": {
+        "var": "LIGHT WING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed (standart)",
+      "msfs": {
+        "var": "BLEED AIR APU",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent"
+      },
+      "evidence": "29.11.2026: \"percent over 100\" birimi takım aşağıdayken 0,01 okudu; \"percent\" birimi 0-1 okudu (Fenix'te hareket hâlinde ölçüldü; PMDG ve iFly'da yerde 1). Bu profildeki uçakta ayrıca doğrulanmadıysa pilot onayı geçerlidir.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.autoBrake": {
+      "label": "Auto brake kademesi",
+      "msfs": {
+        "var": "L:INI_AUTOBRAKE_LEVEL",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, IniBuilds/A320 INI320_BRAKES_AUTOBRAKES_OFF/LOW/MED/MAX: 0..3. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

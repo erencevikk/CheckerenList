@@ -1,0 +1,64 @@
+
+=== S5 GO-AROUND AND SECOND APPROACH (Fenix, trusted)
+
+-- normal go-around: 2000 fpm to 3000 ft, gear up
+       3s phase -> Descent
+     151s READS approach
+     331s phase -> Approach
+     381s READS landing
+   before go-around: phase=Approach read=approach,landing open=-
+   --- go around ---
+     485s phase -> Climb
+   in the circuit: phase=Climb; open=-; offer=-
+   --- second approach ---
+     644s phase -> Approach
+     649s READS approach
+     730s pilot: gear down
+     732s READS landing
+     861s phase -> Landing
+   end of second approach: phase=Landing; open=-; offer=-
+
+-- go-around, climb to 3000 ft, pilot forgets gear down
+       3s phase -> Descent
+     151s READS approach
+     331s phase -> Approach
+     381s READS landing
+   before go-around: phase=Approach read=approach,landing open=-
+   --- go around ---
+     490s phase -> Climb
+   in the circuit: phase=Climb; open=-; offer=-
+   --- second approach ---
+     644s phase -> Approach
+     649s READS approach
+     861s phase -> Landing
+   end of second approach: phase=Landing; open=-; offer=-
+
+-- gentle climb 650 fpm from 800 ft, gear up (e.g. ATC / one engine)
+       3s phase -> Descent
+     151s READS approach
+     331s phase -> Approach
+     381s READS landing
+   before go-around: phase=Approach read=approach,landing open=-
+   --- go around ---
+   in the circuit: phase=Approach; open=-; offer=-
+   --- second approach ---
+     778s pilot: gear down
+     910s phase -> Landing
+   end of second approach: phase=Landing; open=-; offer=-
+
+-- go-around while Landing list is still open
+       3s phase -> Descent
+     151s READS approach
+     331s phase -> Approach
+     381s READS landing
+   before go-around: phase=Approach read=approach,landing open=landing
+   --- go around ---
+     485s phase -> Climb
+   in the circuit: phase=Climb; open=landing; offer=-
+   --- second approach ---
+     644s phase -> Approach
+     730s pilot: gear down
+     861s phase -> Landing
+   end of second approach: phase=Landing; open=landing item 1; offer=-
+
+-- can the pilot correct a wrong phase? The session has no public way to set the phase; only checklists can be opened by hand.

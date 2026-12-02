@@ -1,0 +1,192 @@
+<Window x:Class="CheckerenList.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CheckerenList" Width="1100" Height="760" MinWidth="860" MinHeight="600"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- header: simulator, aircraft, phase, microphone -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" Margin="0,0,18,0">
+                <Image x:Name="Logo" Width="34" Height="34" Margin="0,0,8,0"/>
+                <TextBlock Text="CheckerenList" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Button x:Name="QuitButton" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+            <Button x:Name="MiniButton" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+            <Button x:Name="KneeboardButton" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+            <Border DockPanel.Dock="Right" CornerRadius="6" Padding="10,5" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock x:Name="MicText" FontWeight="SemiBold"/>
+                    <ProgressBar x:Name="MicLevel" Height="4" Maximum="1" Width="150" Margin="0,3,0,0" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+            <WrapPanel VerticalAlignment="Center">
+                <Border x:Name="SimBadge" CornerRadius="6" Padding="10,5" Margin="0,0,8,0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1">
+                    <TextBlock x:Name="SimText" FontWeight="SemiBold"/>
+                </Border>
+                <Button x:Name="PhaseBadge" Cursor="Hand" Padding="10,5" Margin="0,0,8,0" AutomationProperties.AutomationId="PhaseBadge">
+                    <TextBlock x:Name="PhaseText" FontWeight="SemiBold"/>
+                </Button>
+                <ComboBox x:Name="ProfileBox" Width="230" VerticalAlignment="Center"/>
+            </WrapPanel>
+        </DockPanel>
+
+        <StackPanel Grid.Row="1">
+            <Border x:Name="ReplayBanner" Visibility="Collapsed" Background="{DynamicResource Warn}" CornerRadius="6" Padding="10,5" Margin="0,0,0,8">
+                <TextBlock x:Name="ReplayBannerText" Foreground="#101010" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            </Border>
+            <TextBlock x:Name="AircraftText" Style="{StaticResource Dim}" Margin="0,0,0,6"/>
+            <Border x:Name="SimBriefBar" Visibility="Collapsed" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,0,0,8">
+                <DockPanel>
+                    <Button x:Name="SimBriefDismiss" Content="×" Visibility="Collapsed" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,2"/>
+                    <Button x:Name="SimBriefConfig" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,2"/>
+                    <Button x:Name="SimBriefRefresh" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,2"/>
+                    <TextBlock x:Name="SimBriefText" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+            <Border x:Name="LandingBanner" Visibility="Collapsed" Background="{DynamicResource ActiveRow}" BorderBrush="{DynamicResource Ok}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                <DockPanel>
+                    <Button x:Name="LandingBannerDismiss" Content="×" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,2"/>
+                    <Button x:Name="LandingBannerCopy" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="10,3"/>
+                    <Button x:Name="LandingBannerOpen" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="10,3" FontWeight="Bold"/>
+                    <TextBlock x:Name="LandingBannerText" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <Border x:Name="PmdgBanner" Visibility="Collapsed" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,0,8">
+                <DockPanel>
+                    <Button x:Name="PmdgOpenIni" DockPanel.Dock="Right" Margin="6,0,0,0"/>
+                    <Button x:Name="PmdgEnableAuto" DockPanel.Dock="Right" Margin="8,0,0,0" FontWeight="Bold"/>
+                    <TextBlock x:Name="PmdgBannerText" Foreground="{DynamicResource Warn}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <Border x:Name="SetupBanner" Visibility="Collapsed" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,0,0,10">
+                <DockPanel>
+                    <Button x:Name="SetupDismiss" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                    <Button x:Name="SetupOpen" DockPanel.Dock="Right" Margin="8,0,0,0" FontWeight="Bold"/>
+                    <TextBlock x:Name="SetupText" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <Border x:Name="OfferBanner" Visibility="Collapsed" Background="{DynamicResource ActiveRow}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                <DockPanel>
+                    <Button x:Name="OfferDismiss" DockPanel.Dock="Right" Margin="0"/>
+                    <Button x:Name="OfferAccept" DockPanel.Dock="Right" Background="{DynamicResource Accent}" Foreground="{DynamicResource Bg}" FontWeight="Bold"/>
+                    <TextBlock x:Name="OfferText" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+
+        <TabControl x:Name="Tabs" Grid.Row="2" Background="Transparent" BorderThickness="0">
+            <TabItem x:Name="TabChecklist">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="8" Margin="0,0,10,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ListPanel"/></ScrollViewer>
+                    </Border>
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Border Background="{DynamicResource Surface}" CornerRadius="10" Padding="20,14" BorderBrush="{DynamicResource Border}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="ListTitle" Style="{StaticResource Dim}" FontSize="14"/>
+                                <TextBlock x:Name="ChallengeText" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="ResponseText" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="ReadingText" FontSize="15" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="HeardText" Style="{StaticResource Dim}" Margin="0,2,0,0"/>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button x:Name="ConfirmButton" Background="{DynamicResource Ok}" Foreground="{DynamicResource Bg}" FontWeight="Bold" MinWidth="120"/>
+                                    <Button x:Name="RepeatButton"/><Button x:Name="UndoButton"/><Button x:Name="SkipButton"/><Button x:Name="HoldButton"/><Button x:Name="RestartButton"/><Button x:Name="StopButton"/><Button x:Name="TurnaroundButton"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <WrapPanel Grid.Row="1" Margin="4,10">
+                            <RadioButton x:Name="ModeAuto" GroupName="mode"/><RadioButton x:Name="ModeVoice" GroupName="mode"/>
+                            <RadioButton x:Name="ModeManual" GroupName="mode"/><RadioButton x:Name="ModeRead" GroupName="mode"/>
+                        </WrapPanel>
+                        <Border Grid.Row="2" Background="{DynamicResource Surface}" CornerRadius="8" Padding="4">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ItemPanel"/></ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="TabCard">
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Top">
+                        <DockPanel Margin="0,0,0,6">
+                            <ComboBox x:Name="CardAircraft" Width="290" DockPanel.Dock="Left" Margin="0,0,12,0"/>
+                            <CheckBox x:Name="CardShowPhrases" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock x:Name="CardTitle" Style="{StaticResource Dim}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                        <WrapPanel x:Name="CardIndex"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="CardScroll" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel x:Name="CardLeft"/>
+                            <StackPanel x:Name="CardRight" Grid.Column="2"/>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="TabLogbook">
+                <DockPanel Margin="0,10,0,0">
+                    <DockPanel x:Name="LogbookToolbar" DockPanel.Dock="Top" Margin="0,0,0,10"/>
+                    <ScrollViewer x:Name="LogbookScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="LogbookContent"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="TabSignals">
+                <DockPanel Margin="0,10,0,0">
+                    <TextBlock x:Name="SignalHelp" DockPanel.Dock="Top" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="SignalPanel"/></ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="TabHistory">
+                <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HistoryPanel"/></ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="TabSounds">
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
+                            <TextBlock x:Name="VoiceProfileLabel" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="VoiceProfileBox" Width="220" Margin="0,0,8,0"/>
+                            <Button x:Name="NewVoiceProfileBtn" Margin="0,0,6,0"/>
+                            <Button x:Name="OpenStudioBtn" FontWeight="Bold" Margin="0,0,6,0"/>
+                            <Button x:Name="ExportVoiceZipBtn" Margin="0,0,6,0"/>
+                            <Button x:Name="ImportVoiceZipBtn" Margin="0,0,6,0"/>
+                            <Button x:Name="DeleteVoiceProfileBtn" Margin="0,0,10,0"/>
+                            <CheckBox x:Name="VoiceFallbackCheck" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="SoundSummary" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <WrapPanel Margin="0,0,0,8">
+                            <ComboBox x:Name="SoundScope" Width="230" Margin="0,0,8,0"/>
+                            <Button x:Name="OpenRecordings"/><Button x:Name="ExportList"/><Button x:Name="ImportNumbered"/><Button x:Name="RefreshSounds"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="SoundPanel"/></ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="TabSettings">
+                <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="SettingsPanel" MaxWidth="720" HorizontalAlignment="Left"/></ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="TabReplay">
+                <StackPanel Margin="0,10,0,0">
+                    <TextBlock x:Name="ReplayHelp" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <ComboBox x:Name="ReplayBox" Width="380" Margin="0,0,8,0"/>
+                        <Button x:Name="ReplayStart"/><Button x:Name="ReplayNext"/><Button x:Name="ReplayPause"/><Button x:Name="ReplayStop"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="ReplayStatus" Margin="0,12,0,0" FontSize="16" TextWrapping="Wrap"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock x:Name="StatusText" Grid.Row="3" Style="{StaticResource Dim}" Margin="2,8,0,0"/>
+    </Grid>
+</Window>

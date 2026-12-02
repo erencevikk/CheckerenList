@@ -1,0 +1,54 @@
+﻿zaman;kaynak;ad;deger
+14:00:10.6;durum;baglanti;SimConnect açıldı, uçuş verisi bekleniyor
+14:00:11.1;durum;baglanti;MSFS 2024 • canlı
+14:00:11.1;durum;ucak;iFly 737-MAX8 (178Seats) | SimObjects\Airplanes\iFly 737-MAX8\aircraft.CFG
+14:00:11.1;durum;profil;(eşleşmedi)
+14:00:11.1;durum;duraklatma_slew_hiz;False False 1
+14:00:11.1;durum;reddedilen;
+14:00:11.1;uygulama;std.gearExtended;1
+14:00:11.1;uygulama;eng2Running;0
+14:00:11.1;uygulama;std.parkBrake;1
+14:00:11.1;uygulama;std.gearHandle;1
+14:00:11.1;uygulama;std.onRunway;0
+14:00:11.1;uygulama;std.flapsHandle;0
+14:00:11.1;uygulama;eng1Running;0
+14:00:11.1;uygulama;std.beacon;0
+14:00:11.1;uygulama;std.pushbackState;3
+14:00:11.1;uygulama;onGround;1
+14:00:11.1;uygulama;gs;0
+14:00:11.1;uygulama;ias;2
+14:00:11.1;uygulama;vs;-0
+14:00:11.1;uygulama;agl;0
+14:00:11.1;uygulama;alt;300
+14:00:11.1;uygulama;lat;40.8983
+14:00:11.1;uygulama;lon;29.3234
+14:00:11.1;uygulama;_slew;0
+14:00:11.1;uygulama;_rate;1
+14:00:11.1;uygulama;std.forwardSpeed;-0
+14:00:12.1;uygulama;vs;0
+14:00:15.1;uygulama;vs;-0
+14:00:16.1;uygulama;vs;0
+14:00:17.1;uygulama;vs;-0
+14:00:18.1;uygulama;vs;0
+14:00:22.1;uygulama;vs;-0
+14:00:23.1;uygulama;vs;0
+14:00:24.1;uygulama;vs;-0
+14:00:25.1;uygulama;vs;0
+14:00:28.1;uygulama;vs;-0
+14:00:29.1;uygulama;vs;0
+14:00:32.2;uygulama;vs;-0
+14:00:33.2;uygulama;vs;0
+14:00:34.2;uygulama;vs;-0
+14:00:36.2;uygulama;vs;0
+14:00:37.2;uygulama;vs;-0
+14:00:38.2;uygulama;vs;0
+14:00:44.2;uygulama;vs;-0
+14:00:45.2;uygulama;vs;0
+14:00:46.2;uygulama;vs;-0
+14:00:47.2;uygulama;vs;0
+14:00:51.2;uygulama;vs;-0
+14:00:52.2;uygulama;vs;0
+14:00:53.2;uygulama;vs;-0
+14:00:54.2;uygulama;vs;0
+14:00:55.2;uygulama;vs;-0
+14:00:56.2;uygulama;vs;0

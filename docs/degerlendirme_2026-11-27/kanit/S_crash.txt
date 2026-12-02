@@ -1,0 +1,87 @@
+
+=== S4 APP DIES MID-FLIGHT AND IS STARTED AGAIN (first run until X, then a completely new session from X)
+
+-- crash at t=715 (descent below 10000, Approach list half answered): open list=approach item 1/5; already read: cockpit_preparation,before_start,after_start,line_up,approach
+     738s phase -> Descent
+     755s READS approach
+     892s phase -> Approach
+     942s READS landing
+    1095s phase -> Landing
+    1134s phase -> AfterLanding
+    1154s READS after_landing
+    1235s READS parking
+    1262s phase -> Parked
+   after restart read by itself: approach,landing,after_landing,parking
+   never read in either run: taxi,securing
+
+-- crash at t=870 (descent, Approach list finished): open list=none; already read: cockpit_preparation,before_start,after_start,line_up,approach
+     893s phase -> Approach
+     910s READS approach
+     942s READS landing
+    1095s phase -> Landing
+    1134s phase -> AfterLanding
+    1154s READS after_landing
+    1235s READS parking
+    1262s phase -> Parked
+   after restart read by itself: approach,landing,after_landing,parking
+   never read in either run: taxi,securing
+
+-- crash at t=960 (on approach, gear down, after the Landing list): open list=none; already read: cockpit_preparation,before_start,after_start,line_up,approach,landing
+     983s phase -> Approach
+    1000s READS approach
+    1095s phase -> Landing
+    1134s phase -> AfterLanding
+    1154s READS after_landing
+    1235s READS parking
+    1262s phase -> Parked
+   after restart read by itself: approach,after_landing,parking
+   never read in either run: taxi,securing
+
+-- crash at t=1093 (5 s before touchdown): open list=none; already read: cockpit_preparation,before_start,after_start,line_up,approach,landing
+    1124s phase -> Taxi
+    1242s phase -> Parked
+   after restart read by itself: (none)
+   never read in either run: taxi,after_landing,parking,securing
+
+-- crash at t=1160 (taxi in, 66 s after touchdown (After landing just started)): open list=none; already read: cockpit_preparation,before_start,after_start,line_up,approach,landing,after_landing
+    1180s phase -> Taxi
+    1242s phase -> Parked
+   after restart read by itself: (none)
+   never read in either run: taxi,parking,securing
+
+-- crash at t=1236 (parked, Parking list open): open list=parking item 1/4; already read: cockpit_preparation,before_start,after_start,line_up,approach,landing,after_landing,parking
+    1256s phase -> Parked
+   after restart read by itself: (none)
+   never read in either run: taxi,securing
+
+-- crash at t=60 (at the stand after engine start): open list=after_start item 2/4; already read: cockpit_preparation,before_start,after_start
+      80s phase -> Taxi
+     171s phase -> Takeoff
+     227s phase -> Climb
+     521s phase -> Cruise
+     591s phase -> Descent
+     712s READS approach
+     892s phase -> Approach
+     942s READS landing
+    1095s phase -> Landing
+    1134s phase -> AfterLanding
+    1154s READS after_landing
+    1235s READS parking
+    1262s phase -> Parked
+   after restart read by itself: approach,landing,after_landing,parking
+   never read in either run: taxi,line_up,securing
+
+-- crash at t=150 (lined up, Line-up list): open list=none; already read: cockpit_preparation,before_start,after_start,line_up
+     194s phase -> Climb
+     521s phase -> Cruise
+     591s phase -> Descent
+     712s READS approach
+     892s phase -> Approach
+     942s READS landing
+    1095s phase -> Landing
+    1134s phase -> AfterLanding
+    1154s READS after_landing
+    1235s READS parking
+    1262s phase -> Parked
+   after restart read by itself: approach,landing,after_landing,parking
+   never read in either run: taxi,securing

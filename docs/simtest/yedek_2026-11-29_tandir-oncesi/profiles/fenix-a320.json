@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "id": "fenix-a320",
+  "version": "1.0",
+  "name": "Fenix A319 / A320 / A321",
+  "developer": "Fenix Simulations",
+  "variant": "A319, A320, A321 CEO",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Değişken adları kurulu FSUIPC7 etkinlik listesinden (FenixSim/A320 ön ayarları). A319 ve A321'de aynı adların çalıştığı da canlı testte ayrıca bakılmalı.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "FNX_319",
+        "FNX_320",
+        "FNX_321"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "FenixA3",
+        "Fenix A3"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "a32x.parkBrake": {
+      "label": "Park freni kolu",
+      "msfs": {
+        "var": "L:S_MIP_PARKING_BRAKE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_MIP_PARKING_BRAKE_ON/OFF: 1/0. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon anahtarı",
+      "msfs": {
+        "var": "L:S_OH_EXT_LT_BEACON",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_LIGHT_BEACON_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı",
+      "msfs": {
+        "var": "L:S_OH_SIGNS",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_SAFETY_SEAT_BELTS_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kolu",
+      "msfs": {
+        "var": "L:S_FC_FLAPS",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_FC_FLAPS_LEVER_POSITION_0..FULL. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu",
+      "msfs": {
+        "var": "L:S_MIP_GEAR",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_LANDING_GEAR_DOWN/UP. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light",
+      "msfs": {
+        "var": "L:S_OH_EXT_LT_WING",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_LIGHT_WING_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed düğmesi",
+      "msfs": {
+        "var": "L:S_OH_PNEUMATIC_APU_BLEED",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_OVHD_APU_BLEED_SWITCH_OFF/ON: 0/1. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Sol landing light (1 = açık)",
+      "msfs": {
+        "var": "L:S_OH_EXT_LT_LANDING_L",
+        "unit": "number",
+        "offset": -1
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_LIGHT_LANDING_L_RETRACT/OFF/ON: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Sağ landing light (1 = açık)",
+      "msfs": {
+        "var": "L:S_OH_EXT_LT_LANDING_R",
+        "unit": "number",
+        "offset": -1
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_LIGHT_LANDING_BOTH_RETRACT/OFF/ON: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent"
+      },
+      "evidence": "29.11.2026: \"percent over 100\" birimi takım aşağıdayken 0,01 okudu; \"percent\" birimi 0-1 okudu (Fenix'te hareket hâlinde ölçüldü; PMDG ve iFly'da yerde 1). Bu profildeki uçakta ayrıca doğrulanmadıysa pilot onayı geçerlidir.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs1": {
+      "label": "ADIRS IR 1",
+      "msfs": {
+        "var": "L:S_OH_NAV_IR1_MODE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_ADIRS_IR_1_Knob_OFF/NAV/ATT. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs2": {
+      "label": "ADIRS IR 2",
+      "msfs": {
+        "var": "L:S_OH_NAV_IR2_MODE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_ADIRS_IR_2_Knob_OFF/NAV/ATT. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs3": {
+      "label": "ADIRS IR 3",
+      "msfs": {
+        "var": "L:S_OH_NAV_IR3_MODE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_ADIRS_IR_3_Knob_OFF/NAV/ATT. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.engMode": {
+      "label": "Engine mode seçici",
+      "msfs": {
+        "var": "L:S_ENG_MODE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_ENG_MODE_CRANK/NORMAL/IGNSTART: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.radar": {
+      "label": "Radar sistem anahtarı (1 = OFF)",
+      "msfs": {
+        "var": "L:S_WR_SYS",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_WX_System_Switch_1/OFF/2: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.noseLight": {
+      "label": "Nose light",
+      "msfs": {
+        "var": "L:S_OH_EXT_LT_NOSE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_LIGHT_NOSE_OFF/TAXI/TO. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.tcas": {
+      "label": "Transponder TCAS modu",
+      "msfs": {
+        "var": "L:S_XPDR_MODE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_Transponder_Mode_Knob_STBY/TA/TARA: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.emerExit": {
+      "label": "Emergency exit light",
+      "msfs": {
+        "var": "L:S_OH_INT_LT_EMER",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_Sign_Emergency_Exit_Switch_OFF/ARM/ON: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.bat1": {
+      "label": "Batarya 1",
+      "msfs": {
+        "var": "L:S_OH_ELEC_BAT1",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_OVHD_BAT1_L_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.bat2": {
+      "label": "Batarya 2",
+      "msfs": {
+        "var": "L:S_OH_ELEC_BAT2",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, FNX320_OVHD_BAT2_L_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

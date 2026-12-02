@@ -1,0 +1,76 @@
+
+=== S3 APP OPENED MID-FLIGHT (new session, no history). Script time = where the example flight is when the app starts.
+
+-- start at t=450 (cruise)
+       3s phase -> Cruise
+   after 30 s: phase=Cruise; flow-key candidates now: []; offer=-
+     141s phase -> Descent
+     262s READS approach
+     442s phase -> Approach
+     492s READS landing
+     645s phase -> Landing
+     684s phase -> AfterLanding
+     704s READS after_landing
+     785s READS parking
+     812s phase -> Parked
+   read by itself after joining: approach,landing,after_landing,parking
+
+-- start at t=700 (descent, ~12000 ft)
+       3s phase -> Descent
+      12s READS approach
+   after 30 s: phase=Descent; flow-key candidates now: [landing]; offer=-
+     192s phase -> Approach
+     242s READS landing
+     395s phase -> Landing
+     434s phase -> AfterLanding
+     454s READS after_landing
+     535s READS parking
+     562s phase -> Parked
+   read by itself after joining: approach,landing,after_landing,parking
+
+-- start at t=850 (descent below 10000, gear up)
+       3s phase -> Descent
+      20s READS approach
+   after 30 s: phase=Descent; flow-key candidates now: [landing]; offer=-
+      42s phase -> Approach
+      92s READS landing
+     245s phase -> Landing
+     284s phase -> AfterLanding
+     304s READS after_landing
+     385s READS parking
+     412s phase -> Parked
+   read by itself after joining: approach,landing,after_landing,parking
+
+-- start at t=1000 (approach, gear already down)
+       3s phase -> Approach
+      20s READS approach
+   after 30 s: phase=Approach; flow-key candidates now: [landing]; offer=-
+      95s phase -> Landing
+     134s phase -> AfterLanding
+     154s READS after_landing
+     235s READS parking
+     262s phase -> Parked
+   read by itself after joining: approach,after_landing,parking
+
+-- start at t=1140 (just landed, taxiing in)
+       0s phase -> Taxi
+   after 30 s: phase=Taxi; flow-key candidates now: [after_start,taxi,line_up]; offer=-
+     102s phase -> Parked
+   read by itself after joining: (none)
+
+-- start at t=100 (taxi out, engines running)
+       0s phase -> Taxi
+   after 30 s: phase=Taxi; flow-key candidates now: [after_start,taxi,line_up]; offer=-
+      71s phase -> Takeoff
+     127s phase -> Climb
+     421s phase -> Cruise
+     491s phase -> Descent
+     612s READS approach
+     792s phase -> Approach
+     842s READS landing
+     995s phase -> Landing
+    1034s phase -> AfterLanding
+    1054s READS after_landing
+    1135s READS parking
+    1162s phase -> Parked
+   read by itself after joining: approach,landing,after_landing,parking

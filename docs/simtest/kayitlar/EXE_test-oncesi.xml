@@ -1,0 +1,115 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SimBase.Document Type="Launch" version="1,0">
+  <Descr>Launch</Descr>
+  <Filename>EXE.xml</Filename>
+  <Disabled>False</Disabled>
+  <Launch.ManualLoad>False</Launch.ManualLoad>
+  <Launch.Addon>
+    <Name>ActiveSky utils</Name>
+    <Disabled>False</Disabled>
+    <Path>C:\Users\eren1\AppData\Roaming\HiFi\AS_FS\AddonFolder\ActiveSkyUtils.exe</Path>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>FenixA320</Name>
+    <Disabled>false</Disabled>
+    <Path>C:\Program Files\FenixSim A320\deps\FenixBootstrapper.exe</Path>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Name>iFly Plugin</Name>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\ifly-aircraft-737max8\Data\Tool\737MAX_Plugin.exe</Path>
+    <CommandLine>auto</CommandLine>
+    <NewConsole>False</NewConsole>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>UniversalAnnouncer</Name>
+    <Disabled>False</Disabled>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\UniversalAnnouncer\UniversalAnnouncer.exe</Path>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Name>simlink-msfs2024</Name>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\hdw-externaltools-simlink\simlink.exe</Path>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>FSL Control Center</Name>
+    <Disabled>False</Disabled>
+    <Path>F:\FlightSimLabs\ControlCenter\FSLControlCenter.exe</Path>
+    <CommandLine>-NOTIFY</CommandLine>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Name>MSFS_AutoFPS</Name>
+    <Path>C:\Users\eren1\AppData\Roaming\MSFS_AutoFPS\bin\MSFS_AutoFPS.exe</Path>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>IVAO Pilot Client</Name>
+    <Disabled>False</Disabled>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\IVAO\PilotCore\pilot_core_msfs.exe</Path>
+    <Commandline />
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>Ultra Turbulence Live</Name>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Path>C:\Users\eren1\AppData\Local\Programs\UltraTurbulenceLive\UltraTurbulence Live.exe</Path>
+    <NewConsole>False</NewConsole>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Name>FSUIPC7</Name>
+    <Path>C:\FSUIPC7\FSUIPC7.exe</Path>
+    <CommandLine>-auto</CommandLine>
+    <NewConsole>False</NewConsole>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>CheckerenList</Name>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Path>F:\Claude\CheckerenList\release\CheckerenList-0.4.0\CheckerenList\CheckerenList.exe</Path>
+    <CommandLine>--msfs</CommandLine>
+    <NewConsole>False</NewConsole>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>ChasePlane Bridge</Name>
+    <Disabled>False</Disabled>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\p42-util-chaseplane\Modules\ChasePlane\CP MSFS Bridge.exe</Path>
+    <CommandLine>chaseplanemsfs24://</CommandLine>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>ChasePlane Manager</Name>
+    <Disabled>False</Disabled>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\p42-util-chaseplane\ChasePlane for MSFS2024.exe</Path>
+    <CommandLine>--silent-update-latest --target-distro=store</CommandLine>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>PilotPing</Name>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Path>F:\Codex\ChatGPT\PilotPing\release\PilotPing-v1.0.8-test\PilotPing.exe</Path>
+    <CommandLine>--tray</CommandLine>
+    <NewConsole>False</NewConsole>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>FSRealistic+</Name>
+    <Disabled>false</Disabled>
+    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\rkapps-fsrealistic\service\FSRealistic-Plus.exe</Path>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>FlightOLED Guardian</Name>
+    <Disabled>False</Disabled>
+    <ManualLoad>False</ManualLoad>
+    <Path>F:\Codex\ChatGPT\FLIGHT OLED GUARDIAN\FlightOLEDGuardian-v0.5.8\outputs\FlightOLEDGuardian-v0.5.8-Standalone\FlightOLEDGuardian.App.exe</Path>
+    <CommandLine>--tray</CommandLine>
+    <NewConsole>False</NewConsole>
+  </Launch.Addon>
+  <Launch.Addon>
+    <Name>Couatl</Name>
+    <Disabled>False</Disabled>
+    <Path>C:\Program Files (x86)\Addon Manager\couatl64\couatl64_boot.exe</Path>
+  </Launch.Addon>
+</SimBase.Document>

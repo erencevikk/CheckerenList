@@ -1,0 +1,23 @@
+APP TEST (packaged v0.3.3 from the release archive, isolated data folder per run, muted, no simulator running)
+package version: 0.3.3
+first_run_no_sim : screenshot=True errorlog=False
+first_run_settings : screenshot=True errorlog=False
+(history tab) first_run_signals.png : screenshot=True errorlog=False   [this file shows the History tab]
+signals.png : Signal test tab
+checklist_running : screenshot=True errorlog=False
+unsupported_aircraft : screenshot=True errorlog=False   [aircraft: Boeing 787-10 Asobo]
+restart_on_approach : screenshot=True errorlog=True
+  [error log line: "phase event MidAirStart Unknown->Approach" (an informational line written into error.log)]
+files after hard kill (Stop-Process during Before start): ucus-gunlugu.txt, history\<date>.jsonl
+after relaunch with the same data folder, example flight resuming in mid approach with gear down:
+  --- started 0.3.3
+  phase MidAirStart Unknown->Approach
+  read approach (its moment)
+  (35 s window)
+
+Performance on this PC (Intel i7-14700K, 28 threads), app muted, no simulator, one 60 s sample each:
+idle, no sim: main window after 0.6 s; CPU 0.05% of one core; working set 158 MB, private 93 MB
+example replay running: main window after 0.6 s; CPU 2.99% of one core; working set 175 MB, private 109 MB
+
+Facts about the app from code/defaults: default mode for a new user is "Auto" (automatic copilot). No push-to-talk key
+is assigned on first run (top bar shows "Bas-konuş tuşu atanmadı"). The flight phase is shown as read-only text.

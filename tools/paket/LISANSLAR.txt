@@ -1,0 +1,12 @@
+﻿Bu pakette kullanılan üçüncü taraf bileşenleri
+
+Vosk konuşma tanıma kütüphanesi — Apache License 2.0 — https://alphacephei.com/vosk/
+Vosk modelleri (vosk-model-en-us-0.22-lgraph, vosk-model-small-en-us-0.15) — Apache License 2.0 — https://alphacephei.com/vosk/models
+  Apache License 2.0 metni: https://www.apache.org/licenses/LICENSE-2.0
+NAudio — MIT License — https://github.com/naudio/NAudio
+.NET çalışma zamanı ve WPF — MIT License — https://github.com/dotnet
+GCC çalışma zamanı kitaplıkları (libgcc, libstdc++) ve winpthreads — Vosk paketiyle gelir; kendi lisansları geçerlidir.
+SimConnect.dll — Microsoft Flight Simulator SDK bileşeni; Microsoft'un SDK koşulları geçerlidir.
+
+Airbus, Boeing, THY, Microsoft, Laminar Research ve eklenti üreticilerinin adları kendi sahiplerine aittir.
+Bu uygulama onlarla bağlantılı ya da onlarca onaylanmış değildir.

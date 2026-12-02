@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "id": "ifly-737max",
+  "version": "1.0",
+  "name": "iFly 737 MAX 8",
+  "developer": "iFly",
+  "variant": "737 MAX 8 / MAX 8200",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Standart SimVar'lar; auto brake ve IRS anahtarları FSUIPC7 listesindeki iFly ön ayarlarından. Ortak 737 akışını kullanır; MAX kokpitinde OFF konumu olmayan iniş takımı kolu (Up) ve AUTO konumu olmayan motor başlatma anahtarları (Continuous / Off) MAX'a göre uyarlanmıştır.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "iFly 737-MAX"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "iFly 737-MAX",
+        "iFly 737 MAX"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "b737.windowHeat1": {
+      "label": "Window heat 1",
+      "msfs": {
+        "var": "L:VC_Window_Heat_1_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "iFly paketindeki iFly737Max_INTERIOR.xml anahtar animasyonu bu değişkeni okur. Değerlerin anlamı canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.windowHeat2": {
+      "label": "Window heat 2",
+      "msfs": {
+        "var": "L:VC_Window_Heat_2_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "iFly paketindeki iFly737Max_INTERIOR.xml anahtar animasyonu bu değişkeni okur. Değerlerin anlamı canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.windowHeat3": {
+      "label": "Window heat 3",
+      "msfs": {
+        "var": "L:VC_Window_Heat_3_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "iFly paketindeki iFly737Max_INTERIOR.xml anahtar animasyonu bu değişkeni okur. Değerlerin anlamı canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.windowHeat4": {
+      "label": "Window heat 4",
+      "msfs": {
+        "var": "L:VC_Window_Heat_4_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "iFly paketindeki iFly737Max_INTERIOR.xml anahtar animasyonu bu değişkeni okur. Değerlerin anlamı canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.apuSwitch": {
+      "label": "APU anahtarı",
+      "msfs": {
+        "var": "L:VC_APU_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "iFly paketindeki iFly737Max_INTERIOR.xml anahtar animasyonu bu değişkeni okur. Değerlerin anlamı canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.apuRpm": {
+      "label": "APU devri",
+      "msfs": {
+        "var": "APU PCT RPM",
+        "unit": "percent"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": {
+        "var": "BRAKE PARKING POSITION",
+        "unit": "position"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.beacon": {
+      "label": "Anti collision anahtarı (iFly)",
+      "msfs": { "var": "L:VC_Beacon_Light_SW_VAL", "unit": "number", "map": { "0": 0, "10": 1 } },
+      "evidence": "29.11.2026 MSFS 2024 canlı deneme: anahtar oynatılınca değişti (0 kapalı, 10 açık). Standart sim değeri hep 0 kaldı. Işığın yandığı dışarıdan kontrol edilmedi.",
+      "verifiedOn": []
+    },
+    "b737.signs": {
+      "label": "Fasten belts anahtarı (iFly; AUTO okunmaz)",
+      "msfs": { "var": "L:VC_Fasten_Belts_SW_VAL", "unit": "number", "map": { "0": 0, "20": 1 } },
+      "evidence": "29.11.2026 MSFS 2024 canlı deneme: anahtar oynatılınca değişti (0 OFF, 10 AUTO, 20 ON). Standart sim değeri hep 0 kaldı. Işığın yandığı dışarıdan kontrol edilmedi.",
+      "verifiedOn": []
+    },
+    "b737.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": {
+        "var": "FLAPS HANDLE INDEX",
+        "unit": "number"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent"
+      },
+      "evidence": "29.11.2026: \"percent over 100\" birimi takım aşağıdayken 0,01 okudu; \"percent\" birimi 0-1 okudu (Fenix'te hareket hâlinde ölçüldü; PMDG ve iFly'da yerde 1). Bu profildeki uçakta ayrıca doğrulanmadıysa pilot onayı geçerlidir.",
+      "verifiedOn": []
+    },
+    "b737.landingLight": {
+      "label": "Sol landing light anahtarı (iFly)",
+      "msfs": { "var": "L:VC_Landing_Light_1_SW_VAL", "unit": "number", "map": { "0": 0, "10": 1 } },
+      "evidence": "29.11.2026 MSFS 2024 canlı deneme: anahtar oynatılınca değişti (0 kapalı, 10 açık). Standart sim değeri hep 0 kaldı. Işığın yandığı dışarıdan kontrol edilmedi.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.autoBrake": {
+      "label": "Auto brake anahtarı",
+      "msfs": {
+        "var": "L:VC_Autobrake_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, iFly/737-Max8: AUTO8BRAKE_RTO / AUTOBRAKE_1..3 / MAX. Canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.irs1": {
+      "label": "IRS sol",
+      "msfs": {
+        "var": "L:VC_IRS_1_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, iFly/737-Max8: iFly_B737_MAX8_IRS_LEFT_OFF/ALIGN/NAV/ATT. Canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.irs2": {
+      "label": "IRS sağ",
+      "msfs": {
+        "var": "L:VC_IRS_2_SW_VAL",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, iFly/737-Max8: iFly_B737_MAX8_IRS_RIGHT_OFF/ALIGN/NAV/ATT. Canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "b737.json",
+  "itemOverrides": {
+    "before_taxi.start_switches_taxi": {
+      "response": "Continuous",
+      "responseAudio": "a_continuous",
+      "accept": [
+        "continuous"
+      ],
+      "options": [],
+      "note": "CONT (C) · MAX'ta konumlar GRD / OFF / CONT / FLT'dir (AUTO yok)."
+    },
+    "after_takeoff.start_switches_climb": {
+      "options": [
+        {
+          "response": "Off",
+          "responseAudio": "a_off",
+          "accept": []
+        },
+        {
+          "response": "Continuous",
+          "responseAudio": "a_continuous",
+          "accept": []
+        }
+      ],
+      "note": "As required (PM) · MAX'ta konumlar GRD / OFF / CONT / FLT'dir (AUTO yok)."
+    },
+    "after_takeoff.gear_up": {
+      "response": "Up",
+      "responseAudio": "a_up",
+      "accept": [
+        "up",
+        "gear up"
+      ],
+      "guard": {
+        "signal": "b737.gearLever",
+        "op": "eq",
+        "value": 0
+      },
+      "note": "MAX'ta iniş takımı kolu yalnız UP / DN konumludur (OFF yok). (PM)"
+    },
+    "landing.start_switches_landing": {
+      "response": "Continuous",
+      "responseAudio": "a_continuous",
+      "accept": [
+        "continuous"
+      ],
+      "options": [],
+      "note": "CONT (PF) · MAX'ta konumlar GRD / OFF / CONT / FLT'dir (AUTO yok)."
+    }
+  },
+  "checklists": []
+}

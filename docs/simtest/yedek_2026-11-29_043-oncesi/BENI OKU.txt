@@ -1,0 +1,63 @@
+﻿CheckerenList 0.4.2 — uçuş simülatörü için checklist okuyan yardımcı pilot (deneme sürümü)
+Geliştiren: Eren Çevik
+
+AÇMAK
+1. RAR'ı bir klasöre TAMAMEN çıkar (RAR'ın içinden çalıştırma).
+2. CheckerenList.exe dosyasını çalıştır. Kurulum gerekmez; klasörü bir bütün olarak tut.
+3. Uygulama imzasız olduğu için Windows "bilinmeyen yayımcı" uyarısı gösterebilir:
+   "Ek bilgi" > "Yine de çalıştır". Dosyayı kime ait olduğunu bildiğin kişiden aldıysan yap.
+
+KAPATMAK
+- Pencerenin çarpısı programı saatin yanındaki tepsiye indirir; program çalışmaya devam eder.
+- Tamamen kapatmak: tepsi simgesine sağ tıkla > Çıkış, ya da penceredeki "Çıkış" düğmesi (düğme önce sorar).
+- Simge görünmüyorsa saatin yanındaki ^ okuna bak.
+- İstersen Ayarlar > "Pencerenin çarpısı" > "Programdan çık" seç.
+
+İLK AYAR
+- Ayarlar'da mikrofonunu seç ve bir bas-konuş tuşu ata (telsiz tuşundan farklı olsun).
+- Bas-konuşu joystick, yoke ya da throttle düğmesine de verebilirsin: Ayarlar > "Joystick bas-konuş" > "Düğme ata",
+  sonra düğmeye bas. Boş bir düğme seç (telsiz düğmen olmasın). Her cihazın ilk 32 düğmesi görülür.
+- Sesle cevaplar İngilizcedir.
+- "Checklist kartı" sekmesi: uçağın bütün listeleri ve cevapları tek sayfada. İşaretlersen söyleyebileceğin
+  sözler de görünür. Karttaki hiçbir şey liste başlatmaz ya da onaylamaz. Simülatör kapalıyken de açılır.
+- Flap için "flaps two" ya da "flap two" de. Tanıyıcı "config" sözcüğünü bilmiyor.
+- Uygulama emin olamazsa ekranda (ve mini panelde birkaç saniye) ne duyduğunu yazar; o cevap kabul edilmez.
+- Birden fazla doğru konumu olan maddelerde (flap, auto brake, park freni gibi) uygulama sorar ve bekler:
+  cevabını söyle; kokpit farklı gösteriyorsa uyarır.
+- Joystick'e bas-konuş, Onayla ve Bekle atanabilir. Üstteki uçuş evresine tıklayıp pas geçmeyi bildirebilir
+  ya da yanlış evreyi düzeltebilirsin.
+- Bekle (düğme, tuş ya da "hold") sessizdir: uygulama hemen susar. Mini paneldeki ⏸ düğmesi beklerken ▶ olur;
+  devam edince "Resuming." deyip soruyu yeniden okur.
+- İlk uçuşta "Sinyal testi" sekmesinde anahtarları doğrula; doğrulanmayan maddeyi sen onaylarsın.
+- "Negative. Please check." duyarsan okunan değer cevabınla uyuşmuyor demektir: anahtara bak. Anahtar doğruysa
+  cevabını tekrar ver. Sinyal testinde doğruladığın veride ise yalnız tuşla ya da düğmeyle geçebilirsin.
+
+0.4.2'DE NE DEĞİŞTİ (PMDG 737)
+- Preflight ve Before start artık kendiliğinden geliyor (window heat ve APU PMDG'nin veri yayınından okunuyor).
+- Kemer ikazı, auto brake, IRS ve iniş takımı doğru okunuyor; yanlış "Negative" uyarıları giderildi.
+- Secure artık iki IRS OFF olunca geliyor.
+- Alçak irtifadan inişte Approach, Descent'ten önce okunmuyor (737'ler).
+
+PMDG 737 İÇİN TEK AYAR
+PMDG window heat, APU, fasten belts ve iniş takımı bilgisini yalnız kendi veri yayınından verir. Açmak için
+sim kapalıyken PMDG uçağının "work" klasöründeki 737_Options.ini dosyasının sonuna şu iki satırı ekle:
+   [SDK]
+   EnableDataBroadcast=1
+(MSFS Store sürümünde klasör genellikle %LOCALAPPDATA%\Packages\...\LocalState\WASM\... altındadır.)
+Dosyada bu satırlar zaten varsa bir şey yapma. Yayın kapalıysa Preflight kendiliğinden gelmez; adıyla açılır.
+
+Ayrıntılar: CheckerenList_Kilavuz.pdf
+
+BİLMEN GEREKENLER
+- Bu bir deneme sürümüdür. MSFS 2024'te PMDG 737-800 ile 12 listenin kendiliğinden gelişi canlıda denendi (ses ve
+  mikrofon hariç). Diğer uçaklar, MSFS 2020 ve X-Plane 12 canlı olarak henüz doğrulanmadı.
+- Kokpitteki hiçbir kumandayı değiştirmez; simülatörden yalnız okur.
+- Yalnız simülasyon içindir; gerçek havacılıkta kullanılmaz.
+- Checklist maddeleri havayolu belgelerinden alınmıştır. Lütfen bu paketi başkalarına dağıtma.
+
+SORUN BİLDİRMEK
+Uçağın adını, simülatörü (2020 / 2024 / X-Plane), hangi listede ne olduğunu yaz.
+Bir checklist yanlış zamanda geldiyse: Ayarlar > "Uçuş günlüğünü göster", açılan klasördeki ucus-gunlugu.txt
+dosyasını gönder (hangi liste, neden, hangi değerlerle geldi yazar; hiçbir yere kendiliğinden gönderilmez).
+Varsa şu dosyayı da ekle: %LOCALAPPDATA%\CheckerenList\error.log
+(Dosyada Windows kullanıcı adın geçebilir; göndermeden önce bakabilirsin.)

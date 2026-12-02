@@ -1,0 +1,41 @@
+=== X1 option items, trusted: pilot input after the app held the item
+takeoff flaps UP: held=True | voice 'config two' #1=False #2=False | key#1=True => PilotManual mismatchFlag=True
+takeoff flaps UP: held=True | key#1=False | key#2=True => PilotManual mismatchFlag=True
+TCAS STBY: held=True | voice 'T A R A' #1=False #2=False | key#1=True => PilotManual mismatchFlag=True
+TCAS STBY: held=True | key#1=False | key#2=True => PilotManual mismatchFlag=True
+engine mode CRANK: held=True | voice 'normal' #1=False #2=False | key#1=True => PilotManual mismatchFlag=True
+engine mode CRANK: held=True | key#1=False | key#2=True => PilotManual mismatchFlag=True
+
+=== X2 same session: wrong, wait, then corrected (Fenix, trusted)
+before_start/beacon: wrong(a32x.beacon=0) -> Pending ; corrected(a32x.beacon=1) -> Verified answer='On'
+approach/seat_belts_app: wrong(a32x.seatBelts=0) -> Pending ; corrected(a32x.seatBelts=1) -> Verified answer='On'
+parking/wing_lights: wrong(a32x.wingLight=1) -> Pending ; corrected(a32x.wingLight=0) -> Verified answer='Off'
+parking/park_brk_chocks: wrong(a32x.parkBrake=0) -> Pending ; corrected(a32x.parkBrake=1) -> Verified answer='Set'
+after_landing/radar_off: wrong(a32x.radar=2) -> Pending ; corrected(a32x.radar=1) -> Verified answer='Off'
+line_up/tcas: wrong(a32x.tcas=0) -> Pending ; corrected(a32x.tcas=2) -> Verified answer='T A R A'
+taxi/flaps_setting: wrong(a32x.flaps=0) -> Pending ; corrected(a32x.flaps=2) -> Verified answer='Config two'
+
+=== X3 planned takeoff flaps CONF 2, lever left at 1+F (app has no source for the planned value)
+no pilot input -> Verified, app says 'Config one plus F'
+
+=== X4 trusted beacon, data fault, KEY confirm (cockpit OFF, app last saw 0)
+disconnected: auto=Pending | key#1=True => PilotManual mismatchFlag=False | said: Beacon? / Checklist finished, with items skipped.
+      link restored, beacon ON -> PilotManual
+paused: auto=Pending | key#1=True => PilotManual mismatchFlag=False | said: Beacon? / Checklist finished, with items skipped.
+      link restored, beacon ON -> PilotManual
+stale (frozen values): auto=Pending | key#1=True => PilotManual mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+      link restored, beacon ON -> PilotManual
+signal missing: auto=Pending | key#1=True => PilotManual mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+      link restored, beacon ON -> PilotManual
+sim rate 4x: auto=Pending | key#1=False | key#2=True => PilotManual mismatchFlag=True | said: Beacon? / Please confirm. / Negative. Please check. / Checklist finished, with items skipped.
+      link restored, beacon ON -> PilotManual
+
+=== X5 Taxi list and Line up: is Taxi ever read, and is the pilot told if not?
+landing lights 40 s after taxi begins (short taxi / early lights): read=before_start,after_start,line_up,taxi | Taxi read=True | phase=Takeoff | anything spoken at takeoff about a missed list: 
+After start still open when Taxi becomes ready (70 s), lights at 100 s: read=before_start,after_start,taxi,line_up | Taxi read=True | phase=Takeoff | anything spoken at takeoff about a missed list: 
+long taxi, lights at 200 s: read=before_start,after_start,taxi,line_up | Taxi read=True | phase=Takeoff | anything spoken at takeoff about a missed list: 
+very short taxi: lights 20 s after taxi begins, take-off 45 s after taxi begins: read=before_start,after_start,line_up | Taxi read=False | phase=Takeoff | anything spoken at takeoff about a missed list: 
+=== X6 After start finishes AFTER Taxi became ready; landing lights come during the quiet wait
+lights 15 s after After start ends: waiting before = taxi; read=before_start,after_start,line_up; Taxi read=False; still waiting=-
+lights 45 s after After start ends: waiting before = taxi; read=before_start,after_start,line_up; Taxi read=False; still waiting=-
+lights 80 s after After start ends: waiting before = taxi; read=before_start,after_start,taxi,line_up; Taxi read=True; still waiting=-

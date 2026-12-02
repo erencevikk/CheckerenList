@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "id": "inibuilds-a350",
+  "version": "1.0",
+  "name": "iniBuilds A350 (A350-900 / A350-1000)",
+  "developer": "iniBuilds",
+  "variant": "A350-900, A350-1000",
+  "license": "Airbus A350 MFD C/L MENU (v1.2.8 Airbus 2021 SOP) uyumlu checklist; sinyal eşlemeleri MIT.",
+  "notes": "L:INI_* değişkenleri kurulu inibuilds-aircraft-a350 v1.2.8 paketindeki Data/PanelStates, A350_Interior.behavior.xml ve inibuilds-A350.wasm MFD C/L MENU tanımlarından salt-okunur çıkarıldı.",
+  "match": [
+    {
+      "sims": ["msfs2020", "msfs2024"],
+      "pathContains": ["inibuilds-aircraft-a350", "\\A350\\"],
+      "exclude": ["FSLTL"],
+      "score": 90
+    },
+    {
+      "sims": ["msfs2020", "msfs2024"],
+      "titleContains": ["iniBuilds A350", "A350-900", "A350-1000", "A350 Airliner"],
+      "exclude": ["FSLTL"],
+      "score": 75
+    }
+  ],
+  "signals": {
+    "a350.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": { "var": "BRAKE PARKING POSITION", "unit": "position" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a350.covers": {
+      "label": "Gear pins & covers takılı (iniBuilds A350: 0 çıkarıldı, 1 takılı)",
+      "msfs": { "var": "L:INI_COVERS_ENABLED", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_COVERS_ENABLED.",
+      "verifiedOn": []
+    },
+    "a350.chocks": {
+      "label": "Tekerlek takozları (iniBuilds A350)",
+      "msfs": { "var": "L:INI_CHOCKS_ENABLED", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_CHOCKS_ENABLED.",
+      "verifiedOn": []
+    },
+    "a350.slidesArmed": {
+      "label": "Kapı slide'ları ARMED (iniBuilds A350)",
+      "msfs": { "var": "L:INI_SLIDES_ARMED", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 WASM: INI_SLIDES_ARMED.",
+      "verifiedOn": []
+    },
+    "a350.beacon": {
+      "label": "Beacon anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_LIGHTS_BEACON", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_LIGHTS_BEACON (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "std.beacon": {
+      "label": "Beacon (iniBuilds A350)",
+      "msfs": { "var": "L:INI_LIGHTS_BEACON", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_LIGHTS_BEACON (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "std.strobe": {
+      "label": "Strobe anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_LIGHTS_STROBE", "unit": "number", "map": { "0": 0, "1": 1, "2": 1 } },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_LIGHTS_STROBE (cold_and_dark=0, ready_for_takeoff=1).",
+      "verifiedOn": []
+    },
+    "a350.seatBelts": {
+      "label": "Seat belt anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_SEATBELTS_SWITCH", "unit": "number", "map": { "2": 0, "1": 1, "0": 1 } },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_SEATBELTS_SWITCH (cold_and_dark=2 OFF, ready_for_takeoff=1 ON).",
+      "verifiedOn": []
+    },
+    "a350.adirs1": {
+      "label": "ADIRU 1 durumu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_IRS1_STATE", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_IRS1_STATE (0 OFF, 1 NAV).",
+      "verifiedOn": []
+    },
+    "a350.adirs2": {
+      "label": "ADIRU 2 durumu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_IRS2_STATE", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_IRS2_STATE (0 OFF, 1 NAV).",
+      "verifiedOn": []
+    },
+    "a350.adirs3": {
+      "label": "ADIRU 3 durumu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_IRS3_STATE", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_IRS3_STATE (0 OFF, 1 NAV).",
+      "verifiedOn": []
+    },
+    "a350.flaps": {
+      "label": "Flap kolu kademesi (standart: 0..4)",
+      "msfs": { "var": "FLAPS HANDLE INDEX", "unit": "number" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a350.spoilersArmed": {
+      "label": "Ground spoilers ARMED (iniBuilds A350)",
+      "msfs": { "var": "L:INI_SPOILERS_ARMED", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_SPOILERS_ARMED (1 = ARMED, 0 = DISARMED).",
+      "verifiedOn": []
+    },
+    "a350.autobrakeArmed": {
+      "label": "Autobrake / BTV seçili (iniBuilds A350)",
+      "msfs": { "var": "L:INI_AUTOBRAKE_ARMED", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_AUTOBRAKE_ARMED.",
+      "verifiedOn": []
+    },
+    "a350.radar": {
+      "label": "Weather radar SYS 1/2 açık (iniBuilds A350)",
+      "msfs": { "var": "L:INI_WXR_SYS", "unit": "number", "map": { "-1": 0, "0": 0, "1": 1, "2": 1 } },
+      "evidence": "inibuilds-aircraft-a350 cold_and_dark.ini & behavior XML: INI_WXR_SYS (-1 OFF, 1 SYS1, 2 SYS2).",
+      "verifiedOn": []
+    },
+    "a350.toConfig": {
+      "label": "ECAM T.O CONFIG düğmesi (iniBuilds A350)",
+      "msfs": { "var": "L:PUSH_ECAM_TOCONFIG", "unit": "number", "momentary": true },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: PUSH_ECAM_TOCONFIG.",
+      "verifiedOn": []
+    },
+    "a350.gearLever": {
+      "label": "İniş takımı kolu (iniBuilds A350: 1 DOWN, 0 UP)",
+      "msfs": { "var": "L:INI_GEAR_HANDLE_STATUS", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_GEAR_HANDLE_STATUS.",
+      "verifiedOn": []
+    },
+    "a350.wingLight": {
+      "label": "Wing light anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_LIGHTS_WING", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_LIGHTS_WING (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.landingLights": {
+      "label": "Landing lights anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_LIGHTS_LANDING", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_LIGHTS_LANDING (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.apuBleed": {
+      "label": "APU bleed düğmesi (iniBuilds A350)",
+      "msfs": { "var": "L:INI_AIR_BLEED_APU", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_AIR_BLEED_APU (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.apuMaster": {
+      "label": "APU master düğmesi (iniBuilds A350)",
+      "msfs": { "var": "L:INI_APU_MASTER_SWITCH", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_APU_MASTER_SWITCH (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.pack1": {
+      "label": "Pack 1 düğmesi (iniBuilds A350)",
+      "msfs": { "var": "L:INI_AIR_PACK1_BUTTON", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_AIR_PACK1_BUTTON (1 = ON, 0 = OFF).",
+      "verifiedOn": []
+    },
+    "a350.pack2": {
+      "label": "Pack 2 düğmesi (iniBuilds A350)",
+      "msfs": { "var": "L:INI_AIR_PACK2_BUTTON", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_AIR_PACK2_BUTTON (1 = ON, 0 = OFF).",
+      "verifiedOn": []
+    },
+    "a350.fuelPumpInnerL": {
+      "label": "Sol iç yakıt pompası (iniBuilds A350)",
+      "msfs": { "var": "L:INI_INNER_TANK_LEFT", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_INNER_TANK_LEFT.",
+      "verifiedOn": []
+    },
+    "a350.fuelPumpInnerR": {
+      "label": "Sağ iç yakıt pompası (iniBuilds A350)",
+      "msfs": { "var": "L:INI_INNER_TANK_RIGHT", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_INNER_TANK_RIGHT.",
+      "verifiedOn": []
+    },
+    "a350.oxygenCrew": {
+      "label": "Crew oxygen supply (iniBuilds A350)",
+      "msfs": { "var": "L:INI_CREW_SUPPLY", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_CREW_SUPPLY (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.emerExit": {
+      "label": "Emergency exit light anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_EMER_EXIT_SWITCH", "unit": "number", "map": { "2": 0, "1": 1, "0": 2 } },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_EMER_EXIT_SWITCH (cold_and_dark=2 OFF, ready_for_takeoff=0).",
+      "verifiedOn": []
+    },
+    "a350.efb1": {
+      "label": "Kaptan EFB ekran durumu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_EFB1_STATE", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_EFB1_STATE.",
+      "verifiedOn": []
+    },
+    "a350.bat1": {
+      "label": "Batarya 1 anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_BATTERY_1_SWITCH", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_BATTERY_1_SWITCH (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.bat2": {
+      "label": "Batarya 2 anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_BATTERY_2_SWITCH", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_BATTERY_2_SWITCH (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.batEmer1": {
+      "label": "Emergency Batarya 1 anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_BATTERY_EMER1_SWITCH", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_BATTERY_EMER1_SWITCH (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.batEmer2": {
+      "label": "Emergency Batarya 2 anahtarı (iniBuilds A350)",
+      "msfs": { "var": "L:INI_BATTERY_EMER2_SWITCH", "unit": "number" },
+      "evidence": "inibuilds-aircraft-a350 Data/PanelStates: INI_BATTERY_EMER2_SWITCH (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a350.eclMenu1": {
+      "label": "Kaptan MFD C/L MENU açık (iniBuilds A350: sayfa 89)",
+      "msfs": { "var": "L:INI_FMC_PAGE1", "unit": "number", "map": { "89": 1 }, "mapDefault": 0 },
+      "evidence": "01.12.2026 canlı MSFS 2024 kaydı (kayit_2026-12-01_205301.csv): C/L MENU açıkken L:INI_FMC_PAGE1 = 89, diğer MFD sayfalarında != 89.",
+      "verifiedOn": []
+    },
+    "a350.eclMenu2": {
+      "label": "F/O MFD C/L MENU açık (iniBuilds A350: sayfa 89)",
+      "msfs": { "var": "L:INI_FMC_PAGE2", "unit": "number", "map": { "89": 1 }, "mapDefault": 0 },
+      "evidence": "01.12.2026 canlı MSFS 2024 kaydı ve inibuilds-A350.wasm FMC_CHECKLIST_PAGE = 89: L:INI_FMC_PAGE2 = 89 MFD 2 C/L MENU sayfası.",
+      "verifiedOn": []
+    },
+    "a350.kccuCl1": {
+      "label": "Kaptan KCCU C/L MENU tuşu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_MCDU1_CL_MENU", "unit": "number", "momentary": true },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_MCDU1_CL_MENU.",
+      "verifiedOn": []
+    },
+    "a350.kccuCl2": {
+      "label": "F/O KCCU C/L MENU tuşu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_MCDU2_CL_MENU", "unit": "number", "momentary": true },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_MCDU2_CL_MENU.",
+      "verifiedOn": []
+    },
+    "a350.ecamCl1": {
+      "label": "Sol ECAM C/L tuşu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_ECAM_CHECKLIST_LEFT", "unit": "number", "momentary": true },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_ECAM_CHECKLIST_LEFT.",
+      "verifiedOn": []
+    },
+    "a350.ecamCl2": {
+      "label": "Sağ ECAM C/L tuşu (iniBuilds A350)",
+      "msfs": { "var": "L:INI_ECAM_CHECKLIST_RIGHT", "unit": "number", "momentary": true },
+      "evidence": "inibuilds-aircraft-a350 behavior XML: INI_ECAM_CHECKLIST_RIGHT.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": { "var": "GEAR TOTAL PCT EXTENDED", "unit": "percent" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:1", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:2", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a350.json",
+  "checklists": []
+}

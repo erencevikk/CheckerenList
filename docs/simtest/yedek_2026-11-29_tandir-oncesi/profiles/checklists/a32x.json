@@ -1,0 +1,1286 @@
+{
+  "source": "Kullanıcının verdiği 'A32F Turkish.pdf' (Turkish Airlines A319/A320/A321 Normal Checklist). Belge üçüncü tarafa aittir; yalnız kişisel simülasyon kullanımı içindir, uygulamayla herkese açık dağıtılmadan önce kullanım izni gerekir.",
+  "signalContract": {
+    "a32x.parkBrake": "1 = set, 0 = released",
+    "a32x.beacon": "1 = on",
+    "a32x.seatBelts": "1 = on",
+    "a32x.adirs1": "0 off, 1 NAV, 2 ATT (adirs2, adirs3 aynı)",
+    "a32x.flaps": "kol kademesi 0-4",
+    "a32x.engMode": "0 crank, 1 norm, 2 ign start",
+    "a32x.radar": "1 = radar OFF, başka değer = açık",
+    "a32x.noseLight": "0 off, 1 taxi, 2 takeoff",
+    "a32x.tcas": "0 standby, 1 TA, 2 TA/RA",
+    "a32x.pack1": "1 = on (pack2 aynı)",
+    "a32x.autoBrake": "0 off, 1 low, 2 medium, 3 max",
+    "a32x.gearLever": "1 = aşağı",
+    "std.gearExtended": "0-1, tüm takımlar",
+    "a32x.wingLight": "1 = on",
+    "a32x.apuBleed": "1 = on",
+    "a32x.landingL": "0.5'ten büyük = açık (landingR aynı)",
+    "a32x.emerExit": "0 off, 1 arm, 2 on",
+    "a32x.bat1": "1 = on (bat2 aynı)"
+  },
+  "checklists": [
+    {
+      "id": "cockpit_preparation",
+      "title": "Cockpit preparation",
+      "titleTr": "Kokpit hazırlığı",
+      "audioId": "list_cockpit_preparation",
+      "trigger": {
+        "phases": [
+          "Parked"
+        ],
+        "holdSeconds": 180,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "Taxi",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": true,
+        "when": {
+          "signal": "a32x.seatBelts",
+          "op": "eq",
+          "value": 1
+        },
+        "flowPhrases": [
+          "departure briefing completed",
+          "departure briefing complete"
+        ],
+        "flowPhases": [
+          "Parked"
+        ]
+      },
+      "items": [
+        {
+          "id": "gear_pins",
+          "challenge": "Gear pins and covers?",
+          "response": "Removed",
+          "challengeAudio": "q_gear_pins_and_covers",
+          "responseAudio": "a_removed",
+          "accept": [
+            "removed",
+            "on board",
+            "stowed",
+            "on board and stowed"
+          ]
+        },
+        {
+          "id": "fuel_quantity",
+          "challenge": "Fuel quantity?",
+          "response": "Checked",
+          "challengeAudio": "q_fuel_quantity",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked balanced"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (kg/lb)"
+        },
+        {
+          "id": "seat_belts",
+          "challenge": "Seat belts?",
+          "response": "On",
+          "challengeAudio": "q_seat_belts",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "verify": {
+            "signal": "a32x.seatBelts",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "adirs",
+          "challenge": "ADIRS?",
+          "response": "Nav",
+          "challengeAudio": "q_adirs",
+          "responseAudio": "a_nav",
+          "accept": [
+            "nav",
+            "navigation"
+          ],
+          "verify": {
+            "all": [
+              {
+                "signal": "a32x.adirs1",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "signal": "a32x.adirs2",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "signal": "a32x.adirs3",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "baro_ref",
+          "challenge": "Baro ref?",
+          "response": "Checked",
+          "challengeAudio": "q_baro_ref",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set",
+            "set and cross checked",
+            "cross checked",
+            "standard",
+            "standard cross checked",
+            "q n h set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
+        }
+      ]
+    },
+    {
+      "id": "before_start",
+      "title": "Before start",
+      "titleTr": "Motor çalıştırma öncesi",
+      "audioId": "list_before_start",
+      "trigger": {
+        "phases": [
+          "Parked",
+          "Pushback",
+          "EngineStart"
+        ],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": true,
+        "when": {
+          "signal": "a32x.beacon",
+          "op": "eq",
+          "value": 1
+        }
+      },
+      "items": [
+        {
+          "id": "park_brake",
+          "challenge": "Parking brake?",
+          "response": "Checked",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Set",
+              "responseAudio": "a_set",
+              "accept": [
+                "on",
+                "parking brake on"
+              ],
+              "when": {
+                "signal": "a32x.parkBrake",
+                "op": "eq",
+                "value": 1
+              }
+            },
+            {
+              "response": "Released",
+              "responseAudio": "a_released",
+              "accept": [
+                "off",
+                "parking brake off"
+              ],
+              "when": {
+                "signal": "a32x.parkBrake",
+                "op": "eq",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "to_speeds",
+          "challenge": "Takeoff speeds and thrust?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds_and_thrust",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
+        },
+        {
+          "id": "windows",
+          "challenge": "Windows?",
+          "response": "Closed",
+          "challengeAudio": "q_windows",
+          "responseAudio": "a_closed",
+          "accept": [
+            "closed",
+            "closed and locked"
+          ],
+          "note": "(BOTH: iki pilot)"
+        },
+        {
+          "id": "beacon",
+          "challenge": "Beacon?",
+          "response": "On",
+          "challengeAudio": "q_beacon",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "verify": {
+            "signal": "a32x.beacon",
+            "op": "eq",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "after_start",
+      "title": "After start",
+      "titleTr": "Motor çalıştırma sonrası",
+      "audioId": "list_after_start",
+      "trigger": {
+        "phases": [
+          "EngineStart",
+          "Pushback",
+          "Taxi"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": true,
+        "onChange": true,
+        "when": {
+          "signal": "a32x.apuBleed",
+          "op": "eq",
+          "value": 0
+        },
+        "requires": {
+          "all": [
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 1
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 1
+            }
+          ]
+        },
+        "flowPhrases": [
+          "hand signal received"
+        ],
+        "flowPhases": [
+          "EngineStart",
+          "Pushback",
+          "Taxi"
+        ]
+      },
+      "items": [
+        {
+          "id": "anti_ice",
+          "challenge": "Anti ice?",
+          "response": "Checked",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": [
+                "all off"
+              ]
+            },
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": [
+                "engine anti ice on"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ecam_status",
+          "challenge": "ECAM status?",
+          "response": "Checked",
+          "challengeAudio": "q_ecam_status",
+          "responseAudio": "a_checked",
+          "accept": []
+        },
+        {
+          "id": "pitch_trim",
+          "challenge": "Pitch trim?",
+          "response": "Checked",
+          "challengeAudio": "q_pitch_trim",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (%)"
+        },
+        {
+          "id": "rudder_trim",
+          "challenge": "Rudder trim?",
+          "response": "Neutral",
+          "challengeAudio": "q_rudder_trim",
+          "responseAudio": "a_neutral",
+          "accept": [
+            "neutral",
+            "zero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi",
+      "titleTr": "Taksi",
+      "audioId": "list_taxi",
+      "trigger": {
+        "phases": [
+          "Taxi"
+        ],
+        "holdSeconds": 60,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": false,
+        "flowPhrases": [
+          "cabin report received"
+        ],
+        "flowPhases": [
+          "EngineStart",
+          "Pushback",
+          "Taxi"
+        ]
+      },
+      "items": [
+        {
+          "id": "flight_controls",
+          "challenge": "Flight controls?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_controls",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "note": "(BOTH: iki pilot)"
+        },
+        {
+          "id": "flaps_setting",
+          "challenge": "Flaps setting?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps_setting",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Config one plus F",
+              "responseAudio": "a_config_one_plus_f",
+              "accept": ["flap one", "flap one plus f", 
+                "flaps one",
+                "flaps one plus f",
+                "one plus f",
+                "conf one"
+              ],
+              "when": {
+                "signal": "a32x.flaps",
+                "op": "eq",
+                "value": 1
+              }
+            },
+            {
+              "response": "Config two",
+              "responseAudio": "a_config_two",
+              "accept": ["flap two", 
+                "flaps two",
+                "conf two"
+              ],
+              "when": {
+                "signal": "a32x.flaps",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            {
+              "response": "Config three",
+              "responseAudio": "a_config_three",
+              "accept": ["flap three", 
+                "flaps three",
+                "conf three"
+              ],
+              "when": {
+                "signal": "a32x.flaps",
+                "op": "eq",
+                "value": 3
+              }
+            }
+          ],
+          "note": "(BOTH: iki pilot)"
+        },
+        {
+          "id": "radar_on",
+          "challenge": "Radar and predictive windshear system?",
+          "response": "On",
+          "challengeAudio": "q_radar",
+          "responseAudio": "a_on",
+          "accept": [
+            "on",
+            "on and auto"
+          ],
+          "verify": {
+            "signal": "a32x.radar",
+            "op": "ne",
+            "value": 1
+          }
+        },
+        {
+          "id": "eng_mode_taxi",
+          "challenge": "Engine mode selector?",
+          "response": "Checked",
+          "challengeAudio": "q_engine_mode_selector",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Normal",
+              "responseAudio": "a_normal",
+              "accept": [
+                "norm"
+              ],
+              "when": {
+                "signal": "a32x.engMode",
+                "op": "eq",
+                "value": 1
+              }
+            },
+            {
+              "response": "Ignition start",
+              "responseAudio": "a_ignition_start",
+              "accept": [
+                "ignition",
+                "ign start",
+                "start"
+              ],
+              "when": {
+                "signal": "a32x.engMode",
+                "op": "eq",
+                "value": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "ecam_to",
+          "challenge": "ECAM memo?",
+          "response": "Takeoff no blue",
+          "challengeAudio": "q_ecam_memo",
+          "responseAudio": "a_takeoff_no_blue",
+          "accept": [
+            "no blue",
+            "t o no blue",
+            "takeoff memo no blue"
+          ],
+          "note": "AUTO BRK MAX · SIGNS ON · CABIN READY · SPLRS ARM · FLAPS T.O · T.O CONFIG NORM"
+        }
+      ]
+    },
+    {
+      "id": "departure_change",
+      "title": "Departure change",
+      "titleTr": "Kalkış değişikliği (elle)",
+      "audioId": "list_departure_change",
+      "trigger": {
+        "phases": [],
+        "holdSeconds": 2,
+        "expiresOn": [],
+        "autoStart": false,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": false
+      },
+      "items": [
+        {
+          "id": "rwy_sid",
+          "challenge": "Runway and SID?",
+          "response": "Checked",
+          "challengeAudio": "q_runway_and_sid",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. "
+        },
+        {
+          "id": "flaps_setting_change",
+          "challenge": "Flaps setting?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps_setting",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Config one plus F",
+              "responseAudio": "a_config_one_plus_f",
+              "accept": ["flap one", "flap one plus f", 
+                "flaps one",
+                "flaps one plus f",
+                "one plus f",
+                "conf one"
+              ],
+              "when": {
+                "signal": "a32x.flaps",
+                "op": "eq",
+                "value": 1
+              }
+            },
+            {
+              "response": "Config two",
+              "responseAudio": "a_config_two",
+              "accept": ["flap two", 
+                "flaps two",
+                "conf two"
+              ],
+              "when": {
+                "signal": "a32x.flaps",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            {
+              "response": "Config three",
+              "responseAudio": "a_config_three",
+              "accept": ["flap three", 
+                "flaps three",
+                "conf three"
+              ],
+              "when": {
+                "signal": "a32x.flaps",
+                "op": "eq",
+                "value": 3
+              }
+            }
+          ],
+          "note": "(BOTH: iki pilot)"
+        },
+        {
+          "id": "to_speeds_change",
+          "challenge": "Takeoff speeds and thrust?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds_and_thrust",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
+        },
+        {
+          "id": "fcu_alt",
+          "challenge": "FCU altitude?",
+          "response": "Checked",
+          "challengeAudio": "q_fcu_altitude",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. "
+        }
+      ]
+    },
+    {
+      "id": "line_up",
+      "title": "Line up",
+      "titleTr": "Pist başı",
+      "audioId": "list_line_up",
+      "trigger": {"readFirst": ["taxi"], 
+        "phases": [
+          "Taxi"
+        ],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": true,
+        "when": {
+          "any": [
+            {
+              "signal": "a32x.landingL",
+              "op": "gt",
+              "value": 0.5
+            },
+            {
+              "signal": "a32x.landingR",
+              "op": "gt",
+              "value": 0.5
+            }
+          ]
+        },
+        "flowPhrases": [
+          "line up flow completed",
+          "line up flow complete"
+        ],
+        "flowPhases": [
+          "Taxi"
+        ]
+      },
+      "items": [
+        {
+          "id": "to_runway",
+          "challenge": "Takeoff runway?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_runway",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
+        },
+        {
+          "id": "tcas",
+          "challenge": "TCAS?",
+          "response": "Checked",
+          "challengeAudio": "q_tcas",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "T A R A",
+              "responseAudio": "a_t_a_r_a",
+              "accept": [
+                "tara",
+                "ta ra"
+              ],
+              "when": {
+                "signal": "a32x.tcas",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            {
+              "response": "T A",
+              "responseAudio": "a_t_a",
+              "accept": [
+                "ta",
+                "t a only"
+              ],
+              "when": {
+                "signal": "a32x.tcas",
+                "op": "eq",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "packs",
+          "challenge": "Packs one and two?",
+          "response": "Checked",
+          "challengeAudio": "q_packs_one_and_two",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": [
+                "packs on",
+                "both on"
+              ],
+              "when": {
+                "all": [
+                  {
+                    "signal": "a32x.pack1",
+                    "op": "eq",
+                    "value": 1
+                  },
+                  {
+                    "signal": "a32x.pack2",
+                    "op": "eq",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": [
+                "packs off",
+                "both off"
+              ],
+              "when": {
+                "all": [
+                  {
+                    "signal": "a32x.pack1",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "signal": "a32x.pack2",
+                    "op": "eq",
+                    "value": 0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "title": "Approach",
+      "titleTr": "Yaklaşma",
+      "audioId": "list_approach",
+      "trigger": {
+        "phases": [
+          "Descent",
+          "Approach"
+        ],
+        "holdSeconds": 5,
+        "expiresOn": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": false,
+        "when": {
+          "signal": "agl",
+          "op": "lt",
+          "value": 10000
+        },
+        "flowPhrases": [
+          "below ten thousand"
+        ],
+        "flowPhases": [
+          "Descent",
+          "Approach"
+        ]
+      },
+      "items": [
+        {
+          "id": "baro_ref_app",
+          "challenge": "Baro ref?",
+          "response": "Checked",
+          "challengeAudio": "q_baro_ref",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set",
+            "set and cross checked",
+            "cross checked",
+            "standard",
+            "standard cross checked",
+            "q n h set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
+        },
+        {
+          "id": "seat_belts_app",
+          "challenge": "Seat belts?",
+          "response": "On",
+          "challengeAudio": "q_seat_belts",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "verify": {
+            "signal": "a32x.seatBelts",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "minimum",
+          "challenge": "Minimum?",
+          "response": "Checked",
+          "challengeAudio": "q_minimum",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. "
+        },
+        {
+          "id": "auto_brake",
+          "challenge": "Auto brake?",
+          "response": "Checked",
+          "challengeAudio": "q_auto_brake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto brake off",
+              "responseAudio": "a_auto_brake_off",
+              "accept": [
+                "off",
+                "manual braking"
+              ],
+              "when": {
+                "signal": "a32x.autoBrake",
+                "op": "eq",
+                "value": 0
+              }
+            },
+            {
+              "response": "Low",
+              "responseAudio": "a_low",
+              "accept": [
+                "auto brake low",
+                "brake low"
+              ],
+              "when": {
+                "signal": "a32x.autoBrake",
+                "op": "eq",
+                "value": 1
+              }
+            },
+            {
+              "response": "Medium",
+              "responseAudio": "a_medium",
+              "accept": [
+                "auto brake medium",
+                "brake medium"
+              ],
+              "when": {
+                "signal": "a32x.autoBrake",
+                "op": "eq",
+                "value": 2
+              }
+            },
+            {
+              "response": "Max",
+              "responseAudio": "a_max",
+              "accept": [],
+              "when": {
+                "signal": "a32x.autoBrake",
+                "op": "eq",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "eng_mode_app",
+          "challenge": "Engine mode selector?",
+          "response": "Checked",
+          "challengeAudio": "q_engine_mode_selector",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Normal",
+              "responseAudio": "a_normal",
+              "accept": [
+                "norm"
+              ],
+              "when": {
+                "signal": "a32x.engMode",
+                "op": "eq",
+                "value": 1
+              }
+            },
+            {
+              "response": "Ignition start",
+              "responseAudio": "a_ignition_start",
+              "accept": [
+                "ignition",
+                "ign start",
+                "start"
+              ],
+              "when": {
+                "signal": "a32x.engMode",
+                "op": "eq",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Landing",
+      "titleTr": "İniş",
+      "audioId": "list_landing",
+      "trigger": {
+        "phases": [
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": true,
+        "when": {
+          "signal": "a32x.gearLever",
+          "op": "eq",
+          "value": 1
+        },
+        "flowPhrases": [
+          "cabin report received"
+        ],
+        "flowPhases": [
+          "Descent",
+          "Approach",
+          "Landing"
+        ]
+      },
+      "items": [
+        {
+          "id": "ecam_ldg",
+          "challenge": "ECAM memo?",
+          "response": "Landing no blue",
+          "challengeAudio": "q_ecam_memo",
+          "responseAudio": "a_landing_no_blue",
+          "accept": [
+            "no blue",
+            "landing memo no blue"
+          ],
+          "guard": {
+            "all": [
+              {
+                "signal": "a32x.gearLever",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "signal": "std.gearExtended",
+                "op": "gt",
+                "value": 0.98
+              }
+            ]
+          },
+          "note": "LDG GEAR DN · SIGNS ON · CABIN READY · SPLRS ARM · FLAPS SET"
+        }
+      ]
+    },
+    {
+      "id": "after_landing",
+      "title": "After landing",
+      "titleTr": "İniş sonrası",
+      "audioId": "list_after_landing",
+      "trigger": {
+        "phases": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "holdSeconds": 0,
+        "expiresOn": [
+          "Takeoff"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": false,
+        "afterTouchdownSeconds": 60,
+        "flowPhrases": [
+          "after landing flow completed",
+          "after landing flow complete"
+        ],
+        "flowPhases": [
+          "Landing",
+          "AfterLanding"
+        ]
+      },
+      "items": [
+        {
+          "id": "radar_off",
+          "challenge": "Radar and predictive windshear system?",
+          "response": "Off",
+          "challengeAudio": "q_radar",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "radar off"
+          ],
+          "verify": {
+            "signal": "a32x.radar",
+            "op": "eq",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "parking",
+      "title": "Parking",
+      "titleTr": "Park",
+      "audioId": "list_parking",
+      "trigger": {"requires": {"all": [{"signal": "eng1Running", "op": "eq", "value": 0}, {"signal": "eng2Running", "op": "eq", "value": 0}]}, 
+        "phases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": true,
+        "when": {
+          "all": [
+            {
+              "signal": "a32x.parkBrake",
+              "op": "eq",
+              "value": 1
+            },
+            {
+              "signal": "gs",
+              "op": "lt",
+              "value": 1
+            }
+          ]
+        },
+        "afterChecklist": "after_landing",
+        "afterCompleted": false,
+        "flowPhrases": [
+          "parking flow completed",
+          "parking flow complete"
+        ],
+        "flowPhases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "flowAfterFlight": true
+      },
+      "items": [
+        {
+          "id": "park_brk_chocks",
+          "challenge": "Parking brake or chocks?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake_or_chocks",
+          "responseAudio": "a_set",
+          "accept": [
+            "set",
+            "chocks"
+          ],
+          "verify": {
+            "signal": "a32x.parkBrake",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "engines_off",
+          "challenge": "Engines?",
+          "response": "Off",
+          "challengeAudio": "q_engines",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "engines off"
+          ],
+          "verify": {
+            "all": [
+              {
+                "signal": "eng1Running",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "signal": "eng2Running",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "wing_lights",
+          "challenge": "Wing lights?",
+          "response": "Off",
+          "challengeAudio": "q_wing_lights",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "signal": "a32x.wingLight",
+            "op": "eq",
+            "value": 0
+          }
+        },
+        {
+          "id": "fuel_pumps",
+          "challenge": "Fuel pumps?",
+          "response": "Off",
+          "challengeAudio": "q_fuel_pumps",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "pumps off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "securing",
+      "title": "Securing the aircraft",
+      "titleTr": "Uçağı güvenceye alma",
+      "audioId": "list_securing",
+      "trigger": {
+        "phases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "holdSeconds": 120,
+        "expiresOn": [],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": true,
+        "onChange": false,
+        "when": {
+          "any": [
+            {
+              "signal": "a32x.bat1",
+              "op": "eq",
+              "value": 1
+            },
+            {
+              "signal": "a32x.bat2",
+              "op": "eq",
+              "value": 1
+            }
+          ]
+        },
+        "afterChecklist": "parking",
+        "afterCompleted": true,
+        "flowPhrases": [
+          "last passenger left"
+        ],
+        "flowPhases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "flowAfterFlight": true
+      },
+      "items": [
+        {
+          "id": "oxygen",
+          "challenge": "Oxygen?",
+          "response": "Off",
+          "challengeAudio": "q_oxygen",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "emer_exit",
+          "challenge": "Emergency exit light?",
+          "response": "Off",
+          "challengeAudio": "q_emergency_exit_light",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "signal": "a32x.emerExit",
+            "op": "eq",
+            "value": 0
+          }
+        },
+        {
+          "id": "efbs",
+          "challenge": "EFBs?",
+          "response": "Off",
+          "challengeAudio": "q_efbs",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "switched off"
+          ]
+        },
+        {
+          "id": "batteries",
+          "challenge": "Batteries?",
+          "response": "Off",
+          "challengeAudio": "q_batteries",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "all": [
+              {
+                "signal": "a32x.bat1",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "signal": "a32x.bat2",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

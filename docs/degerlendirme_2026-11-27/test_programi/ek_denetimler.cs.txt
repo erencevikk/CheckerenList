@@ -1,0 +1,191 @@
+using CheckerenList.Core;
+using CheckerenList.Sim;
+
+const string Root = "F:/Claude/CheckerenList";
+var profiles = ProfileLibrary.Load(Root + "/profiles").Profiles;
+var epoch = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+var sample = ReplayScript.Load(Root + "/samples/fenix-tam-ucus.json");
+string fenixPath = sample.Aircraft.Path;
+string only = args.Length > 0 ? args[0] : "all";
+
+// A simulated sim: values are fed once a second. Replay=false, so the app applies its live trust rules.
+Rig NewRig(string path = "", string title = "Fenix A320", CopilotMode mode = CopilotMode.Auto) =>
+    new(profiles, epoch, path.Length == 0 ? fenixPath : path, title, mode);
+
+Dictionary<string, double> Gate() => new(sample.Initial);
+
+
+// ---- A. option items: second key press, and the pilot naming a position the cockpit does not show (trusted)
+Console.WriteLine("=== X1 option items, trusted: pilot input after the app held the item");
+foreach (var (title, list, item, signal, cockpit, good, said) in new[]
+{
+    ("takeoff flaps UP", "taxi", "flaps_setting", "a32x.flaps", 0d, 2d, "config two"),
+    ("TCAS STBY", "line_up", "tcas", "a32x.tcas", 0d, 2d, "T A R A"),
+    ("engine mode CRANK", "approach", "eng_mode_app", "a32x.engMode", 0d, 1d, "normal"),
+})
+    foreach (bool voiceFirst in new[] { true, false })
+    {
+        var rig = NewRig(); var v = Gate(); v[signal] = good; rig.Run(2, v); rig.TrustAll(); v[signal] = cockpit; rig.Run(1, v);
+        rig.OpenAt(list, item, v); rig.Run(8, v);
+        var e = rig.Session.Engine; var run = e.Items.First(i => i.Item.Id == item);
+        var log = $"{title}: held={run.Status == ItemStatus.Pending}";
+        if (voiceFirst) { log += $" | voice '{said}' #1={e.Confirm(true, rig.Now, said)}"; rig.Run(2, v); log += $" #2={e.Confirm(true, rig.Now, said)}"; rig.Run(2, v); }
+        for (int k = 1; k <= 2 && run.Status == ItemStatus.Pending; k++) { log += $" | key#{k}={e.Confirm(false, rig.Now)}"; rig.Run(2, v); }
+        Console.WriteLine(log + $" => {run.Status} mismatchFlag={run.Mismatch}");
+    }
+
+// ---- B. same items corrected while still open
+Console.WriteLine("\n=== X2 same session: wrong, wait, then corrected (Fenix, trusted)");
+foreach (var (list, item, signal, wrong, good) in new[]
+{
+    ("before_start", "beacon", "a32x.beacon", 0d, 1d), ("approach", "seat_belts_app", "a32x.seatBelts", 0d, 1d),
+    ("parking", "wing_lights", "a32x.wingLight", 1d, 0d), ("parking", "park_brk_chocks", "a32x.parkBrake", 0d, 1d),
+    ("after_landing", "radar_off", "a32x.radar", 2d, 1d), ("line_up", "tcas", "a32x.tcas", 0d, 2d), ("taxi", "flaps_setting", "a32x.flaps", 0d, 2d),
+})
+{
+    var rig = NewRig(); var v = Gate(); v[signal] = good; rig.Run(2, v); rig.TrustAll(); v[signal] = wrong; rig.Run(1, v);
+    rig.OpenAt(list, item, v); rig.Run(10, v);
+    var run = rig.Session.Engine.Items.First(i => i.Item.Id == item);
+    var first = run.Status;
+    v[signal] = good; rig.Run(8, v);
+    Console.WriteLine($"{list}/{item}: wrong({signal}={wrong}) -> {first} ; corrected({signal}={good}) -> {run.Status} answer='{run.Answer}'");
+}
+
+// ---- C. planned configuration vs lever
+Console.WriteLine("\n=== X3 planned takeoff flaps CONF 2, lever left at 1+F (app has no source for the planned value)");
+{
+    var rig = NewRig(); var v = Gate(); v["a32x.flaps"] = 2; rig.Run(2, v); rig.TrustAll(); v["a32x.flaps"] = 1; rig.Run(1, v);
+    rig.OpenAt("taxi", "flaps_setting", v); rig.Run(10, v);
+    var run = rig.Session.Engine.Items.First(i => i.Item.Id == "flaps_setting");
+    Console.WriteLine($"no pilot input -> {run.Status}, app says '{run.Answer}'");
+}
+
+// ---- D. data faults with key presses (cockpit beacon OFF)
+Console.WriteLine("\n=== X4 trusted beacon, data fault, KEY confirm (cockpit OFF, app last saw 0)");
+foreach (string fault in new[] { "disconnected", "paused", "stale (frozen values)", "signal missing", "sim rate 4x" })
+{
+    var rig = NewRig(); var v = Gate(); v["a32x.beacon"] = 1; rig.Run(2, v); rig.TrustAll(); v["a32x.beacon"] = 0; rig.Run(1, v);
+    rig.OpenAt("before_start", "beacon", v); rig.Run(2, v); rig.Fault = fault; rig.FrozenAt = rig.Now; rig.Run(12, v);
+    var e = rig.Session.Engine; var run = e.Items.First(i => i.Item.Id == "beacon");
+    var log = $"{fault}: auto={run.Status}";
+    for (int k = 1; k <= 2 && run.Status == ItemStatus.Pending; k++) { log += $" | key#{k}={e.Confirm(false, rig.Now)}"; rig.Run(2, v); }
+    Console.WriteLine(log + $" => {run.Status} mismatchFlag={run.Mismatch} | said: {string.Join(" / ", rig.Speaker.Since(rig.Mark))}");
+    rig.Fault = ""; v["a32x.beacon"] = 1; rig.Run(8, v);
+    Console.WriteLine($"      link restored, beacon ON -> {run.Status}");
+}
+
+// ---- E. waiting Taxi list when the landing lights come on (Fenix, cold and dark, real taxi)
+Console.WriteLine("\n=== X5 Taxi list and Line up: is Taxi ever read, and is the pilot told if not?");
+foreach (var (title, lightsAfter, answerAfterStart) in new[]
+{
+    ("landing lights 40 s after taxi begins (short taxi / early lights)", 40, true),
+    ("After start still open when Taxi becomes ready (70 s), lights at 100 s", 100, false),
+    ("long taxi, lights at 200 s", 200, true),
+    ("very short taxi: lights 20 s after taxi begins, take-off 45 s after taxi begins", -20, true),
+})
+{
+    var rig = NewRig(); rig.TrustAll(); var v = Gate(); rig.Run(3, v);
+    v["a32x.beacon"] = 1; rig.Run(5, v);
+    void Answer() { var e = rig.Session.Engine; if (e.Current is { } c && rig.Seconds % 3 == 0) { if (!c.Readable) rig.Session.Command(VoiceCommandKind.Confirm, true, rig.Now, c.Item.Options.FirstOrDefault()?.Response ?? "checked"); else if (rig.Seconds % 9 == 0) rig.Session.Command(VoiceCommandKind.Skip, false, rig.Now); } }
+    for (int i = 0; i < 30; i++) { rig.Run(1, v); Answer(); }
+    v["a32x.apuBleed"] = 1; v["eng1Running"] = 1; v["eng2Running"] = 1; v["a32x.flaps"] = 2; rig.Run(10, v);
+    v["a32x.apuBleed"] = 0; rig.Run(6, v);
+    if (answerAfterStart) for (int i = 0; i < 40; i++) { rig.Run(1, v); Answer(); }
+    v["a32x.parkBrake"] = 0; v["std.parkBrake"] = 0; v["gs"] = 12;
+    for (int i = 0; i < Math.Abs(lightsAfter); i++) { rig.Run(1, v); if (answerAfterStart) Answer(); }
+    v["a32x.landingL"] = 1; v["a32x.landingR"] = 1;
+    for (int i = 0; i < (lightsAfter < 0 ? 25 : 90); i++) { rig.Run(1, v); Answer(); }
+    int mark = rig.Speaker.Said.Count;
+    foreach (var speed in new double[] { 45, 65, 85, 105, 130, 150 }) { v["gs"] = speed; rig.Run(2, v); }
+    Console.WriteLine($"{title}: read={string.Join(",", rig.ReadIds)} | Taxi read={rig.ReadIds.Contains("taxi")} | phase={rig.Session.Phase.Phase} | anything spoken at takeoff about a missed list: {string.Join(" / ", rig.Speaker.Since(mark))}");
+}
+
+Console.WriteLine("=== X6 After start finishes AFTER Taxi became ready; landing lights come during the quiet wait");
+foreach (int lightsAfterFinish in new[] { 15, 45, 80 })
+{
+    var rig = NewRig(); rig.TrustAll(); var v = Gate(); rig.Run(3, v);
+    void Answer() { var e = rig.Session.Engine; if (e.Current is { } c && rig.Seconds % 3 == 0) { if (!c.Readable) rig.Session.Command(VoiceCommandKind.Confirm, true, rig.Now, c.Item.Options.FirstOrDefault()?.Response ?? "checked"); else if (rig.Seconds % 9 == 0) rig.Session.Command(VoiceCommandKind.Skip, false, rig.Now); } }
+    v["a32x.beacon"] = 1; for (int i = 0; i < 35; i++) { rig.Run(1, v); Answer(); }
+    v["a32x.apuBleed"] = 1; v["eng1Running"] = 1; v["eng2Running"] = 1; v["a32x.flaps"] = 2; rig.Run(10, v);
+    v["a32x.apuBleed"] = 0; rig.Run(6, v);
+    v["a32x.parkBrake"] = 0; v["gs"] = 12; rig.Run(80, v);                       // taxi for 80 s, After start still unanswered
+    string waiting = rig.Session.Offer?.Id ?? "-";
+    for (int i = 0; i < 60 && rig.Session.Engine.Active; i++) { rig.Run(1, v); Answer(); }
+    rig.Run(lightsAfterFinish, v);
+    v["a32x.landingL"] = 1; v["a32x.landingR"] = 1;
+    for (int i = 0; i < 150; i++) { rig.Run(1, v); Answer(); }
+    Console.WriteLine($"lights {lightsAfterFinish} s after After start ends: waiting before = {waiting}; read={string.Join(",", rig.ReadIds)}; Taxi read={rig.ReadIds.Contains("taxi")}; still waiting={rig.Session.Offer?.Id ?? "-"}");
+}
+
+sealed class Speaker : ISpeaker
+{
+    public readonly List<string> Said = [];
+    public bool Busy => false;
+    public void Say(SpeechLine line) => Said.Add(line.Text);
+    public void Stop() { }
+    public IEnumerable<string> Since(int mark) => Said.Skip(mark);
+}
+
+sealed class Rig
+{
+    private readonly DateTimeOffset epoch; private readonly string path, title;
+    public readonly Speaker Speaker = new(); public readonly MemoryTrustStore Trust = new(); public CopilotSession Session;
+    public readonly List<HistoryEntry> History = []; public readonly List<string> ReadIds = [];
+    public int Seconds, Mark, ItemSince, Offset; public bool Log; public string Fault = "", Marker = ""; public DateTimeOffset FrozenAt;
+    private ChecklistDefinition? open; private int index = -1; private FlightPhase phase = FlightPhase.Unknown; private Dictionary<string, double> last = [];
+    public DateTimeOffset Now => epoch.AddSeconds(Seconds);
+
+    public Rig(List<AircraftProfile> profiles, DateTimeOffset epoch, string path, string title, CopilotMode mode)
+    {
+        this.epoch = epoch; this.path = path; this.title = title;
+        Session = new CopilotSession(Speaker, Trust, new SessionChoices()) { Profiles = profiles };
+        Session.Engine.Recorded += History.Add; Session.Engine.SetMode(mode);
+    }
+
+    public void TrustAll()
+    {
+        trustPending = true;
+        if (Session.Profile is { } p) { foreach (var s in p.Signals.Keys.Concat(last.Keys).Distinct()) Trust.Set(Verifier.TrustKey(p, SimKind.Msfs2024, s), true); trustPending = false; }
+    }
+    private bool trustPending;
+
+    public void Run(int count, Dictionary<string, double> values)
+    {
+        for (int i = 0; i < count; i++, Seconds++)
+        {
+            last = values;
+            var time = Now;
+            var stamp = Fault.StartsWith("stale") ? FrozenAt : time;
+            var signals = values.ToDictionary(v => v.Key, v => new SignalSample(v.Value, stamp));
+            // A live MSFS always delivers the standard handles too; the example flight does not contain them.
+            if (Environment.GetEnvironmentVariable("STD") == "1")
+                foreach (var (std, own) in new[] { ("std.parkBrake", "a32x.parkBrake"), ("std.gearHandle", "a32x.gearLever"), ("std.flapsHandle", "a32x.flaps") })
+                    if (values.TryGetValue(own, out var mirrored)) signals[std] = new SignalSample(mirrored, stamp);
+            if (Fault == "signal missing") signals.Remove("a32x.beacon");
+            Session.Tick(new Snapshot
+            {
+                Time = time, Connected = Fault != "disconnected", Sim = SimKind.Msfs2024, Session = "s1", Paused = Fault == "paused",
+                SimRate = Fault == "sim rate 4x" ? 4 : 1, Aircraft = new(title, path), Signals = signals
+            }, time);
+            if (trustPending && Session.Profile is not null) TrustAll();
+            if (Session.Phase.Phase != phase) { phase = Session.Phase.Phase; if (Log) Console.WriteLine($"   {Seconds + Offset,5}s phase -> {phase}"); }
+            var e = Session.Engine;
+            if (e.Active && !ReferenceEquals(open, e.Checklist)) { open = e.Checklist; ReadIds.Add(open!.Id); if (Log) Console.WriteLine($"   {Seconds + Offset,5}s READS {open.Id}"); }
+            if (!e.Active) open = null;
+            if (e.Index != index) { index = e.Index; ItemSince = Seconds + Offset; }
+        }
+    }
+
+    public void OpenAt(string listId, string itemId, Dictionary<string, double> v)
+    {
+        var list = Session.Profile!.Checklists.First(l => l.Id == listId);
+        Session.ClearOffers();
+        Session.Start(list);
+        for (int guard = 0; guard < 20 && Session.Engine.Current?.Item.Id != itemId; guard++)
+        {
+            Run(2, v);
+            Session.Engine.Skip(Now);
+        }
+        Mark = Speaker.Said.Count;
+    }
+}

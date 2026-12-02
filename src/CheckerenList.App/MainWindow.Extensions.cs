@@ -1,0 +1,796 @@
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using CheckerenList.Core;
+using CheckerenList.Sim;
+
+namespace CheckerenList.App;
+
+public partial class MainWindow
+{
+    private AtcAudioService? atcAudio;
+    private KneeboardServer? kneeboard;
+    private volatile string latestKneeboardJson = "{}";
+
+    private SimBriefPlan? simBriefPlan;
+    private string simBriefStatus = "";
+    private bool simBriefFetching;
+    private string lastAutoFetchedSession = "";
+    private DateTimeOffset lastSimBriefFetchUtc;
+
+    private PmdgBroadcastReport pmdgReport = new(PmdgBroadcastState.NotApplicable, "", [], []);
+    private string pmdgCheckedKey = "";
+    private DateTimeOffset lastPmdgCheckUtc;
+    private Task? pmdgCheck;
+    private string pmdgEnabledNotice = "";
+    private DateTimeOffset pmdgEnabledUntil;
+
+    private readonly AutoTurnaroundDetector autoTurnaround = new();
+    private string autoTurnaroundNotice = "";
+    private DateTimeOffset autoTurnaroundUntil;
+
+    private void InitExtensions()
+    {
+        // Import SimBrief ID from PilotPing once if user hasn't typed one yet (never in isolated test runs).
+        if (!options.Isolated && string.IsNullOrWhiteSpace(Settings.SimBriefId) &&
+            SimBriefClient.TryReadPilotPingId() is { Length: > 0 } importedId)
+        {
+            Settings.SimBriefId = importedId;
+            store.Save();
+        }
+
+        atcAudio = new AtcAudioService(() => Settings);
+        kneeboard = new KneeboardServer(() => latestKneeboardJson, (action, id, ct) =>
+            Dispatcher.InvokeAsync(() => ExecuteKneeboardCommand(action, id), DispatcherPriority.Normal, ct).Task);
+
+        KneeboardButton.Click += (_, _) => OpenKneeboardDialog();
+        SimBriefRefresh.Click += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(Settings.SimBriefId)) OpenSimBriefDialog();
+            else _ = RefreshSimBriefAsync(manual: true);
+        };
+        SimBriefConfig.Click += (_, _) => OpenSimBriefDialog();
+        SimBriefDismiss.Click += (_, _) =>
+        {
+            Settings.SimBriefPromptDismissed = true;
+            store.Save();
+            rendering = true;
+        };
+        PmdgEnableAuto.Click += (_, _) => EnablePmdgBroadcastFromUi(pmdgReport.MissingFiles);
+        PmdgOpenIni.Click += (_, _) =>
+        {
+            if (pmdgReport.MissingFiles.FirstOrDefault() is { } file && File.Exists(file))
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{file}\"") { UseShellExecute = true });
+        };
+
+        InitLogbook();
+
+        if (!options.Isolated && options.Screenshot is null && Settings.KneeboardEnabled)
+            StartKneeboardWithFallback();
+
+        if (!options.Isolated && options.Screenshot is null && Settings.AutoFetchSimBrief && !string.IsNullOrWhiteSpace(Settings.SimBriefId))
+            _ = RefreshSimBriefAsync(manual: false);
+    }
+
+    private void NotifySimBriefTurnaround()
+    {
+        lastSimBriefFetchUtc = default;
+    }
+
+    private void StartKneeboardWithFallback()
+    {
+        if (kneeboard is null) return;
+        var address = IPAddress.TryParse(KneeboardServer.BestLanIp(), out var lan) ? lan : IPAddress.Loopback;
+        if (!kneeboard.Start(Settings.KneeboardPort, address))
+            kneeboard.Start(0, address); // bind a free port if the preferred port is occupied
+    }
+
+    private void TickExtensions(DateTimeOffset now)
+    {
+        // 1. Incoming ATC audio auto-hold / auto-resume
+        bool atcActive = Settings.AtcListen != AtcListenMode.Off && atcAudio?.Active == true;
+        bool autoResume = Settings.AtcListen == AtcListenMode.AutoResume;
+        if (atcActive != session.AtcAudioActive)
+        {
+            session.SetAtcAudio(atcActive, autoResume);
+            if (atcActive) voice.Stop();
+            rendering = true;
+        }
+
+        // 2. Auto-refresh SimBrief on startup, new simulator session, turnaround, and every 10 minutes
+        if (!options.Isolated && options.Screenshot is null &&
+            SimBriefClient.ShouldAutoRefresh(
+                Settings.AutoFetchSimBrief, Settings.SimBriefId, simBriefFetching,
+                now, lastSimBriefFetchUtc, latest.Connected, latest.Replay, latest.Session, lastAutoFetchedSession))
+        {
+            if (latest.Connected && !latest.Replay && latest.Session.Length > 0)
+                lastAutoFetchedSession = latest.Session;
+            _ = RefreshSimBriefAsync(manual: false);
+        }
+
+        // 3. Cached read-only PMDG Options.ini check (every 12s or when profile/aircraft changes)
+        string pmdgKey = $"{session.Profile?.Id}|{latest.Sim}|{latest.Aircraft.Path}";
+        if (pmdgKey != pmdgCheckedKey && pmdgReport.State != PmdgBroadcastState.NotApplicable)
+            pmdgReport = new(PmdgBroadcastState.NotApplicable, "", [], []);
+        if (pmdgCheck?.IsCompleted != false &&
+            (pmdgKey != pmdgCheckedKey || (session.Profile?.Id is "pmdg-737" or "pmdg-777" && now - lastPmdgCheckUtc > TimeSpan.FromSeconds(12))))
+        {
+            pmdgCheckedKey = pmdgKey;
+            lastPmdgCheckUtc = now;
+            pmdgCheck = RefreshPmdgReport(pmdgKey, session.Profile?.Id, latest.Sim, latest.Aircraft.Path);
+        }
+
+        // 4. Flight journal & high-rate landing analysis
+        TickLogbook(now);
+    }
+
+    private async Task RefreshPmdgReport(string key, string? profile, SimKind sim, string aircraftPath)
+    {
+        try
+        {
+            var next = await Task.Run(() => PmdgOptionsCheck.Inspect(profile, sim, aircraftPath));
+            if (closed || key != $"{session.Profile?.Id}|{latest.Sim}|{latest.Aircraft.Path}") return;
+            pmdgReport = next;
+            rendering = true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write("PMDG broadcast check", e);
+        }
+    }
+
+    private void ResetAutoTurnaround()
+    {
+        autoTurnaround.Reset();
+        autoTurnaroundNotice = "";
+    }
+
+    private string? ExtensionStatusNote(DateTimeOffset now) =>
+        journalWriteFailed ? JournalWriteWarning : now < autoTurnaroundUntil ? autoTurnaroundNotice : null;
+
+    private string? CurrentGroundAirportIcao()
+    {
+        if (bannerFlight?.Header.Arrival is { Length: 4 } arr) return arr;
+        if (latest.Read(Sig.Latitude) is { } lat && latest.Read(Sig.Longitude) is { } lon &&
+            (Math.Abs(lat) > 0.001 || Math.Abs(lon) > 0.001))
+        {
+            var near = latest.LandingRunways
+                .Where(r => LandingAnalysis.DistanceNm(lat, lon, r.Latitude, r.Longitude) < 3.5)
+                .Select(r => r.Airport)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(2)
+                .ToArray();
+            if (near.Length == 1) return near[0];
+        }
+        return null;
+    }
+
+    private void PostTickExtensions(DateTimeOffset now)
+    {
+        var reason = autoTurnaround.Observe(
+            Settings.AutoTurnaround,
+            session.Scheduler.Arrived,
+            session.Phase.Phase,
+            session.Engine.Active,
+            session.RadioPttHeld || session.AtcAudioActive,
+            session.PendingOffers,
+            latest,
+            simBriefPlan,
+            CurrentGroundAirportIcao(),
+            now);
+        if (reason == TurnaroundReason.None) return;
+        if (!session.StartNewLeg(preserveSeenOff: true, autoReason: reason.ToString())) return;
+
+        notices.Clear();
+        flightStore.Clear(replay is not null);
+        heard = "";
+        unsureUntil = default;
+        NotifyLogbookNewLeg();
+        if (reason != TurnaroundReason.SimBriefNewLeg)
+            NotifySimBriefTurnaround();
+
+        string desc = AutoTurnaroundDetector.Describe(reason, Settings.Language == "tr");
+        autoTurnaroundNotice = L($"↻ Yeni bacak otomatik algılandı ({desc})", $"↻ New leg auto-detected ({desc})");
+        autoTurnaroundUntil = now.AddSeconds(25);
+        session.Tick(latest, now);
+        rendering = true;
+    }
+
+    private string? ExtensionHoldingText()
+    {
+        if (!session.AtcAudioActive && !session.HeldByAtc) return null;
+        string client = atcAudio?.ActiveClient is { Length: > 0 } c ? $" ({c})" : "";
+        return Settings.AtcListen == AtcListenMode.AutoResume
+            ? L($"ATC dinleniyor{client} — konuşma bitince kendiliğinden devam edecek.",
+                $"Listening to ATC{client} — will resume automatically.")
+            : L($"ATC konuştuğu için beklemeye alındı{client}. Devam et de veya düğmeye bas.",
+                $"Held for ATC{client}. Say Resume or press the button.");
+    }
+
+    private (string Text, bool Warn)? CurrentSimBriefHint() =>
+        simBriefPlan?.ItemHint(session.Engine.Current?.Item, latest, session.Phase.Phase, Settings.Language == "tr");
+
+    private void RenderExtensions()
+    {
+        KneeboardButton.Content = kneeboard?.Running == true ? L("📱 Mobil Checklist ●", "📱 Mobile Checklist ●") : L("📱 Mobil Checklist", "📱 Mobile Checklist");
+        KneeboardButton.ToolTip = L("Telefon veya tabletten karekodla (QR) canlı checklist ve kart ekranını aç",
+            "Open live checklist & card on your phone or tablet via QR code");
+        bool hasSbId = !string.IsNullOrWhiteSpace(Settings.SimBriefId);
+        SimBriefRefresh.Content = !hasSbId
+            ? L("Pilot ID gir", "Set Pilot ID")
+            : simBriefFetching ? "…" : L("OFP Yenile", "Refresh OFP");
+        SimBriefRefresh.IsEnabled = !simBriefFetching;
+        SimBriefConfig.Content = L("Pilot ID", "Pilot ID");
+        SimBriefConfig.Visibility = hasSbId ? Visibility.Visible : Visibility.Collapsed;
+        SimBriefDismiss.Visibility = !hasSbId ? Visibility.Visible : Visibility.Collapsed;
+        PmdgEnableAuto.Content = L("Otomatik Aç", "Enable Automatically");
+        PmdgOpenIni.Content = L("INI dosyasını göster", "Show INI file");
+
+        // SimBrief bar
+        if (simBriefPlan is not null)
+        {
+            SimBriefBar.Visibility = Visibility.Visible;
+            SimBriefText.Text = "✈ SimBrief · " + simBriefPlan.SummaryLine(Settings.Language == "tr");
+        }
+        else if (simBriefStatus.Length > 0 && hasSbId)
+        {
+            SimBriefBar.Visibility = Visibility.Visible;
+            SimBriefText.Text = "✈ SimBrief · " + simBriefStatus;
+        }
+        else if (!hasSbId && !Settings.SimBriefPromptDismissed && !options.Isolated)
+        {
+            SimBriefBar.Visibility = Visibility.Visible;
+            SimBriefText.Text = L(
+                "✈ SimBrief OFP bağlı değil — Pilot ID veya kullanıcı adını girerek yakıt, flap, V-hızları ve TA/TL kontrolünü açabilirsin.",
+                "✈ SimBrief OFP not connected — enter your Pilot ID or username to enable fuel, flap, V-speed and TA/TL checks.");
+        }
+        else
+        {
+            SimBriefBar.Visibility = Visibility.Collapsed;
+        }
+
+        // PMDG EnableDataBroadcast warning / 1-click confirmation banner
+        bool livePmdgFlowing = HasLivePmdgSignals();
+        if (DateTimeOffset.UtcNow < pmdgEnabledUntil && pmdgEnabledNotice.Length > 0)
+        {
+            PmdgBanner.Visibility = Visibility.Visible;
+            PmdgBanner.BorderBrush = (Brush)FindResource("Ok");
+            PmdgBannerText.Foreground = (Brush)FindResource("Ok");
+            PmdgBannerText.Text = pmdgEnabledNotice;
+            PmdgEnableAuto.Visibility = Visibility.Collapsed;
+            PmdgOpenIni.Visibility = Visibility.Collapsed;
+        }
+        else if (!livePmdgFlowing && pmdgReport.State == PmdgBroadcastState.MissingBroadcast && pmdgReport.MissingFiles.Count > 0)
+        {
+            PmdgBanner.Visibility = Visibility.Visible;
+            PmdgBanner.BorderBrush = (Brush)FindResource("Warn");
+            PmdgBannerText.Foreground = (Brush)FindResource("Warn");
+            PmdgEnableAuto.Visibility = Visibility.Visible;
+            PmdgOpenIni.Visibility = Visibility.Visible;
+            string folders = string.Join(", ", pmdgReport.MissingFiles.Select(PmdgOptionsCheck.PackageFolderName));
+            PmdgBannerText.Text = L(
+                $"PMDG veri yayını kapalı ({folders} → {pmdgReport.ExpectedFileName}). Tek tıkla 'Otomatik Aç' düğmesine basabilirsin (.bak yedeği alınır; sim açıksa bir kez yeniden başlatman gerekir).",
+                $"PMDG data broadcast is off ({folders} → {pmdgReport.ExpectedFileName}). Click 'Enable Automatically' to add [SDK] EnableDataBroadcast=1 (.bak backup saved; restart sim if currently running).");
+        }
+        else
+        {
+            PmdgBanner.Visibility = Visibility.Collapsed;
+        }
+
+        RenderLandingBanner();
+
+        // Publish immutable JSON snapshot for phone/tablet kneeboard clients
+        if (kneeboard?.Running == true)
+            latestKneeboardJson = BuildKneeboardSnapshotJson();
+    }
+
+    private string BuildKneeboardSnapshotJson()
+    {
+        var engine = session.Engine;
+        var item = engine.Current?.Item;
+        var hint = CurrentSimBriefHint();
+        string radioLabel = session.RadioPttHeld ? L("Telsiz PTT", "Radio PTT")
+            : session.AtcAudioActive ? "ATC" + (atcAudio?.ActiveClient is { Length: > 0 } cl ? $" ({cl})" : "") : "";
+
+        var payload = new
+        {
+            connected = latest.Connected,
+            simText = SimText.Text,
+            phase = PhaseName(session.Phase.Phase),
+            aircraft = AircraftText.Text,
+            radioBusy = session.RadioPttHeld || session.AtcAudioActive,
+            radioLabel,
+            ofpSummary = simBriefPlan?.SummaryLine(Settings.Language == "tr") ?? "",
+            landingSummary = LatestLandingSummaryLine(),
+            offer = session.Offer is { } off ? L($"{off.TitleTr} ({off.Title}) hazır", $"{off.Title} ready") : "",
+            listTitle = ListTitle.Text,
+            challenge = ChallengeText.Text,
+            response = ResponseText.Text,
+            reading = ReadingText.Text,
+            holding = engine.State == RunState.Holding,
+            itemHint = hint?.Text ?? "",
+            itemHintWarn = hint?.Warn == true,
+            lists = (session.Profile?.Checklists ?? []).Select(l => new
+            {
+                id = l.Id,
+                title = l.Title,
+                current = ReferenceEquals(l, engine.Checklist) && engine.State != RunState.Stopped,
+                done = session.Scheduler.CompletedIds.Contains(l.Id)
+            }),
+            items = engine.State == RunState.Stopped ? [] : engine.Items.Select((r, idx) => new
+            {
+                mark = StatusLook(r).Mark,
+                challenge = r.Item.Challenge,
+                answer = r.Done ? r.Answer : r.Item.Options.Count > 0 ? string.Join(" / ", r.Item.Options.Select(o => o.Response)) : r.Item.Response,
+                current = engine.Active && idx == engine.Index
+            }),
+            card = (session.Profile?.Checklists ?? []).Select(l => new
+            {
+                id = l.Id,
+                title = l.Title,
+                items = l.Items.Select(i => new
+                {
+                    c = i.Challenge.TrimEnd('?'),
+                    r = i.Options.Count > 0 ? string.Join(" / ", i.Options.Select(o => o.Response)) : i.Response
+                })
+            })
+        };
+        return JsonSerializer.Serialize(payload);
+    }
+
+    private bool ExecuteKneeboardCommand(string action, string? id)
+    {
+        if (closed || session.RadioPttHeld) return false;
+        if (action == "start")
+        {
+            if (session.Profile?.Checklists.FirstOrDefault(c => c.Id == id) is not { } target ||
+                !session.StartFromCard(target)) return false;
+        }
+        else OnAction(action);
+        Render();
+        return true;
+    }
+
+    private async Task RefreshSimBriefAsync(bool manual)
+    {
+        if (simBriefFetching) return;
+        string id = Settings.SimBriefId.Trim();
+        if (id.Length == 0)
+        {
+            simBriefPlan = null;
+            simBriefStatus = L("Pilot ID girilmedi.", "No Pilot ID set.");
+            rendering = true;
+            return;
+        }
+        simBriefFetching = true;
+        lastSimBriefFetchUtc = DateTimeOffset.UtcNow;
+        if (manual || simBriefPlan is null)
+            simBriefStatus = L("OFP çekiliyor…", "Fetching OFP…");
+        rendering = true;
+        try
+        {
+            string prevKey = $"{simBriefPlan?.RequestId}|{simBriefPlan?.GeneratedUtc:O}";
+            var fetched = await SimBriefClient.FetchAsync(id, lifetime.Token);
+            string nextKey = $"{fetched.RequestId}|{fetched.GeneratedUtc:O}";
+            simBriefPlan = fetched;
+            simBriefStatus = L("OFP yüklendi: ", "OFP loaded: ") + simBriefPlan.SummaryLine(Settings.Language == "tr");
+            if (manual || prevKey != nextKey)
+                Log.Flight($"simbrief loaded: {simBriefPlan.Callsign} {simBriefPlan.Origin}->{simBriefPlan.Destination} block={simBriefPlan.BlockFuelKg}kg");
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Exception e)
+        {
+            if (manual) simBriefPlan = null;
+            if (manual || simBriefPlan is null)
+                simBriefStatus = L("SimBrief alınamadı: ", "SimBrief error: ") + e.Message;
+            Log.Write("simbrief: " + e.Message);
+        }
+        finally
+        {
+            simBriefFetching = false;
+            if (!closed) { rendering = true; if (ReferenceEquals(Tabs.SelectedItem, TabSettings)) BuildSettings(); }
+        }
+    }
+
+    private FrameworkElement BuildSimBriefIdEditor(Action? onSaved = null)
+    {
+        bool syncing = false;
+        string currentVal = Settings.SimBriefId;
+
+        var inputHost = new Grid();
+        var plainBox = new TextBox
+        {
+            Text = currentVal,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Padding = new Thickness(6, 4, 6, 4),
+            Visibility = Settings.HideSimBriefId ? Visibility.Collapsed : Visibility.Visible
+        };
+        var maskBox = new PasswordBox
+        {
+            PasswordChar = '•',
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Padding = new Thickness(6, 4, 6, 4),
+            Visibility = Settings.HideSimBriefId ? Visibility.Visible : Visibility.Collapsed
+        };
+        maskBox.Password = currentVal;
+
+        plainBox.TextChanged += (_, _) =>
+        {
+            if (syncing) return;
+            syncing = true;
+            currentVal = plainBox.Text;
+            maskBox.Password = currentVal;
+            syncing = false;
+        };
+        maskBox.PasswordChanged += (_, _) =>
+        {
+            if (syncing) return;
+            syncing = true;
+            currentVal = maskBox.Password;
+            plainBox.Text = currentVal;
+            syncing = false;
+        };
+        inputHost.Children.Add(plainBox);
+        inputHost.Children.Add(maskBox);
+
+        void SaveOnly()
+        {
+            string trimmed = currentVal.Trim();
+            if (trimmed == Settings.SimBriefId) return;
+            Settings.SimBriefId = trimmed;
+            if (trimmed.Length == 0) { simBriefPlan = null; simBriefStatus = ""; }
+            store.Save();
+            rendering = true;
+        }
+
+        void SaveAndFetch()
+        {
+            Settings.SimBriefId = currentVal.Trim();
+            Settings.SimBriefPromptDismissed = false;
+            store.Save();
+            if (Settings.SimBriefId.Length == 0)
+            {
+                simBriefPlan = null;
+                simBriefStatus = "";
+                rendering = true;
+            }
+            else
+            {
+                _ = RefreshSimBriefAsync(manual: true);
+            }
+            onSaved?.Invoke();
+        }
+
+        plainBox.LostFocus += (_, _) => SaveOnly();
+        maskBox.LostFocus += (_, _) => SaveOnly();
+        plainBox.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) SaveAndFetch(); };
+        maskBox.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) SaveAndFetch(); };
+
+        var toggleVisBtn = new Button
+        {
+            Content = Settings.HideSimBriefId ? L("Göster", "Show") : L("Gizle", "Hide"),
+            Margin = new Thickness(6, 0, 0, 0),
+            Padding = new Thickness(8, 3, 8, 3),
+            ToolTip = L("Yayın / ekran paylaşımında Pilot ID'yi gizler veya gösterir", "Mask or reveal Pilot ID on screen")
+        };
+        toggleVisBtn.Click += (_, _) =>
+        {
+            Settings.HideSimBriefId = !Settings.HideSimBriefId;
+            store.Save();
+            plainBox.Visibility = Settings.HideSimBriefId ? Visibility.Collapsed : Visibility.Visible;
+            maskBox.Visibility = Settings.HideSimBriefId ? Visibility.Visible : Visibility.Collapsed;
+            toggleVisBtn.Content = Settings.HideSimBriefId ? L("Göster", "Show") : L("Gizle", "Hide");
+        };
+
+        var fetchBtn = new Button
+        {
+            Content = L("Kaydet & OFP getir", "Save & fetch OFP"),
+            Margin = new Thickness(6, 0, 0, 0),
+            Padding = new Thickness(10, 3, 10, 3),
+            FontWeight = FontWeights.SemiBold
+        };
+        fetchBtn.Click += (_, _) => SaveAndFetch();
+
+        var clearBtn = new Button
+        {
+            Content = L("Sil", "Clear"),
+            Margin = new Thickness(6, 0, 0, 0),
+            Padding = new Thickness(8, 3, 8, 3)
+        };
+        clearBtn.Click += (_, _) =>
+        {
+            syncing = true;
+            currentVal = "";
+            plainBox.Text = "";
+            maskBox.Password = "";
+            syncing = false;
+            Settings.SimBriefId = "";
+            simBriefPlan = null;
+            simBriefStatus = "";
+            store.Save();
+            rendering = true;
+            onSaved?.Invoke();
+        };
+
+        var dock = new DockPanel();
+        if (SimBriefClient.TryReadPilotPingId() is { Length: > 0 } ppId)
+        {
+            var ppBtn = new Button
+            {
+                Content = L("PilotPing'den al", "From PilotPing"),
+                Margin = new Thickness(6, 0, 0, 0),
+                Padding = new Thickness(8, 3, 8, 3)
+            };
+            ppBtn.Click += (_, _) =>
+            {
+                syncing = true;
+                currentVal = ppId;
+                plainBox.Text = ppId;
+                maskBox.Password = ppId;
+                syncing = false;
+                SaveAndFetch();
+            };
+            DockPanel.SetDock(ppBtn, Dock.Right);
+            dock.Children.Add(ppBtn);
+        }
+        DockPanel.SetDock(clearBtn, Dock.Right);
+        DockPanel.SetDock(fetchBtn, Dock.Right);
+        DockPanel.SetDock(toggleVisBtn, Dock.Right);
+        dock.Children.Add(clearBtn);
+        dock.Children.Add(fetchBtn);
+        dock.Children.Add(toggleVisBtn);
+        dock.Children.Add(inputHost);
+        return dock;
+    }
+
+    private void OpenSimBriefDialog()
+    {
+        var win = new Window
+        {
+            Owner = this,
+            Title = L("SimBrief OFP Bağlantısı", "SimBrief OFP Connection"),
+            Width = 520,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize
+        };
+        win.SetResourceReference(Control.BackgroundProperty, "Bg");
+        win.SetResourceReference(Control.ForegroundProperty, "Text");
+
+        var stack = new StackPanel { Margin = new Thickness(20) };
+        stack.Children.Add(Text(L("SimBrief Pilot ID veya Kullanıcı Adı", "SimBrief Pilot ID or Username"), 17, false, FontWeights.Bold));
+        stack.Children.Add(Text(L(
+            "Şifre veya başka uygulama gerekmez. SimBrief > Account Settings ekranındaki rakam Pilot ID'ni (ör. 123456) veya kullanıcı adını doğrudan yazıp Enter'a basabilirsin. Yayın ve ekran görüntülerinde görünmemesi için varsayılan olarak gizlidir (••••••).",
+            "No password or external app needed. Enter your numeric SimBrief Pilot ID or username and press Enter. Masked by default for stream/screenshot privacy."), 12.5, true));
+        var editor = BuildSimBriefIdEditor(() => { if (Settings.SimBriefId.Length > 0) win.Close(); });
+        editor.Margin = new Thickness(0, 14, 0, 8);
+        stack.Children.Add(editor);
+
+        win.Content = stack;
+        win.ShowDialog();
+        if (ReferenceEquals(Tabs.SelectedItem, TabSettings)) BuildSettings();
+        Render();
+    }
+
+    private void OpenKneeboardDialog()
+    {
+        if (kneeboard is null) return;
+        if (!kneeboard.Running)
+        {
+            Settings.KneeboardEnabled = true;
+            StartKneeboardWithFallback();
+            store.Save();
+            rendering = true;
+            Render();
+        }
+
+        string url = kneeboard.PrimaryUrl();
+        var win = new Window
+        {
+            Owner = this,
+            Title = L("Mobil Checklist (Telefon / Tablet)", "Mobile Checklist (Phone / Tablet)"),
+            Width = 440,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize
+        };
+        win.SetResourceReference(Control.BackgroundProperty, "Bg");
+        win.SetResourceReference(Control.ForegroundProperty, "Text");
+
+        var stack = new StackPanel { Margin = new Thickness(20) };
+        stack.Children.Add(Text(L("Telefon veya Tabletinden QR Kodu Okut", "Scan QR Code with Your Phone or Tablet"), 17, false, FontWeights.Bold));
+        stack.Children.Add(Text(L(
+            "Aynı ev Wi-Fi / yerel ağındaki telefon veya iPad kamerasıyla okuttuğunda canlı checklist ve kart ekranı açılır (internet gerekmez).",
+            "Scan on the same Wi-Fi network to open the live checklist and card on your phone or iPad (no internet needed)."), 12.5, true));
+
+        if (kneeboard.Running)
+        {
+            var qrBorder = new Border
+            {
+                Background = Brushes.White,
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(10),
+                Margin = new Thickness(0, 14, 0, 12),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Child = new Image
+                {
+                    Source = KneeboardServer.RenderQrBitmap(url, scale: 6, quietZone: 3),
+                    Width = 230,
+                    Height = 230,
+                    Stretch = Stretch.Uniform
+                }
+            };
+            RenderOptions.SetBitmapScalingMode(qrBorder.Child, BitmapScalingMode.NearestNeighbor);
+            stack.Children.Add(qrBorder);
+
+            var urlBox = new TextBox { Text = url, IsReadOnly = true, FontSize = 12.5, Padding = new Thickness(8, 5, 8, 5) };
+            stack.Children.Add(urlBox);
+
+            var actions = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+            var copyBtn = new Button { Content = L("Adresi kopyala", "Copy URL"), Margin = new Thickness(0, 0, 8, 0) };
+            copyBtn.Click += (_, _) => Clipboard.SetText(url);
+            var openLocalBtn = new Button { Content = L("Bu bilgisayarda dene", "Preview in browser"), Margin = new Thickness(0, 0, 8, 0) };
+            openLocalBtn.Click += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            var stopBtn = new Button { Content = L("Sunucuyu kapat", "Stop server") };
+            stopBtn.Click += (_, _) =>
+            {
+                kneeboard.Stop();
+                Settings.KneeboardEnabled = false;
+                store.Save();
+                rendering = true;
+                win.Close();
+            };
+            actions.Children.Add(copyBtn);
+            actions.Children.Add(openLocalBtn);
+            actions.Children.Add(stopBtn);
+            stack.Children.Add(actions);
+        }
+        else
+        {
+            stack.Children.Add(Text(L("Mobil Checklist sunucusu başlatılamadı: ", "Could not start Mobile Checklist server: ") + kneeboard.LastError, 13));
+        }
+
+        win.Content = stack;
+        win.ShowDialog();
+    }
+
+    private void AppendExtensionSettings(
+        Action<string> Header,
+        Action<string, FrameworkElement> Row,
+        Func<IEnumerable<(string Value, string Label)>, string, Action<string>, ComboBox> Choice,
+        Func<string, bool, Action<bool>, CheckBox> Toggle)
+    {
+        // 1. Automatic Turnaround + Electronic Checklist + ATC Auto-Listen
+        Header(L("Otomatik yeni bacak ve elektronik checklist", "Automatic new leg & electronic checklist"));
+        Row(L("İkinci bacağı algıla", "Detect next leg"), Toggle(
+            L("İniş ve park sonrasında yakıt alımı (+300 kg), yeni SimBrief OFP'si veya kemer/beacon/pushback başladığında 2. bacağı kendiliğinden kur",
+              "After landing and parking, automatically start the next leg on refueling (+300 kg), new SimBrief OFP, or departure prep"),
+            Settings.AutoTurnaround, v => Settings.AutoTurnaround = v));
+        Row(L("Elektronik checklist (777 / A350)", "Electronic checklist (777 / A350)"), Toggle(
+            L("PMDG 777 ECL ve iniBuilds A350 C/L MENU ekranı kapalıysa, yanlış sayfadaysa veya liste bittiğinde eksik kalmışsa sesli hatırlat",
+              "Speak reminders when PMDG 777 ECL or iniBuilds A350 C/L MENU is closed, on an earlier page, or left incomplete"),
+            Settings.AnnounceElectronicChecklist, v =>
+            {
+                Settings.AnnounceElectronicChecklist = v;
+                session.Engine.AnnounceElectronicChecklist = v;
+            }));
+
+        Header(L("Telsiz / ATC otomatik dinleme", "Automatic ATC radio listening"));
+        Row(L("ATC konuşunca", "When ATC speaks"), Choice(
+        [
+            (nameof(AtcListenMode.AutoResume), L("Otomatik beklet, ATC bitince devam et (önerilen)", "Auto-hold, resume when ATC finishes (recommended)")),
+            (nameof(AtcListenMode.HoldUntilManual), L("Sessizce Bekle'ye al (ben devam ettireyim)", "Put on Hold (I will resume manually)")),
+            (nameof(AtcListenMode.Off), L("Kapalı (yalnız telsiz PTT tuşu)", "Off (radio PTT key only)"))
+        ], Settings.AtcListen.ToString(), v => Settings.AtcListen = Enum.Parse<AtcListenMode>(v)));
+        var extraBox = new TextBox { Text = Settings.AtcExtraProcesses, VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(6, 3, 6, 3) };
+        extraBox.LostFocus += (_, _) => { Settings.AtcExtraProcesses = extraBox.Text.Trim(); store.Save(); };
+        Row(L("Ek telsiz programları", "Extra radio apps"), extraBox);
+        Row("", Text(L(
+            "vPilot, xPilot, TrackAudio, Altitude (PilotUI), BeyondATC, SayIntentions, FSHud ve Pilot2ATC seslerini kendiliğinden tanır. Başka bir uygulama (ör. TeamSpeak3) eklemek istersen adını virgülle yaz.",
+            "Automatically detects vPilot, xPilot, TrackAudio, Altitude, BeyondATC, SayIntentions, FSHud and Pilot2ATC audio. Comma-separate any extra app names."), 12, true));
+
+        // 2. SimBrief OFP
+        Header("SimBrief OFP");
+        Row(L("Pilot ID veya kullanıcı adı", "Pilot ID or username"), BuildSimBriefIdEditor());
+        Row(L("Pilot ID gizliliği", "Pilot ID privacy"), Toggle(
+            L("Yayın ve ekran görüntülerinde Pilot ID'yi gizle (••••••)", "Hide Pilot ID on screen for stream/screenshot privacy (••••••)"),
+            Settings.HideSimBriefId, v => { Settings.HideSimBriefId = v; BuildSettings(); }));
+        Row(L("Otomatik yenileme (10 dk)", "Auto refresh (every 10 min)"), Toggle(
+            L("Açılışta, yeni uçuşta, yeni bacakta ve her 10 dakikada bir son SimBrief OFP'sini kendiliğinden çek", "Automatically fetch latest OFP on start, new flight, turnaround, and every 10 minutes"),
+            Settings.AutoFetchSimBrief, v => { Settings.AutoFetchSimBrief = v; if (v) lastSimBriefFetchUtc = default; }));
+        string sbInfo = simBriefPlan is not null ? simBriefPlan.SummaryLine(Settings.Language == "tr")
+            : simBriefStatus.Length > 0 ? simBriefStatus
+            : L("Şifre veya ek program gerekmez; SimBrief Pilot ID veya kullanıcı adını sıfırdan yazabilirsin. Blok yakıt, kalkış flapı, V1/VR/V2 ve geçiş irtifasını (TA/TL) checklist sırasında karşılaştırır.",
+                "No password or extra app needed; enter your SimBrief Pilot ID or username directly. Compares block fuel, takeoff flaps, V-speeds and transition altitudes.");
+        Row("", Text(sbInfo, 12, true));
+
+        // 3. Mobile Checklist (Phone / Tablet)
+        Header(L("Mobil Checklist (telefon / tablet)", "Mobile Checklist (phone / tablet)"));
+        Row(L("Yerel Wi-Fi sunucusu", "Local Wi-Fi server"), Toggle(
+            L("Açılışta Mobil Checklist sunucusunu başlat (üstteki 📱 Mobil Checklist düğmesinden QR kodu açılır)", "Start Mobile Checklist server on launch (use 📱 Mobile Checklist button for QR)"),
+            Settings.KneeboardEnabled, v =>
+            {
+                Settings.KneeboardEnabled = v;
+                if (v) StartKneeboardWithFallback();
+                else kneeboard?.Stop();
+                BuildSettings();
+            }));
+        var qrBtn = new Button { Content = L("QR kodu göster / Mobil Checklist aç", "Show QR code / Open Mobile Checklist"), HorizontalAlignment = HorizontalAlignment.Left };
+        qrBtn.Click += (_, _) => OpenKneeboardDialog();
+        Row("", qrBtn);
+
+        // 4. PMDG SDK Diagnostics (737 & 777 families)
+        var pmdg737 = PmdgOptionsCheck.Inspect("pmdg-737");
+        var pmdg777 = PmdgOptionsCheck.Inspect("pmdg-777");
+        if (pmdg737.State != PmdgBroadcastState.NoIniFound || pmdg777.State != PmdgBroadcastState.NoIniFound)
+        {
+            Header(L("PMDG SDK veri yayını kontrolü", "PMDG SDK broadcast check"));
+            foreach (var (label, rep) in new[] { ("PMDG 737", pmdg737), ("PMDG 777", pmdg777) })
+            {
+                if (rep.State == PmdgBroadcastState.NoIniFound) continue;
+                if (rep.State == PmdgBroadcastState.AllEnabled)
+                {
+                    string okTxt = L($"✓ Açık ({rep.EnabledFiles.Count} kurulum doğrulandı)", $"✓ Enabled ({rep.EnabledFiles.Count} package(s))");
+                    Row(label, Text(okTxt, 12, true));
+                }
+                else
+                {
+                    var panel = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                    string warnTxt = L(
+                        $"⚠ Eksik ({string.Join(", ", rep.MissingFiles.Select(PmdgOptionsCheck.PackageFolderName))})",
+                        $"⚠ Missing in {rep.MissingFiles.Count} file(s)");
+                    panel.Children.Add(new TextBlock { Text = warnTxt, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                    var fixBtn = new Button { Content = L("Otomatik Aç", "Enable Automatically"), Padding = new Thickness(10, 2, 10, 2) };
+                    var filesToFix = rep.MissingFiles.ToList();
+                    fixBtn.Click += (_, _) => { EnablePmdgBroadcastFromUi(filesToFix); BuildSettings(); };
+                    panel.Children.Add(fixBtn);
+                    Row(label, panel);
+                }
+            }
+        }
+    }
+
+    private bool HasLivePmdgSignals()
+    {
+        if (!latest.Connected || session.Profile is not { } p) return false;
+        foreach (var (signalId, def) in p.Signals)
+        {
+            if (def.Msfs?.Var is { } v && v.StartsWith("PMDG", StringComparison.Ordinal) && latest.Signals.ContainsKey(signalId))
+                return true;
+        }
+        return false;
+    }
+
+    private void EnablePmdgBroadcastFromUi(IReadOnlyList<string> files)
+    {
+        if (options.Isolated || files.Count == 0) return;
+        var res = PmdgOptionsCheck.EnableBroadcast(files);
+        pmdgCheckedKey = "";
+        pmdgReport = PmdgOptionsCheck.Inspect(session.Profile?.Id, latest.Sim, latest.Aircraft.Path);
+        if (res.UpdatedFiles.Count > 0)
+        {
+            pmdgEnabledNotice = L(
+                $"✓ EnableDataBroadcast=1 otomatik açıldı ({res.UpdatedFiles.Count} dosya güncellendi, .bak yedeği alındı). Simülatör şu an açıksa devreye girmesi için MSFS'i bir kez yeniden başlatman yeterli.",
+                $"✓ EnableDataBroadcast=1 enabled ({res.UpdatedFiles.Count} file(s) updated, .bak backup saved). If MSFS is currently open, restart it once to apply.");
+            pmdgEnabledUntil = DateTimeOffset.UtcNow.AddSeconds(18);
+        }
+        else if (res.Errors.Count > 0)
+        {
+            pmdgEnabledNotice = L("⚠ INI dosyası yazılamadı: ", "⚠ Could not update INI file: ") + string.Join("; ", res.Errors);
+            pmdgEnabledUntil = DateTimeOffset.UtcNow.AddSeconds(18);
+        }
+        rendering = true;
+    }
+
+    private void DisposeExtensions()
+    {
+        FlushLogbook();
+        atcAudio?.Dispose();
+        kneeboard?.Dispose();
+    }
+}

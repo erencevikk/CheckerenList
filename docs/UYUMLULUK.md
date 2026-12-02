@@ -1,0 +1,281 @@
+# Uyumluluk ve test matrisi
+
+## 0.6.9 · 02.12.2026
+
+Windows x64 arşivine kurulu MSFS 2024 SDK kopyasının `SimConnect.dll` dosyası eklendi. Geçici ayarlarla açılan uygulamanın Windows işleminde DLL yolu paket klasörünü gösterdi. Arşiv bütünlük testi, çıkarılan 749 manifest dosyasının SHA-256 denetimi ve 203 otomatik test geçti. Bu sürümde doğrulama uygulama açılışı ve DLL yüklemesini kapsadı. Canlı uçuş kanıtı aşağıdaki 0.6.8 kaydında.
+
+## 0.6.8 · 02.12.2026
+
+| Alan | Kanıt |
+|---|---|
+| Monitör | Paketli uygulamada ikinci ekran arayüzden seçildi ve fiziksel monitör kimliği diske yazıldı. MSFS kapatıldıktan sonra yeni bir WPF test süreci kaydedilen ayarı okuyup bildirimi ve mini paneli Windows'un `DISPLAY3` ekranında açtı. Bildirim konumu `(7953, 636)`, mini panel konumu `(7178, 881)`. Windows ekran numarası değişikliği ve geçici ekran kopması otomatik teste dahil. Fiziksel fareyle sürükleme ve MSFS'yi yeniden başlatma birlikte sınanmadı. |
+| Canlı MSFS 2024 | Paketli 0.6.8, LTFJ Park 1'de iniBuilds A330-300P2F (GE) profilini otomatik seçti ve `Parked` evresini, standart telemetriyi ve kokpit sinyallerini okudu. SDK bağlantısı ve profil eşleşmesi [telemetri kaydında](simtest/kayitlar/kayit_2026-12-02_142141.csv). Tam uçuş ve anahtar konumu karşılaştırması açık. |
+| Derleme | .NET SDK 10.0.115, self-contained Windows x64 ve .NET Desktop 10.0.15. Çözüm ve altı yardımcı araç 0 uyarı ve 0 hata ile derlendi. 203 otomatik test geçti. NuGet bağımlılıkları resmî kaynaktan güvenlik denetimi açıkken alındı. |
+| Paket | `release/CheckerenList-0.6.8.rar` bütünlük testi geçti. `paket-manifest.json` içerisindeki 748 dosyanın SHA-256 değeri arşivden çıkarılan kopyada eşleşti. SHA-256 `FDD0F7D7D69B50439EA02B3700001144D5AEFA6180785D957421E834FAE08CE6`. |
+| Regresyon | Ses profili 48 karakter çakışması, eski uzun isimli profillerin geri bulunması, ZIP başarısızlığı, mikrofon aygıtı, mobil QR yenileme, OFP/telemetri, uçuş kaydı yazma hatası ve aynı uçakla yeni X-Plane oturumu. |
+| Ses tanıma | Paket modeli ve kayıtlı seslerle 23/23 liste adı, temel gramerle 135/143 ve bağlamsal gramerle 137/143 madde cevabı. İki gramerde de 397/397 ters cevap reddedildi ve yanlış liste açılmadı. Fiziksel mikrofon ve kokpit gürültüsü açık. |
+| Kaynak kullanımı | Paketli Fenix örnek uçuşu görüntü üreterek ve çıkış kodu 0 ile tamamlandı. İlk çalışmada, MSFS ve ses matrisi de açıkken alınan 10,1 saniyelik örnekte ortalama 504,7 MiB çalışma kümesi, gözlenen en yüksek 510,2 MiB ve bir çekirdeğin %26,1'i kadar CPU zamanı ölçüldü. Karşılaştırmalı FPS ve uzun oturum ölçümü açık. |
+| Açık yayın | RAR yerel deneme paketidir. EXE imzası, temiz Windows/MSFS kurulumu, metin ve ses paylaşım hakları ile gerçek telefon ve mikrofon doğrulaması açık. SimConnect yüklü SDK veya simülatör kopyasından okunur. |
+
+## 0.6.7 · 02.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| Çoklu Ses Profilleri + Uygulama İçi Stüdyo Kaydedici (`VoiceStudio.cs`) | Varsayılan `Eren Çevik` (`recordings/`) ses paketine dokunmadan `%LOCALAPPDATA%\CheckerenList\voice-profiles\<İsim>\` altında sınırsız kişisel ses profili oluşturma, `48 kHz` otomatik sessizlik kırpma + DC ofset temizleme + `RMS ~0.075 / peak <= 0.62` stüdyo seviye dengeleme (`VoiceClipMastering`), satır içi `● Kaydet` ve `🎙 Stüdyo kaydı` (Boşluk tuşuyla seri kayıt), eksik cümlelerde Eren veya Windows sesi yedekleme seçeneği ve RIFF/WAVE doğrulamalı `ZIP dışa/içe aktar` birim testleriyle doğrulandı. |
+| `iniBuilds A330` & `Headwind A330-900neo` Profilleri | `profiles/a330-inibuilds.json` (`microsoft-a330`, THY boyamaları dahil, `L:INI_*`) ve `profiles/a330-headwind.json` (`Headwind_A330neo`, `aircraft_preset_procedures.xml` `L:A32NX_*`) standart Airbus A320 (`a32x.json`) 11 checklisti ve Tandır zamanlamasıyla eklendi (`13` aktif profil, `FSLTL` AI trafik hariç tutma doğrulandı). |
+| Paket ve regresyon | `200/200` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.7.rar` (`200,11 MB`, SHA-256 `3E743CDAAB833A25BD8D01AD30BE2AF75C05B2DC320B8B9C1BD9FC3E37F53891`), `WinRAR All OK`, `17/17` JSON SHA-256 eşleşmesi (`0` fark), `222/222` WAV kaydı ve yalıtılmış `Ses kayıtları` ekran görüntüsü (`exit=0`) doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.6 · 02.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| MSFS 2024 Canlı `PMDG 777` & `iniBuilds A350` Doğrulaması + 3 Düzeltme | **1) Canlı `PMDG 777` (`kayit_2026-12-01_205301.csv`):** `PMDG_777X_Data` üzerinden `b777.battery`, `b777.adiru`, `b777.emerLights`, `b777.windowHeat1..4`, `b777.seatBelts`, `b777.parkBrake`, `b777.beacon`, `DSP_CHKL_Sw`, `EFIS_Display[3] == 7` (`b777.eclOpen = 1`), `ECL_ChecklistComplete[0] = 1` (`Preflight`) ve `ECL_ChecklistComplete[1] = 1` (`Before start`) canlı simde doğrulandı; `Preflight` tetikleyicisi `Seat Belts` + (`CHKL` açık veya `Autobrake RTO`) koşuluna alındı. **2) PMDG Tek Tık `Otomatik Aç`:** `.bak` yedekli `PmdgOptionsCheck.EnableBroadcast` + kaldırılmış WASM klasörü süzgeci + canlı PMDG sinyali varken uyarı gizleme eklendi. **3) Canlı `iniBuilds A350`:** Batarya 1–2/Emer 1–2, ADIRS 1–3, Crew Oxygen, Seat Belts, Emer Exit ve Beacon canlı doğrulandı; MFD `C/L MENU` açık/kapalı durumu canlı kayıtta yakalanan gerçek **`L:INI_FMC_PAGE1 == 89`** ve **`L:INI_FMC_PAGE2 == 89`** (`MapDefault = 0`) değişkenlerine bağlandı. |
+| Paket ve regresyon | `198/198` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.6.rar` (`200,09 MB`, SHA-256 `9484ECFD7B880ED67D3A62B22685B68DA49605992B61572ED5ADAB9BDE93D1F0`), `WinRAR All OK`, `15/15` JSON SHA-256 eşleşmesi (`0` fark), `222/222` WAV kaydı ve yalıtılmış açılış (`exit=0`) doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.5 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| `PMDG 777` & `iniBuilds A350` Profilleri + Uçak İçi Elektronik Checklist (`ECL` / `C/L MENU`) | **1) `PMDG 777` (`pmdg-777.json` + `b777.json`):** Resmi `B777_Checklist.xml` 10 normal checklist dizilimi + `PMDG_777X_SDK.h` üzerinde `EFIS_Display[0..5] == 7` (`CHKL` açık), `ECL_ChecklistComplete[0..9]` (yeşil tamamlanma), kokpit kapısı, kemer, anti-ice, yakıt pompaları, acil ışıklar ve `777_Options.ini` denetimi. **2) `iniBuilds A350 v1.2.8` (`inibuilds-a350.json` + `a350.json`):** Güncel `inibuilds-A350.wasm` (`FMC_CHECKLIST_PAGE`) Airbus 2021 SOP 10 MFD `C/L MENU` checklisti + `INI_SLIDES_ARMED`, `INI_SPOILERS_ARMED`, `INI_WXR_SYS`, `INI_AUTOBRAKE_ARMED`, `INI_COVERS_ENABLED`, `INI_CHOCKS_ENABLED`, `INI_CREW_SUPPLY`, `INI_EFB1_STATE`, `INI_CHECKLIST_MENU_FMC1/2` okumaları. **3) Akıllı Elektronik Checklist Sesli Takibi (`Engine.cs`):** Başlarken ekran kapalıysa *"Open..."*, eski sayfadaysa *"Select the active page..."*, doğru sayfadaysa *"Tick items..."* ve liste bittiğinde eksik kalmışsa *"Complete the aircraft electronic checklist."* uyarısı + Eren'in yeni 22 ses kaydıyla **222/222 WAV tam**. |
+| Paket ve regresyon | `197/197` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.5.rar` (`200,12 MB`, SHA-256 `9DFC6C49E3BC73E4CCE2B37790A80B28D40ED55E6EDBED7C99BB6AE77570A961`), `WinRAR All OK`, `15/15` JSON SHA-256 eşleşmesi (`0` fark), `222/222` WAV kaydı ve yalıtılmış açılış (`exit=0`) doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.4 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| Otomatik Yeni Bacak (`AutoTurnaround.cs`) | İniş ve parktan sonra açık `Parking` / `Shutdown` listesini kesmeden ve `Securing` kapanışında yanlış tetiklemeden **yakıt ikmali (`+300 kg`)**, **yeni SimBrief OFP'si (`Origin == varış meydanı`)** veya **kemer/beacon `OFF → ON` / `Pushback`** ile ikinci bacağı otomatik kurma ve `preserveSeenOff` geçiş kenarı koruması birim testiyle doğrulandı. |
+| Paket ve regresyon | `196/196` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.4.rar` (`198,26 MB`, SHA-256 `16D1AE1931F8AF097FDD52D42FB859166DFD6925566764FDBD5E371D1D2C29AB`), `WinRAR All OK`, `11/11` JSON SHA-256 eşleşmesi (`0` fark), `200/200` WAV kaydı ve yalıtılmış açılış doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.3 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| SimBrief Otomatik Yenileme (`10 dk`), Sıfırdan Kurulum & Pilot ID Gizliliği | Açılış, yeni simülatör uçuşu, `Yeni bacak` (`Turnaround`) ve **10 dakikada bir** arka plan OFP yenilemesi; `PilotPing` olmadan sıfırdan `Pilot ID gir` penceresi ve `Enter` ile kayıt; varsayılan `••••••` maskeli `HideSimBriefId` (`Göster / Gizle`) ve hata mesajlarında ID sızdırmama koruması birim testleriyle doğrulandı. |
+| Paket ve regresyon | `195/195` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.3.rar` (`198,26 MB`, SHA-256 `959E7AE95918F7E18D593F056D8DA03028C2311710D0A84101BA4BBD3E60111C`), `WinRAR All OK`, `11/11` JSON SHA-256 eşleşmesi (`0` fark), `200/200` WAV kaydı ve yalıtılmış açılış doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.2 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| `📱 Mobil Checklist` Adlandırması & Tam Devir Raporu | Telefon/tablet karekod özelliği tüm arayüzde, mobil web sayfasında ve belgelerde **`📱 Mobil Checklist`** olarak güncellendi. Tüm sohbet geçmişi, kararlar ve gelecek beyin fırtınası [ANTIGRAVITY_OTURUM_VE_SOHBET_RAPORU_2026-12-01.md](ANTIGRAVITY_OTURUM_VE_SOHBET_RAPORU_2026-12-01.md) dosyasına yazıldı. |
+| Paket ve regresyon | `194/194` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.2.rar` (`198,26 MB`, SHA-256 `E2135420F03C557B5DA6C315517F261BF0E113856377692E4D1614293405BB2F`), `WinRAR All OK`, `11/11` JSON SHA-256 eşleşmesi (`0` fark), `200/200` WAV kaydı ve yalıtılmış açılış doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.1 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| `PilotPing` Uçuş Kayıtları & İniş Karnesi (`LandingReport.cs`, `FlightJournal.cs`, `MsfsSource.Landing.cs`, `MainWindow.Logbook.cs`) | `PilotPing`'in SimConnect yüksek hızlı yaklaşma/teker koyma paketi + Facility pist geometrisi eşleşmesi, 7 bileşenli `/100` TouchdownFX iniş puanlayıcısı (`VS 30`, `G 15`, `TDZ 15`, `Centerline 10`, `Alignment 10`, `Bank 10`, `Pitch 10` + rüzgâr bonusu + güvenlik çarpanı), son yaklaşma palye grafiği (`ft AGL` / `kt IAS`), GPS rota izi ve `flights-v1/*.flight` kayıt deposu **`CheckerenList` Checklist Karnesi** (`ChecklistsDone/Total`, `VerifiedItems`, `Mismatches`) ile birleştirilerek eklendi. `PilotPing` klasöründeki uçuşlar hiçbir dosyaya yazmadan tek tıkla salt-okunur içe aktarılır. |
+| Onaylı Checklist Kapsamı (`A32X` + `B737`) | Yalnız Eren'in onayladığı iki checklist ailesi (**Airbus A320 ailesi** `a32x.json` — Fenix, iniBuilds, FlyByWire, FSLabs, ToLiss — ve **Boeing 737 ailesi** `b737.json` — PMDG 737 NG, iFly 737 MAX — artı `generic-manual.json`, toplam `9` profil) pakette aktif bırakıldı; henüz onaylı checklisti olmayan `777` / `A350` / `A380X` taslakları `docs/taslak-profiller/` altına gizlendi. |
+| Paket ve regresyon | `194/194` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.1.rar` (`198,26 MB`, SHA-256 `958ECBBDC60E29C71D67C8CF218B503EE7FB6CBBE9EDC5D3C91A3198E4FD1292`), `WinRAR All OK`, `11/11` JSON SHA-256 eşleşmesi (`0` fark), `200/200` WAV kaydı ve yalıtılmış `Uçuş kayıtları (Örnek Rapor)` / `Tandır + Ayarlar` açılışları (`exit=0`) doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.6.0 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| Otomatik ATC Dinleme (`AtcMonitor.cs`, `AtcAudioService.cs`) | `PilotPing`'in VATSIM (`vPilot`, `xPilot`, `swift*`, `TrackAudio`) ve IVAO (`PilotUI`, `Altitude`, `pilot_core_*`) süreç eşleştiricisi + yapay zekâ ATC istemcileri (`BeyondATC`, `SayIntentions`, `FSHud`, `Pilot2ATC`) WASAPI ses tepe ölçümüyle bağlandı. Varsayılan **`AutoResume`** modunda ATC konuşmaya başladığında açık checklist sessizce `Bekle`'ye geçer, 2,2 sn sessizlik sonrasında `"Resuming."` ile kaldığı maddeden devam eder; pilot telsiz PTT mandalına basarsa veya elle `Bekle` seçmişse önceliği pilota bırakır. |
+| 4 Yeni Uçak Profili (`pmdg-777`, `a32x-fslabs`, `inibuilds-a350`, `fbw-a380x`) | **1) `PMDG 777`** (`Pmdg777X.cs`, `PMDG_777X_SDK.h` üzerinde `PMDG_NG3_Data` ile çapraz doğrulanmış bayt ofsetleri + 10 bölümlük `b777.json` ECL akışı). **2) `FSLabs A321neo`** (`RAPOR_FSLabs_2026-11-28.md` ortak kararları: `After start` akış cümlesi, `Taxi` 600 sn yedek, `Landing` tam takım + 10 sn, `Parking` beacon kapanışıyla, flap/park freni yanlış `Negative` uyarısız). **3) `iniBuilds A350`** (`Data/PanelStates` `cold_and_dark.ini` ↔ `ready_for_takeoff.ini` resmi `INI_*` değişkenleri). **4) `FlyByWire A380X`** (`aircraft_preset_procedures.xml` eşlemeleri ve 4 motor `Parking` kontrolü). Canlı uçuş doğrulamaları açık. |
+| Telefon / Tablet Dizlik (`KneeboardServer.cs`, `QrCode.cs`) | Yönetici izni (`urlacl`) gerektirmeyen `TcpListener` yerel Wi-Fi sunucusu ve sıfır dış bağımlılıklı çevrimdışı ISO 18004 QR kod üreteci eklendi. Sabit zamanlı anahtar (`?k=`) doğrulaması, canlı durum akışı ve dokunmatik komut iletimi soket birim testiyle doğrulandı. |
+| Şifresiz SimBrief OFP & PMDG INI Kontrolü | `PilotPing`'in `FlightServices.SimBrief` yapısından uyarlanan `SimBriefClient` (`PilotPing` ayarından tek tık/otomatik ID aktarımı, `lbs/kgs` dönüşümü, blok yakıt / kalkış flapı / `V1-VR-V2` / `TA-TL` kokpit karşılaştırması) ve salt-okunur `PmdgOptionsCheck` (`737_Options.ini` / `777_Options.ini` `[SDK] EnableDataBroadcast=1` denetimi — bu bilgisayarda `pmdg-aircraft-77w-2024\work\777_Options.ini` eksikliğini gerçek dosyada yakaladı) eklendi. |
+| Paket ve regresyon | `192/192` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.6.0.rar` (`198,22 MB`, SHA-256 `F3893FA73D2AE74AA3A01AB3A51D70C4E5AA00DEF964DC22139F06546C330196`), `WinRAR All OK`, `17/17` JSON SHA-256 eşleşmesi (`0` fark), `200/200` WAV kaydı ve yalıtılmış `Normal` / `Tandır + Ayarlar` açılışları (`exit=0`) doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.5.2 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| Kulaklık / interkom ses işlemcisi (`IntercomAudio.cs`) | Yardımcı pilot WAV kayıtlarını ve yerel TTS seslerini hiçbir dosyayı değiştirmeden gerçek zamanlı havacılık kulaklığı DSP zincirinden (`270 Hz–4 kHz` bant şekillendirme, yumuşak pre-amp doygunluğu ve çok hafif VOX açılış/kapanış kliği) geçiren **Kokpit interkom (Bose / modern kulaklık)** modu eklendi ve varsayılan yapıldı (`Doğal ses` ve `Klasik dar bant` seçenekleriyle). Eren tarafından masaüstünde `200` WAV kaydıyla canlı dinlenip onaylandı. |
+| Paket ve regresyon | `186/186` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.5.2.rar` (`198,18 MB`, SHA-256 `582F66C672002B4255DCC6E863211CA844E7EA69DAF6F0E0782287198749B518`), `WinRAR All OK`, `12/12` JSON SHA-256 eşleşmesi, `200/200` WAV kaydı ve yalıtılmış `Normal` / `Tandır + Ayarlar` açılışları doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.5.1 · 01.12.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| `iniBuilds A320neo V2` (`a32x-inibuilds` v1.1) | Resmi MSFS 2024 `panelstates` (`cold_and_dark.ini` ↔ `ready_for_takeoff.ini`), FSUIPC7 ve canlı `SimKayit` ölçümüyle 24 sinyal (`Seat belts`, `ADIRS 1–3`, `Batarya 1–2`, `Beacon`, `Strobe`, `Landing L/R`, `Nose/Wing light`, `APU bleed`, `Pack 1–2`, `Emer exit`, `Engine mode`, `Radar/PWS`, `TCAS`, `Autobrake`, `Park freni`, `T.O CONFIG`, `Baro STD`) eklendi/düzeltildi. MSFS 2024 canlı kokpitte otomatik profil eşleşmesi (`0` reddedilen sinyal), anahtar geçişleri ve `Cockpit preparation` otomatik tetiklemesi doğrulandı. [Canlı föy](simtest/4_INIBUILDS_FLYBYWIRE_A320.md) |
+| `FlyByWire A32NX` (`a32x-flybywire` v1.1) | Kurulu `aircraft_preset_procedures.xml` / `index.js` / `sd.js` kaynaklarından `Pack 1–2`, `Emer exit` yönü (`2=OFF, 1=ARM, 0=ON`), `Landing L/R`, `Nose light`, `Strobe`, `Park freni kolu`, `Autobrake`, `Radar/PWS`, `Engine mode`, `T.O CONFIG` ve `Baro STD` eklendi/düzeltildi. MSFS 2024 canlı uçak değişiminde otomatik profil geçişi, anahtar okumaları ve `Cockpit preparation` (`5/5` madde, `Mismatch = 0`) doğrulandı. [Canlı föy](simtest/4_INIBUILDS_FLYBYWIRE_A320.md) |
+| Paket ve regresyon | `184/184` Release testi (`0` uyarı, `0` hata), `release/CheckerenList-0.5.1.rar` (`198,18 MB`, SHA-256 `0BC1B21EBB197BB613EDFA328AFA573571C412C07D92F17666A33E93F8CCE770`), `WinRAR All OK`, `12/12` JSON SHA-256 eşleşmesi, `200/200` WAV kaydı ve yalıtılmış `Normal` / `Tandır` açılışları doğrulandı. [İlerleme kaydı](CODEX_ILERLEME.md) |
+
+## 0.5.0 · 30.11.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| Telsiz PTT ve 128 düğme | Pasif telsiz PTT (klavye ve joystick) açık checklisti sessizce Bekle'ye alır, yeni otomatik okuma ve hazır anonsunu bekletir; mandal bırakıldığında pilot devam komutu bekler. WinRT `RawGameController` 33–128 arası düğmeleri ve kopma/yeniden bağlanmayı pasif okur. |
+| Ses modeli (`0.22-lgraph`) | Paket `vosk-model-en-us-0.22-lgraph` (128 MB) ile gelir. `config`, `detent`, `rto` ve `chocks` sözlüktedir. Son paket kayıtlarıyla `23/23` liste adı, `139/143` doğru cevap (`small-0.15`: `132/143`, bağlamsal çeldiriciyle `133/143`) ve `397/397` ters cevap reddi ölçüldü. `Armed` ve `Idle detent` geçti. İki `Nav` ve iki yalın `On` denemesi reddedildi. [Son paket ses matrisi](kanit/0.5/devralma/ses-ab-son-paket.log) |
+| MAX ayrımı, Turnaround ve tek motor taksi | `pmdg-737` NG cevapları korunurken `ifly-737max` üzerinde `Landing gear -> Up` ve `Engine start switches -> Continuous / Off` (`AUTO` olmadan) ayrıldı. Yerde **Yeni bacak (Turnaround)** kapanış tekliflerini temizleyip yeni kalkışı güç kesmeden kurar. İsteğe bağlı **Tek motor taksi** (varsayılan kapalı) Airbus `After start` (Normal ve Tandır) ile Boeing `Before taxi` akışını tek çalışan motorla açar. |
+
+184/184 Release testi (`0` uyarı, `0` hata) geçti. MSFS 2024 `iFly 737 MAX 8` canlı doğrulamasında 12/12 listenin tamamı (`Preflight`, `Before start`, `Before taxi`, `Before takeoff`, `After takeoff`, `Descent`, `Approach`, `Landing`, `After landing`, `Shutdown`, `Secure`, `Electrical power down`), GSX geri itme (`Pushback`), pist başı açılış (`RunwayStart`), pas geçme (`GoAround` + `rearmOnGoAround`), varış park geçişi (`NewLeg`), MAX `Up` / `Continuous` madde uyarlamaları ve tüm `ifly-737max` sinyalleri (`0` telemetri uyuşmazlığıyla) kaydedildi. Fiziksel mikrofon/telsiz istemcisi ve fiziksel 32+ düğmeli kumanda doğrulaması açık. [iFly canlı doğrulama föyü](simtest/2_IFLY_737MAX.md) · [Paket ve yalıtılmış açılış kayıtları](CODEX_ILERLEME.md)
+
+## 0.4.6 · 30.11.2026
+
+| Alan | Bu paketin doğrulaması |
+|---|---|
+| Tetik ve sıra | Fenix Taxi hazır akış cümlesi gecikme değişikliğinden sonra çalışıyor. Tümü atlanan Taxi, Tandır Line up ön koşulunu açmıyor. Ön koşul ve 60 sn temas süresi ortak zamanlayıcı hesabıyla otomatik sınandı. |
+| Madde ve arayüz | Tümü atlanan liste ayrı bildirim üretiyor. Çok seçenekli mini panel geçerli cevabın söylenmesini veya onayını istiyor. Eski Boeing özel profili Normal hazır düzeniyle kurallarını koruyor. |
+| Ses | Paketli Vosk küçük modelle kayıtlı WAV karşılaştırmasında eski ve yeni gramer 23/23 liste adı ve 132/143 doğru cevabı tanıdı. 397/397 ters cevap iki gramerde de reddedildi, yanlış liste açılmadı. Bu ölçüm fiziksel mikrofon veya PTT denemesi içermiyor. |
+
+176/176 Release testi geçti. Bu sürümde yeni canlı uçuş, fiziksel mikrofon veya joystick ölçümü bulunmuyor. Aşağıdaki uçuş kanıtları belirtilen önceki sürümlere ait. Paket ve yalıtılmış açılış kayıtları [ilerleme kaydında](CODEX_ILERLEME.md).
+
+## 0.4.5 · 30.11.2026
+
+| Simülatör ve uçak | Önceki canlı kanıt | 0.4.5'te açık kalan |
+|---|---|---|
+| MSFS 2024 · PMDG 737-800 | 12 liste tetiklendi. Yer ve uçuş bölümleri ayrı kayıtlarda. Bazı anahtarlar ayrıca sınandı. | Güncel paketle pilot temposu, madde doğrulaması, ses ve alçak uçuşta Descent sırası. |
+| MSFS 2024 · Fenix A320 | Eski derlemede otomatik listeler, pist başı, pas geçme ve iniş takımı hareketi görüldü. | Kesintisiz uçuş, Tandır sırası ve köşe bildirimi, radar/PWS AUTO ve OFF, T.O CONFIG, baro STD. |
+| MSFS 2024 · iFly 737 MAX 8 | İlk yer testinde Preflight ve Before start. Sonraki geliştirme derlemesinde taksi, Before takeoff, kalkış ve tırmanış. | Parka dönüş, 12 listenin tek uçuşta kaydı ve paketli beacon, kemer OFF/AUTO/ON ve sol iniş ışığı eşlemeleri. |
+| MSFS 2024 · iniBuilds A320neo V2 ve FlyByWire A320neo | Bu iki uçak için tamamlanmış canlı senaryo yok. | Ayrı parktan parka uçuşlar ve madde okumaları. |
+| MSFS 2024 · FSLabs A321neo | Kullanıcı günlüğünde park freni 0 kaldı. | Park freni, flap kademeleri, ışıklar ve T.O CONFIG ham okumaları. Profil kararı ölçüme bağlı. |
+| MSFS 2020 | Örnek veri ve kaynak kodu var. | Canlı bağlantı, uçak tanıma ve uçuş. |
+| X-Plane 12 · ToLiss A321 | Sahte Web API ile kimlik, telemetri, eksik DataRef ve uçak değişimi sınandı. | Kurulu simülatörde canlı bağlantı, yeniden bağlanma ve uçuş. |
+
+0.4.5'te fiziksel mikrofon ve joystick, tam ekran bildirim ve FPS/VRAM ölçümü bekliyor. Yalnız oku kayıtları liste zamanlamasını ölçer. Sesin duyulduğu ve maddenin doğrulandığı ayrı kanıt gerektirir.
+
+Kanıtlar [PMDG](simtest/PMDG_SONUC.md), [Fenix](simtest/3_FENIX_A320.md), [iFly](simtest/2_IFLY_737MAX.md) ve [Codex ilerleme kaydı](CODEX_ILERLEME.md) altında.
+
+## 26.11.2026 tarihli ilk test matrisi
+
+Durumlar: **OTOMATİK** = bu bilgisayarda otomatik testle / örnek veriyle geçti · **CANLI BEKLİYOR** = canlı simde
+o tarihte denenmemişti · **YOK** = o sürümde uygulanmamıştı. Sonraki canlı kanıtlar yukarıdaki tabloda.
+
+## Platform
+| Konu | MSFS 2020 | MSFS 2024 | X-Plane 12 |
+|---|---|---|---|
+| Kurulu | Evet (Store/Xbox) | Evet (Store/Xbox) | Evet, 12.4.4 (Steam) |
+| Veri yolu | SimConnect | SimConnect | Yerel Web API, port 8086 |
+| `SimConnect.dll` bulunup yükleniyor | OTOMATİK (aynı DLL) | OTOMATİK (2024 SDK DLL'i, sim kapalıyken) | — |
+| Sim kapalıyken sessiz bekleme | OTOMATİK | OTOMATİK | OTOMATİK (sahte sunucu) |
+| Bağlantı, 2020/2024 ayrımı (sürüm 11/12) | CANLI BEKLİYOR | CANLI BEKLİYOR | — |
+| Uçak kimliği (aircraft.cfg / .acf yolu) | CANLI BEKLİYOR | CANLI BEKLİYOR | CANLI BEKLİYOR (sahte API: OTOMATİK) |
+| Temel telemetri | CANLI BEKLİYOR | CANLI BEKLİYOR | CANLI BEKLİYOR (sahte API: OTOMATİK) |
+| Duraklatma, sim kapanışı, yeniden bağlanma | CANLI BEKLİYOR | CANLI BEKLİYOR | CANLI BEKLİYOR |
+| Uçuş aşaması | OTOMATİK (örnek veri) | OTOMATİK (örnek veri) | aynı ortak motor, canlı bekliyor; X-Plane'de pushback sinyali yok |
+
+Örnek veri testleri simülatörün davranışını değil, uygulamanın mantığını sınar. `fenix-yer-akisi` kendini 2024,
+`fenix-tam-ucus` 2020 olarak tanıtır; bu bir 2020/2024 doğrulaması **sayılmaz**.
+
+### X-Plane canlı denemesi — somut engel
+26.11.2026: `X-Plane.exe` doğrudan açılınca çıkış kodu 53 ile kapanıp Steam'i başlattı. `steam://rungameid/2014780`
+denemesinde Steam, `--windowed=1280x800` başlatma parametresi için kullanıcı onayı bekledi (`ShowGameArgs`).
+Onayı uygulamadım; Steam'i kapattım. X-Plane açılmadı, hiçbir canlı değer okunmadı. Kalan iş: X-Plane'i sen
+normal şekilde açıp ToLiss A321 ile bir uçuş yükle, sonra:
+
+```powershell
+dotnet run --project F:\Claude\CheckerenList\tests\CheckerenList.Tests -- probe xplane 20
+```
+
+## Uçak profilleri: neyi otomatik doğrulayabilir?
+A32X checklisti (40 madde) hepsinde aynıdır. Aşağıdaki “okunabilir” maddeler de, Sinyal testi'nde doğrulanana
+kadar yalnız değeri gösterip onay ister. Onay simülatör ve profil bazında saklanır. **Hiçbiri canlı doğrulanmadı.**
+
+| Profil | Okunabilir maddeler | Pilotta kalan örnekler |
+|---|---|---|
+| Fenix A319/A320/A321 | seat belt, ADIRS 1-3, park freni, beacon, flap, radar, engine mode, TCAS, iniş takımı (uyarı), motorlar, wing light, emergency exit, bataryalar | auto brake, paketler, anti ice, trimler, fuel pumps, oxygen |
+| FlyByWire A32NX | ADIRS 1-3, TCAS, paketler, emergency exit, bataryalar + standart (park freni, beacon, seat belt, flap, takım, motorlar, wing light) | radar, engine mode, auto brake |
+| iniBuilds / microsoft A320neo-A321 | standart + auto brake | ADIRS, radar, engine mode, TCAS, paketler, bataryalar |
+| A320 ailesi (diğer, FSLabs, varsayılan) | yalnız standart | diğerleri |
+| ToLiss (X-Plane 12) | park freni, beacon, flap, iniş takımı (yalnız ön takım), motorlar | diğerleri |
+| PMDG 737-800 (taslak) | park freni, motorlar, takım açıklığı | diğerleri |
+| Genel | yok | tümü |
+
+- Değişken adları: FSUIPC7 etkinlik listesi (FenixSim, Fly By Wire/A320, IniBuilds/A320 bölümleri) ve MSFS 2024
+  SDK belgesi. Fenix A319/A321'de aynı adların çalıştığı ayrıca denenmeli.
+- Tetikleyiciler (26.11.2026, kullanıcı tanımı) örnek veride cold & dark'tan securing'e sırasıyla başladı; **canlı
+  simde denenmedi.** Okunamayan tetikleyiciler: iniBuilds, FSLabs ve diğerlerinde securing elle (batarya okuması
+  yok); APU bleed ve landing light standart SimVar'dan okunur. ToLiss'te cockpit preparation (seat belt), line up
+  (landing light) ve securing elle; after start motorlar çalışınca 25 sn sonra.
+- Fenix landing light: ham 0 retract / 1 off / 2 on; 1 çıkarılarak “açık = 1” olur. APU bleed ve landing light
+  değerleri Sinyal testi'nde ayrıca denenmeli.
+- GSX gibi araçlar pushback sinyali vermeden uçağı hareket ettirirse ve park freni bırakılmışken motorlar
+  çalışıyorsa taksi erken algılanabilir.
+- **PMDG 737-800:** resmi SDK (`PMDG_NG3_SDK.h`, `EnableDataBroadcast=1`) sonraki aşama.
+
+## v0.2.0 — başlatma, güncelleme, tanıma
+| Konu | Durum |
+|---|---|
+| MSFS 2024 ile başlatma kaydı | Bu bilgisayarda uygulandı; diğer 16 kayıt aynen korundu, yedek alındı. MSFS'in gerçekten başlattığı **CANLI BEKLİYOR** (`--msfs` açılışı elle taklit edildi: odak almadı, ikinci kopya sessiz kapandı) |
+| MSFS 2020 ile başlatma kaydı | Uygulandı. Dosyanın başlığı `SimConnect` → `Launch` düzeltildi (FSUIPC7 kaydı birebir korundu). Özgün dosya: aynı klasörde `EXE.xml.CheckerenList.original-20261126154914.bak`. MSFS 2020'nin gerçekten başlattığı **CANLI BEKLİYOR** |
+| En yeni kopyayı açma | OTOMATİK (seçim mantığı); iki gerçek sürümle uçtan uca denenmedi |
+| Güncelleme denetimi | GitHub'a gerçek istek: depo yok → “yayımlanmış sürüm yok” |
+| Uçak tanıma | OTOMATİK (kurulu klasör adlarıyla); canlı simde uçak yolu **CANLI BEKLİYOR** |
+
+Sesle checklist başlatma (26.11.2026): 11 ad, Zira ve David sesiyle, 48/48 tanındı; 1.272 telsiz/zıt cevap
+denemesinde hiçbiri checklist başlatmadı. Gerçek konuşma tuşu, senin sesin ve kokpit gürültüsü **denenmedi**.
+
+Cevap listesi güncellemesi (26.11.2026): yapay sesle 266 cevap denemesinde 215 tanındı (kaçanlar Türkçe sözler ile
+“conf/config…”, “nav”, “ign start”, “ta ra”, “chocks”); 24/24 komut, 48/48 checklist adı; 1.620 onaylamaması gereken
+denemede 4 yanlış onay (tümü “own” → “on”).
+
+## Boeing 737 (26.11.2026)
+| Profil | Okunabilir maddeler | Durum |
+|---|---|---|
+| PMDG 737 | standart: park freni, anti collision, iniş takımı aşağıda. Yalnız uyarı (pilot onaylar): flap up, passenger signs, landing lights | CANLI BEKLİYOR; PMDG bu standart değişkenleri doğru yansıtmayabilir. Gerçek okuma PMDG SDK ister (yok) |
+| iFly 737 MAX 8 | standart + auto brake ve IRS anahtarları (FSUIPC7 `iFly/737-Max8`) | CANLI BEKLİYOR |
+
+Yapay sesle: 418 cevap denemesinde 346 tanındı (kaçanlar Türkçe sözler, “nav”, sözlükte olmayan “detent”), 48/48
+checklist adı, 3.042 onaylamaması gereken denemede 3 yanlış onay (“own” → “on”).
+
+### Boeing kaynak taraması (26.11.2026)
+| Kaynak | Durum |
+|---|---|
+| iFly “Systems Operation and Flight Tutorial” (kurulu eklentinin belgesi) | Prosedürler ve checklistler okundu. Preflight, Before start ve Before taxi tabloları metin olarak çıkmadı |
+| iFly’ın diğer kurulu belgeleri; PMDG “737 MSFS Introduction” (PMDG’nin sitesi) | Checklist/prosedür geçen yerler tarandı, baştan sona okunmadı. PMDG belgesinde normal checklist bulunmadı; Boeing QRH’yi vermediğini yazıyor |
+| Boeing FCOM ve SOP (Eren’in sonradan verdiği dosyalar) | Ryanair 737-700/800 **NG** FCOM’unun normal prosedür bölümleri (checklist çağrıları ve start switch sayfaları) ve “JAL Virtual” adlı **sanal** havayolunun 737-800 SOP’si okundu; Claude Opus ile karşılaştırıldı. FCOM Boeing’in tescilli belgesidir: projeye ve pakete konmadı. Dosyada Normal Checklist’in kendisi yok; MAX kapsanmıyor |
+| FAA AC 120-71B, NASA checklist yayını | **Okunamadı** (FAA otomatik erişimi reddetti, NASA dosyası açılmadı) |
+
+FCOM karşılaştırması sonucu (26.11.2026): madde içeriklerinde belirgin çelişki bulunmadı. Düzeltilenler: cevabın yalnız bir
+parçasını okuyan maddeler (flap up, passenger signs ×2, landing lights off) artık kendiliğinden kapanmaz, yalnız uyarır; AUTO
+konumu olmayan uçakta start switch karşılığının CONT olduğu not edildi; “restart checklist” komutu ve “Baştan” düğmesi eklendi.
+Belgelere göre bazı tetikler prosedür bitmeden başlıyor, Descent geç kalıyor; Eren tetikleri değiştirmemeyi seçti.
+
+Madde listesi için esas THY kartıdır; iFly eğitimindeki listeler ondan farklıdır ve birleştirilmedi. MAX’ta engine start
+switch konumları GRD/OFF/CONT/FLT’dir; kartta AUTO yazar. Ortak listeye “off” seçeneği eklenmedi, maddeye not yazıldı.
+iFly auto brake’te RTO ham değeri 0’dır: 0 okuması, anahtar oturumda bir kez başka konumda görülmeden “okunamıyor”
+sayılır. Sinyal testinde ilk bakılacaklar: auto brake OFF değeri ve flap kolu kademeleri.
+Tetikler: 12 listenin tamamı için tanımlı ([tablo](B737_TETIK_ONERISI.md)). Yalnız yapay telemetriyle test edildi, CANLI BEKLİYOR.
+
+## PMDG 737-800 canlı yer testi (29.11.2026, MSFS 2024, geliştirme kopyası)
+Düğmeler PMDG’nin SDK komutlarıyla oynatıldı (`tools\SimKumanda`); fare tıklamasıyla karşılaştırılmadı. Maddeler
+ekrandaki Onayla ile geçildi.
+
+| Konu | Durum |
+|---|---|
+| Veri yayını (yeni bağlantıda, hiçbir anahtara dokunmadan) | CANLI GEÇTİ |
+| Window heat 1-4; Preflight dördüncüden sonra | CANLI GEÇTİ |
+| APU anahtarı; Preflight tamamlanınca Before start | CANLI GEÇTİ |
+| Fasten belts ON okuması, “Passenger signs” tek onayla | CANLI GEÇTİ |
+| İniş takımı üç yeşil (yerde, güç varken) | CANLI GEÇTİ |
+| Anti collision, iniş ışıkları (standart) | CANLI GEÇTİ (düzeltme öncesi test) |
+| Takım hareket ederken / takım kapalı | CANLI BEKLİYOR (yalnız otomatik test) |
+| Motorlar, flap, park freni değişimi, uçuş listeleri, ses | CANLI BEKLİYOR |
+| 737-600/700/900 | CANLI BEKLİYOR |
+
+## Bilinen sınırlar
+- Canlı MSFS ve X-Plane doğrulaması yok.
+- Ses tanıma yalnız **yapay sesle** denendi (aşağıda). Senin sesinle ve aksanınla, kokpit/motor gürültüsünde
+  **denenmedi**.
+- Vosk İngilizce modeli Türkçe sözcükleri tanımıyor (denemede Türkçe cevapların hiçbiri geçmedi). Türkçe
+  karşılıklar için Türkçe model gerekir (denenmedi); iki model aynı anda kullanılmaz.
+- “own” sözcüğü “On” maddesinde “on” sanılabiliyor (sesçe çok yakın).
+- Klavye kısayolları gerçek tuşla denenmedi. Joystick ataması yok.
+- SimConnect sürüm uyuşmazlığı (`VERSION_MISMATCH`) olursa sıradaki DLL otomatik denenmez; Ayarlar'dan DLL seç.
+- MSFS 2020'de bazı eklentiler her boyamayı ayrı uçak klasörü yapar; elle seçilen profil o durumda boyama
+  başına hatırlanır. (Tanınan eklentilerde otomatik eşleşme etkilenmez.)
+- PilotPing, Guardian, OBS, ATC istemcisi ile birlikte yük/FPS ölçümü yapılmadı.
+- Kurulum programı yok; klasör olarak çalışır, imzasızdır. Kart, Guardian'daki fotoğrafı kullanır; PilotPing'in
+  yayın betiği bu fotoğrafı herkese açık pakete koymuyordu — CheckerenList yayımlanmadan önce karar verilmeli.
+
+## Ses tanıma ölçümü (26.11.2026)
+Model: `vosk-model-small-en-us-0.15` (41.205.931 bayt, SHA-256 `30f26242…2498`),
+`%LOCALAPPDATA%\CheckerenList\models`. Sesler: Windows Zira ve David; uygulamanın `VoiceInput` sınıfı,
+bas-konuş benzetimiyle.
+
+| Deneme | İlk hâli | Düzeltmeden sonra |
+|---|---|---|
+| Madde cevapları (100, 8'i Türkçe) | 92 | 92 (kaçan 8'in tümü Türkçe) |
+| İngilizce komutlar (24) | 24 | 24 |
+| Onaylamaması gereken söz (1.206: zıt cevap, benzer ses, telsiz cümlesi) | **32 yanlış kabul** | **2** (yalnız “own”→“on”) |
+
+İlk hâlde beacon maddesinde “off” demek “on” duyulup maddeyi onaylıyordu: kısıtlı gramer, bilmediği sözcüğü en
+yakın izinli sözcüğe zorluyor. Çözüm: gramere zıt/benzer “tuzak” sözcükler ve 0,6 güven eşiği (ölçülen: doğru
+cevaplar en az 0,767).
+
+Ayrıca David sesiyle uçtan uca: Before Start'ın dört maddesi sesle “pilot onayı” olarak kapandı; beacon'da
+“off” maddeyi açık bıraktı. Gerçek mikrofon: ilk aygıt (SteelSeries Sonar) açıldı ve bırakıldı, ancak 3 sn'de
+ses seviyesi 0 geldi. Diğer aygıtlar denenmedi.

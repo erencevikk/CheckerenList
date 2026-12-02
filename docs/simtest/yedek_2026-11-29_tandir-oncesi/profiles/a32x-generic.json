@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "id": "a32x-generic",
+  "version": "1.0",
+  "name": "Airbus A320 ailesi (diğer)",
+  "developer": "Diğer / varsayılan",
+  "variant": "A318-A321, ceo ve neo",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "FSLabs, varsayılan ve diğer A320 ailesi uçakları. Yalnız standart değişkenler; eklentinin kendi sistemini izlemeyebilirler.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024",
+        "xplane12"
+      ],
+      "icao": [
+        "A318",
+        "A319",
+        "A320",
+        "A321",
+        "A19N",
+        "A20N",
+        "A21N"
+      ],
+      "exclude": [
+        "FNX_319",
+        "FNX_320",
+        "FNX_321",
+        "FlyByWire",
+        "FBW_A320",
+        "microsoft-a320neo",
+        "microsoft-a321",
+        "ToLiss",
+        "FSLTL"
+      ],
+      "score": 40
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "modelContains": [
+        "A318",
+        "A319",
+        "A320",
+        "A321",
+        "A19N",
+        "A20N",
+        "A21N"
+      ],
+      "exclude": [
+        "FNX_319",
+        "FNX_320",
+        "FNX_321",
+        "FlyByWire",
+        "FBW_A320",
+        "microsoft-a320neo",
+        "microsoft-a321",
+        "ToLiss",
+        "FSLTL"
+      ],
+      "score": 40
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024",
+        "xplane12"
+      ],
+      "titleContains": [
+        "A318",
+        "A319",
+        "A320",
+        "A321",
+        "A19N",
+        "A20N",
+        "A21N",
+        "FSLabs A3"
+      ],
+      "exclude": [
+        "FNX_319",
+        "FNX_320",
+        "FNX_321",
+        "FlyByWire",
+        "FBW_A320",
+        "microsoft-a320neo",
+        "microsoft-a321",
+        "ToLiss",
+        "FSLTL"
+      ],
+      "score": 35
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024",
+        "xplane12"
+      ],
+      "pathContains": [
+        "A318",
+        "A319",
+        "A320",
+        "A321",
+        "A19N",
+        "A20N",
+        "A21N",
+        "FSLabs A3",
+        "A320N_"
+      ],
+      "exclude": [
+        "FNX_319",
+        "FNX_320",
+        "FNX_321",
+        "FlyByWire",
+        "FBW_A320",
+        "microsoft-a320neo",
+        "microsoft-a321",
+        "ToLiss",
+        "FSLTL"
+      ],
+      "score": 35
+    }
+  ],
+  "signals": {
+    "a32x.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": {
+        "var": "BRAKE PARKING POSITION",
+        "unit": "position"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/flightmodel/controls/parkbrake",
+        "scale": 1
+      }
+    },
+    "a32x.beacon": {
+      "label": "Beacon (standart)",
+      "msfs": {
+        "var": "LIGHT BEACON",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/cockpit2/switches/beacon_on",
+        "scale": 1
+      }
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı (standart)",
+      "msfs": {
+        "var": "CABIN SEATBELTS ALERT SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": {
+        "var": "FLAPS HANDLE INDEX",
+        "unit": "number"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/cockpit2/controls/flap_handle_deploy_ratio",
+        "scale": 4
+      }
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/cockpit2/controls/gear_handle_down",
+        "scale": 1
+      }
+    },
+    "a32x.wingLight": {
+      "label": "Wing light (standart)",
+      "msfs": {
+        "var": "LIGHT WING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed (standart)",
+      "msfs": {
+        "var": "BLEED AIR APU",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent"
+      },
+      "evidence": "29.11.2026: \"percent over 100\" birimi takım aşağıdayken 0,01 okudu; \"percent\" birimi 0-1 okudu (Fenix'te hareket hâlinde ölçüldü; PMDG ve iFly'da yerde 1). Bu profildeki uçakta ayrıca doğrulanmadıysa pilot onayı geçerlidir.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/flightmodel2/gear/deploy_ratio",
+        "scale": 1,
+        "index": 0
+      }
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/flightmodel/engine/ENGN_running",
+        "scale": 1,
+        "index": 0
+      }
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": [],
+      "xplane": {
+        "dataref": "sim/flightmodel/engine/ENGN_running",
+        "scale": 1,
+        "index": 1
+      }
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

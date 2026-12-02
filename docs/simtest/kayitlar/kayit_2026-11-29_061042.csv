@@ -1,0 +1,54 @@
+﻿zaman;kaynak;ad;deger
+06:10:42.1;durum;baglanti;SimConnect açıldı, uçuş verisi bekleniyor
+06:10:42.8;durum;baglanti;MSFS 2024 • canlı
+06:10:42.8;durum;ucak;FenixA320 IAE SL | SimObjects\Airplanes\FNX_32X\presets\fnx\FNX_320_IAE_SL\config\aircraft.CFG
+06:10:42.8;durum;profil;fenix-a320
+06:10:42.8;durum;duraklatma_slew_hiz;False False 1
+06:10:42.8;durum;reddedilen;
+06:10:42.8;uygulama;std.onRunway;0
+06:10:42.8;uygulama;std.parkBrake;0
+06:10:42.8;uygulama;std.gearExtended;0.01
+06:10:42.8;uygulama;std.beacon;0
+06:10:42.8;uygulama;eng2Running;0
+06:10:42.8;uygulama;std.pushbackState;3
+06:10:42.8;uygulama;std.gearHandle;1
+06:10:42.8;uygulama;std.forwardSpeed;-0
+06:10:42.8;uygulama;std.flapsHandle;0
+06:10:42.8;uygulama;onGround;1
+06:10:42.8;uygulama;gs;0
+06:10:42.8;uygulama;ias;0
+06:10:42.8;uygulama;vs;0
+06:10:42.8;uygulama;agl;0
+06:10:42.8;uygulama;alt;300
+06:10:42.8;uygulama;lat;41.2784
+06:10:42.8;uygulama;lon;28.7209
+06:10:42.8;uygulama;_slew;0
+06:10:42.8;uygulama;_rate;1
+06:10:42.8;uygulama;eng1Running;0
+06:10:43.8;uygulama;a32x.gearLever;1
+06:10:43.8;uygulama;a32x.bat2;1
+06:10:43.8;uygulama;a32x.landingL;-1
+06:10:43.8;uygulama;a32x.parkBrake;1
+06:10:43.8;uygulama;izle.gear_percent;1
+06:10:43.8;uygulama;a32x.noseLight;0
+06:10:43.8;uygulama;izle.gear_center;1
+06:10:43.8;uygulama;a32x.adirs3;1
+06:10:43.8;uygulama;izle.gear_right;1
+06:10:43.8;uygulama;a32x.flaps;0
+06:10:43.8;uygulama;izle.gear_number;0.01
+06:10:43.8;uygulama;a32x.landingR;-1
+06:10:43.8;uygulama;a32x.seatBelts;0
+06:10:43.8;uygulama;izle.brake_left;0.53
+06:10:43.8;uygulama;a32x.wingLight;0
+06:10:43.8;uygulama;izle.gear_left;1
+06:10:43.8;uygulama;a32x.adirs2;1
+06:10:43.8;uygulama;a32x.tcas;0
+06:10:43.8;uygulama;a32x.radar;1
+06:10:43.8;uygulama;izle.park_lever;0
+06:10:43.8;uygulama;a32x.beacon;0
+06:10:43.8;uygulama;a32x.engMode;1
+06:10:43.8;uygulama;a32x.emerExit;1
+06:10:43.8;uygulama;izle.brake_right;0.53
+06:10:43.8;uygulama;a32x.apuBleed;1
+06:10:43.8;uygulama;a32x.bat1;1
+06:10:43.8;uygulama;a32x.adirs1;1

@@ -1,0 +1,751 @@
+{
+  "source": "Boeing 777 resmi Electronic Checklist (ECL) 10 normal checklist akışı (PMDG B777_Checklist.xml ve PMDG_777X_SDK.h ECL_ChecklistComplete[0..9] sırasıyla birebir uyumlu).",
+  "signalContract": {
+    "b777.adiru": "1 = ON, 0 = OFF",
+    "b777.battery": "1 = ON, 0 = OFF",
+    "b777.apuSelector": "0 = OFF, 1 = ON, 2 = START",
+    "b777.emerLights": "0 = OFF, 1 = ARMED, 2 = ON",
+    "b777.windowHeat1": "1 = ON (windowHeat2-4 aynı)",
+    "b777.seatBelts": "0 = OFF, 1 = AUTO, 2 = ON",
+    "b777.beacon": "1 = ON, 0 = OFF",
+    "b777.landingLights": "1 = ON, 0 = OFF",
+    "b777.fuelPumpsAny": "1 = en az bir pompa açık, 0 = tümü OFF",
+    "b777.antiIce": "0 = tümü OFF, 1 = tümü AUTO, 2 = en az biri ON",
+    "b777.pack1": "1 = AUTO (pack2 aynı)",
+    "b777.gearLever": "0 = UP, 1 = DOWN",
+    "b777.autobrake": "0 = RTO, 1 = OFF, 2 = DISARM, 3..6 = 1..4, 7 = MAX",
+    "b777.speedbrakeArmed": "1 = ARMED",
+    "b777.flaps": "0 = UP, 1 = 1, 2 = 5, 3 = 15, 4 = 20, 5 = 25, 6 = 30",
+    "b777.fuelControl1": "1 = RUN, 0 = CUTOFF (fuelControl2 aynı)",
+    "b777.parkBrake": "1 = SET, 0 = RELEASED",
+    "b777.cockpitDoorClosed": "1 = CLOSED, 0 = OPEN",
+    "b777.eclOpen": "1 = CHKL ekranı açık",
+    "b777.eclComplete0": "1 = Preflight ECL yeşil (eclComplete0..9)",
+    "std.gearExtended": "0..1"
+  },
+  "electronicChecklist": {
+    "openSignals": ["b777.eclOpen"],
+    "order": [
+      "preflight",
+      "before_start",
+      "before_taxi",
+      "before_takeoff",
+      "after_takeoff",
+      "descent",
+      "approach",
+      "landing",
+      "shutdown",
+      "secure"
+    ]
+  },
+  "checklists": [
+    {
+      "id": "preflight",
+      "title": "Preflight",
+      "titleTr": "Uçuş öncesi",
+      "audioId": "list_preflight",
+      "eclManualItems": true,
+      "eclCompleteSignal": "b777.eclComplete0",
+      "trigger": {
+        "phases": ["Parked"],
+        "holdSeconds": 4,
+        "expiresOn": ["Taxi", "Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing", "AfterLanding"],
+        "autoStart": true,
+        "when": {
+          "all": [
+            { "signal": "b777.adiru", "op": "eq", "value": 1 },
+            { "signal": "b777.windowHeat1", "op": "eq", "value": 1 },
+            { "signal": "b777.windowHeat2", "op": "eq", "value": 1 },
+            { "signal": "b777.windowHeat3", "op": "eq", "value": 1 },
+            { "signal": "b777.windowHeat4", "op": "eq", "value": 1 },
+            { "signal": "b777.seatBelts", "op": "ge", "value": 1 },
+            {
+              "any": [
+                { "signal": "b777.eclOpen", "op": "eq", "value": 1 },
+                { "signal": "b777.autobrake", "op": "eq", "value": 0 }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "oxygen",
+          "challenge": "Oxygen?",
+          "response": "Tested one hundred percent",
+          "challengeAudio": "q_oxygen",
+          "responseAudio": "a_tested_one_hundred_percent",
+          "accept": ["tested", "tested one hundred", "one hundred percent"],
+          "note": "ECL'de pilot kutucuğudur: CHKL ekranında işaretle."
+        },
+        {
+          "id": "flight_instruments",
+          "challenge": "Flight instruments?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_instruments",
+          "responseAudio": "a_checked",
+          "accept": ["set", "heading and altimeter set", "cross checked"],
+          "note": "Heading ve Altimeter kontrolü — ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "park_brake",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": ["set", "parking brake set"],
+          "verify": { "signal": "b777.parkBrake", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "fuel_control_cutoff",
+          "challenge": "Fuel control switches?",
+          "response": "Cut off",
+          "challengeAudio": "q_fuel_control_switches",
+          "responseAudio": "a_cut_off",
+          "accept": ["cut off", "cutoff"],
+          "verify": {
+            "all": [
+              { "signal": "b777.fuelControl1", "op": "eq", "value": 0 },
+              { "signal": "b777.fuelControl2", "op": "eq", "value": 0 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "before_start",
+      "title": "Before start",
+      "titleTr": "Motor çalıştırma öncesi",
+      "audioId": "list_before_start",
+      "eclManualItems": true,
+      "eclCompleteSignal": "b777.eclComplete1",
+      "trigger": {
+        "phases": ["Parked", "Pushback", "EngineStart"],
+        "holdSeconds": 2,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing"],
+        "autoStart": true,
+        "onChange": true,
+        "afterChecklist": "preflight",
+        "when": { "signal": "b777.beacon", "op": "eq", "value": 1 }
+      },
+      "items": [
+        {
+          "id": "flight_deck_door",
+          "challenge": "Flight deck door?",
+          "response": "Closed and locked",
+          "challengeAudio": "q_flight_deck_door",
+          "responseAudio": "a_closed_and_locked",
+          "accept": ["closed", "closed and locked"],
+          "verify": { "signal": "b777.cockpitDoorClosed", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "passenger_signs",
+          "challenge": "Passenger signs?",
+          "response": "Checked",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto",
+              "responseAudio": "a_auto",
+              "accept": ["signs auto"],
+              "when": { "signal": "b777.seatBelts", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": ["signs on", "set"],
+              "when": { "signal": "b777.seatBelts", "op": "eq", "value": 2 }
+            }
+          ]
+        },
+        {
+          "id": "mcp",
+          "challenge": "MCP?",
+          "response": "Checked",
+          "challengeAudio": "q_mcp",
+          "responseAudio": "a_checked",
+          "accept": ["set", "v two heading altitude set"],
+          "note": "V2, Heading ve ilk irtifa — ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "takeoff_speeds",
+          "challenge": "Takeoff speeds?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds",
+          "responseAudio": "a_checked",
+          "accept": ["set", "v speeds set"],
+          "note": "CDU V1, VR, V2 kontrolü — ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "cdu_preflight",
+          "challenge": "CDU preflight?",
+          "response": "Completed",
+          "challengeAudio": "q_cdu_preflight",
+          "responseAudio": "a_completed",
+          "accept": ["completed", "complete"],
+          "note": "ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "trim",
+          "challenge": "Trim?",
+          "response": "Set",
+          "challengeAudio": "q_trim",
+          "responseAudio": "a_set",
+          "accept": ["set", "free and zero", "zero"],
+          "note": "Stabilizer trim yeşil bantta, rudder ve aileron 0 — ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "taxi_briefing",
+          "challenge": "Taxi and takeoff briefing?",
+          "response": "Completed",
+          "challengeAudio": "q_taxi_and_takeoff_briefing",
+          "responseAudio": "a_completed",
+          "accept": ["completed", "complete"],
+          "note": "ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "beacon",
+          "challenge": "Beacon?",
+          "response": "On",
+          "challengeAudio": "q_beacon",
+          "responseAudio": "a_on",
+          "accept": ["on", "beacon on", "both on"],
+          "verify": { "signal": "b777.beacon", "op": "eq", "value": 1 }
+        }
+      ]
+    },
+    {
+      "id": "before_taxi",
+      "title": "Before taxi",
+      "titleTr": "Taksi öncesi",
+      "audioId": "list_before_taxi",
+      "eclManualItems": true,
+      "eclCompleteSignal": "b777.eclComplete2",
+      "trigger": {
+        "phases": ["Parked", "EngineStart", "Taxi"],
+        "holdSeconds": 8,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing"],
+        "autoStart": true,
+        "onChange": true,
+        "requires": {
+          "all": [
+            { "signal": "eng1Running", "op": "eq", "value": 1 },
+            { "signal": "eng2Running", "op": "eq", "value": 1 },
+            { "signal": "gs", "op": "lt", "value": 1 }
+          ]
+        },
+        "when": { "signal": "b777.flaps", "op": "ge", "value": 2 }
+      },
+      "items": [
+        {
+          "id": "anti_ice",
+          "challenge": "Anti ice?",
+          "response": "Checked",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto",
+              "responseAudio": "a_auto",
+              "accept": ["all auto"],
+              "when": { "signal": "b777.antiIce", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": ["all off"],
+              "when": { "signal": "b777.antiIce", "op": "eq", "value": 0 }
+            },
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": ["engine anti ice on"],
+              "when": { "signal": "b777.antiIce", "op": "eq", "value": 2 }
+            }
+          ]
+        },
+        {
+          "id": "recall",
+          "challenge": "Recall?",
+          "response": "Checked",
+          "challengeAudio": "q_recall",
+          "responseAudio": "a_checked",
+          "accept": ["checked"],
+          "note": "CANC/RCL — ECL'de kontrol edilir."
+        },
+        {
+          "id": "autobrake_rto",
+          "challenge": "Autobrake?",
+          "response": "R T O",
+          "challengeAudio": "q_autobrake",
+          "responseAudio": "a_r_t_o",
+          "accept": ["rto", "r t o"],
+          "verify": { "signal": "b777.autobrake", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "flight_controls",
+          "challenge": "Flight controls?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_controls",
+          "responseAudio": "a_checked",
+          "accept": []
+        },
+        {
+          "id": "ground_equipment",
+          "challenge": "Ground equipment?",
+          "response": "Clear",
+          "challengeAudio": "q_ground_equipment",
+          "responseAudio": "a_clear",
+          "accept": ["clear", "removed"],
+          "note": "ECL'de pilot kutucuğudur."
+        }
+      ]
+    },
+    {
+      "id": "before_takeoff",
+      "title": "Before takeoff",
+      "titleTr": "Kalkış öncesi",
+      "audioId": "list_before_takeoff",
+      "eclManualItems": false,
+      "eclCompleteSignal": "b777.eclComplete3",
+      "trigger": {
+        "readFirst": ["before_taxi"],
+        "phases": ["Taxi"],
+        "holdSeconds": 2,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing"],
+        "autoStart": true,
+        "onChange": true,
+        "when": { "signal": "b777.landingLights", "op": "eq", "value": 1 }
+      },
+      "items": [
+        {
+          "id": "flaps_to",
+          "challenge": "Flaps?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Flaps five",
+              "responseAudio": "a_flaps_five",
+              "accept": ["flap five", "five"],
+              "when": { "signal": "b777.flaps", "op": "eq", "value": 2 }
+            },
+            {
+              "response": "Flaps fifteen",
+              "responseAudio": "a_flaps_fifteen",
+              "accept": ["flap fifteen", "fifteen"],
+              "when": { "signal": "b777.flaps", "op": "eq", "value": 3 }
+            },
+            {
+              "response": "Flaps twenty",
+              "responseAudio": "a_flaps_twenty",
+              "accept": ["flap twenty", "twenty"],
+              "when": { "signal": "b777.flaps", "op": "eq", "value": 4 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after_takeoff",
+      "title": "After takeoff",
+      "titleTr": "Kalkış sonrası",
+      "audioId": "list_after_takeoff",
+      "eclManualItems": false,
+      "eclCompleteSignal": "b777.eclComplete4",
+      "trigger": {
+        "phases": ["Climb", "Cruise"],
+        "holdSeconds": 4,
+        "expiresOn": ["Descent", "Approach", "Landing", "AfterLanding"],
+        "autoStart": true,
+        "when": {
+          "all": [
+            { "signal": "b777.gearLever", "op": "eq", "value": 0 },
+            { "signal": "b777.flaps", "op": "eq", "value": 0 }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "gear_up",
+          "challenge": "Landing gear?",
+          "response": "Up",
+          "challengeAudio": "q_landing_gear",
+          "responseAudio": "a_up",
+          "accept": ["up", "gear up"],
+          "verify": { "signal": "b777.gearLever", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "flaps_up",
+          "challenge": "Flaps?",
+          "response": "Up",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_up",
+          "accept": ["up", "flaps up"],
+          "verify": { "signal": "b777.flaps", "op": "eq", "value": 0 }
+        }
+      ]
+    },
+    {
+      "id": "descent",
+      "title": "Descent",
+      "titleTr": "Alçalma",
+      "audioId": "list_descent",
+      "eclManualItems": true,
+      "eclCompleteSignal": "b777.eclComplete5",
+      "trigger": {
+        "phases": ["Descent", "Approach"],
+        "holdSeconds": 6,
+        "expiresOn": ["Landing", "AfterLanding"],
+        "autoStart": true
+      },
+      "items": [
+        {
+          "id": "recall_desc",
+          "challenge": "Recall?",
+          "response": "Checked",
+          "challengeAudio": "q_recall",
+          "responseAudio": "a_checked",
+          "accept": ["checked"]
+        },
+        {
+          "id": "notes",
+          "challenge": "Notes?",
+          "response": "Checked",
+          "challengeAudio": "q_notes",
+          "responseAudio": "a_checked",
+          "accept": ["checked", "none"],
+          "note": "ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "autobrake_ldg",
+          "challenge": "Autobrake?",
+          "response": "Checked",
+          "challengeAudio": "q_autobrake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto brake off",
+              "responseAudio": "a_auto_brake_off",
+              "accept": ["off"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "Disarm",
+              "responseAudio": "a_disarm",
+              "accept": ["disarmed"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 2 }
+            },
+            {
+              "response": "Auto brake one",
+              "responseAudio": "a_auto_brake_one",
+              "accept": ["one"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 3 }
+            },
+            {
+              "response": "Auto brake two",
+              "responseAudio": "a_auto_brake_two",
+              "accept": ["two"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 4 }
+            },
+            {
+              "response": "Auto brake three",
+              "responseAudio": "a_auto_brake_three",
+              "accept": ["three"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 5 }
+            },
+            {
+              "response": "Auto brake four",
+              "responseAudio": "a_auto_brake_four",
+              "accept": ["four"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 6 }
+            },
+            {
+              "response": "Max",
+              "responseAudio": "a_max",
+              "accept": ["max auto"],
+              "when": { "signal": "b777.autobrake", "op": "eq", "value": 7 }
+            }
+          ]
+        },
+        {
+          "id": "landing_data",
+          "challenge": "Landing data?",
+          "response": "Checked",
+          "challengeAudio": "q_landing_data",
+          "responseAudio": "a_checked",
+          "accept": ["set", "v ref minimums set"],
+          "note": "VREF ve Minimums — ECL'de pilot kutucuğudur."
+        },
+        {
+          "id": "approach_briefing",
+          "challenge": "Approach briefing?",
+          "response": "Completed",
+          "challengeAudio": "q_approach_briefing",
+          "responseAudio": "a_completed",
+          "accept": ["completed", "complete"],
+          "note": "ECL'de pilot kutucuğudur."
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "title": "Approach",
+      "titleTr": "Yaklaşma",
+      "audioId": "list_approach",
+      "eclManualItems": true,
+      "eclCompleteSignal": "b777.eclComplete6",
+      "trigger": {
+        "readFirst": ["descent"],
+        "phases": ["Descent", "Approach"],
+        "holdSeconds": 5,
+        "expiresOn": ["Landing", "AfterLanding"],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "when": { "signal": "agl", "op": "lt", "value": 10000 }
+      },
+      "items": [
+        {
+          "id": "altimeters",
+          "challenge": "Altimeters?",
+          "response": "Checked",
+          "challengeAudio": "q_altimeters",
+          "responseAudio": "a_checked",
+          "accept": ["set", "set and cross checked", "q n h set"],
+          "note": "ECL'de pilot kutucuğudur."
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Landing",
+      "titleTr": "İniş",
+      "audioId": "list_landing",
+      "eclManualItems": false,
+      "eclCompleteSignal": "b777.eclComplete7",
+      "trigger": {
+        "readFirst": ["approach"],
+        "phases": ["Descent", "Approach", "Landing"],
+        "holdSeconds": 3,
+        "expiresOn": ["AfterLanding"],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "onChange": true,
+        "when": {
+          "all": [
+            { "signal": "b777.gearLever", "op": "eq", "value": 1 },
+            { "signal": "b777.flaps", "op": "ge", "value": 4 }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "speedbrake",
+          "challenge": "Speed brake?",
+          "response": "Armed",
+          "challengeAudio": "q_speed_brake",
+          "responseAudio": "a_armed",
+          "accept": ["armed"],
+          "verify": { "signal": "b777.speedbrakeArmed", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "landing_gear",
+          "challenge": "Landing gear?",
+          "response": "Down",
+          "challengeAudio": "q_landing_gear",
+          "responseAudio": "a_down",
+          "accept": ["down", "gear down"],
+          "verify": {
+            "all": [
+              { "signal": "b777.gearLever", "op": "eq", "value": 1 },
+              { "signal": "std.gearExtended", "op": "gt", "value": 0.98 }
+            ]
+          }
+        },
+        {
+          "id": "flaps_ldg",
+          "challenge": "Flaps?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Flaps twenty",
+              "responseAudio": "a_flaps_twenty",
+              "accept": ["flap twenty", "twenty"],
+              "when": { "signal": "b777.flaps", "op": "eq", "value": 4 }
+            },
+            {
+              "response": "Flaps twenty five",
+              "responseAudio": "a_flaps_twenty_five",
+              "accept": ["flap twenty five", "twenty five"],
+              "when": { "signal": "b777.flaps", "op": "eq", "value": 5 }
+            },
+            {
+              "response": "Flaps thirty",
+              "responseAudio": "a_flaps_thirty",
+              "accept": ["flap thirty", "thirty"],
+              "when": { "signal": "b777.flaps", "op": "eq", "value": 6 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shutdown",
+      "title": "Shutdown",
+      "titleTr": "Motor kapatma",
+      "audioId": "list_shutdown",
+      "eclManualItems": true,
+      "eclCompleteSignal": "b777.eclComplete8",
+      "trigger": {
+        "phases": ["AfterLanding", "Parked"],
+        "holdSeconds": 3,
+        "expiresOn": [],
+        "autoStart": true,
+        "afterFlightOnly": true,
+        "onChange": true,
+        "when": {
+          "all": [
+            { "signal": "b777.parkBrake", "op": "eq", "value": 1 },
+            { "signal": "b777.fuelControl1", "op": "eq", "value": 0 },
+            { "signal": "b777.fuelControl2", "op": "eq", "value": 0 },
+            { "signal": "gs", "op": "lt", "value": 1 }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "hydraulic_panel",
+          "challenge": "Hydraulic panel?",
+          "response": "Set",
+          "challengeAudio": "q_hydraulic_panel",
+          "responseAudio": "a_set",
+          "accept": ["set", "off"]
+        },
+        {
+          "id": "fuel_pumps",
+          "challenge": "Fuel pumps?",
+          "response": "Off",
+          "challengeAudio": "q_fuel_pumps",
+          "responseAudio": "a_off",
+          "accept": ["off", "pumps off"],
+          "verify": { "signal": "b777.fuelPumpsAny", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "flaps_shut",
+          "challenge": "Flaps?",
+          "response": "Up",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_up",
+          "accept": ["up", "flaps up"],
+          "verify": { "signal": "b777.flaps", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "park_brake_shut",
+          "challenge": "Parking brake?",
+          "response": "Checked",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Set",
+              "responseAudio": "a_set",
+              "accept": ["parking brake set"],
+              "when": { "signal": "b777.parkBrake", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "Released",
+              "responseAudio": "a_released",
+              "accept": ["parking brake released", "off"],
+              "when": { "signal": "b777.parkBrake", "op": "eq", "value": 0 }
+            }
+          ]
+        },
+        {
+          "id": "fuel_cutoff_shut",
+          "challenge": "Fuel control switches?",
+          "response": "Cut off",
+          "challengeAudio": "q_fuel_control_switches",
+          "responseAudio": "a_cut_off",
+          "accept": ["cut off", "cutoff"],
+          "verify": {
+            "all": [
+              { "signal": "b777.fuelControl1", "op": "eq", "value": 0 },
+              { "signal": "b777.fuelControl2", "op": "eq", "value": 0 }
+            ]
+          }
+        },
+        {
+          "id": "weather_radar",
+          "challenge": "Weather radar?",
+          "response": "Off",
+          "challengeAudio": "q_weather_radar",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "note": "ECL'de pilot kutucuğudur."
+        }
+      ]
+    },
+    {
+      "id": "secure",
+      "title": "Secure",
+      "titleTr": "Güvenceye alma",
+      "audioId": "list_secure",
+      "eclManualItems": false,
+      "eclCompleteSignal": "b777.eclComplete9",
+      "trigger": {
+        "phases": ["AfterLanding", "Parked"],
+        "holdSeconds": 4,
+        "expiresOn": [],
+        "autoStart": true,
+        "afterChecklist": "shutdown",
+        "afterCompleted": true,
+        "onChange": true,
+        "when": { "signal": "b777.adiru", "op": "eq", "value": 0 }
+      },
+      "items": [
+        {
+          "id": "adiru_off",
+          "challenge": "ADIRU?",
+          "response": "Off",
+          "challengeAudio": "q_adiru",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "b777.adiru", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "emer_lights",
+          "challenge": "Emergency lights?",
+          "response": "Off",
+          "challengeAudio": "q_emergency_lights",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "b777.emerLights", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "packs_off",
+          "challenge": "Packs?",
+          "response": "Off",
+          "challengeAudio": "q_packs",
+          "responseAudio": "a_off",
+          "accept": ["off", "both off"],
+          "verify": {
+            "all": [
+              { "signal": "b777.pack1", "op": "eq", "value": 0 },
+              { "signal": "b777.pack2", "op": "eq", "value": 0 }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

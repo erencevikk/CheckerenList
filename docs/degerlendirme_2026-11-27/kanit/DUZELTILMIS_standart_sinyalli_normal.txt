@@ -1,0 +1,30 @@
+
+=== S2 NORMAL FLIGHT cold and dark to secured (samples/fenix-tam-ucus.json, all mappings trusted)
+       0s phase -> Parked
+      15s pilot PTT: departure briefing completed -> Started
+      16s READS cockpit_preparation
+      34s READS before_start
+      35s phase -> EngineStart
+      51s READS after_start
+      78s phase -> Taxi
+     100s pilot PTT: cabin report received -> Started
+     101s READS taxi
+     105s pilot PTT: cabin report received -> NotNow
+     110s pilot PTT: cabin report received -> NotNow
+     137s READS line_up
+     171s phase -> Takeoff
+     227s phase -> Climb
+     521s phase -> Cruise
+     591s phase -> Descent
+     712s READS approach
+     892s phase -> Approach
+     942s READS landing
+    1066s phase -> Landing
+    1134s phase -> AfterLanding
+    1154s READS after_landing
+    1235s READS parking
+    1242s phase -> Parked
+   lists never read: departure_change, securing
+
+--- same flight, NOTHING trusted (fresh install) : how many items needed a pilot answer
+   Skipped=9, PilotVoice=13; lists read: before_start,after_start,line_up,approach,landing,after_landing,parking

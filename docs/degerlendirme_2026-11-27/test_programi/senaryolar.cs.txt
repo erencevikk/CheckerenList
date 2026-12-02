@@ -1,0 +1,352 @@
+using CheckerenList.Core;
+using CheckerenList.Sim;
+
+const string Root = "F:/Claude/CheckerenList";
+var profiles = ProfileLibrary.Load(Root + "/profiles").Profiles;
+var epoch = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+var sample = ReplayScript.Load(Root + "/samples/fenix-tam-ucus.json");
+string fenixPath = sample.Aircraft.Path;
+string only = args.Length > 0 ? args[0] : "all";
+
+// A simulated sim: values are fed once a second. Replay=false, so the app applies its live trust rules.
+Rig NewRig(string path = "", string title = "Fenix A320", CopilotMode mode = CopilotMode.Auto) =>
+    new(profiles, epoch, path.Length == 0 ? fenixPath : path, title, mode);
+
+Dictionary<string, double> Gate() => new(sample.Initial);
+
+// ---------------------------------------------------------------- 1 wrong cockpit position
+if (only is "all" or "wrong")
+{
+    Console.WriteLine("=== S1 WRONG CONTROL POSITION, every item with a cockpit rule (Fenix), mode Auto");
+    var fenix = profiles.First(p => p.Id == "fenix-a320");
+    foreach (var list in fenix.Checklists)
+        foreach (var item in list.Items)
+        {
+            var conditions = new List<(string Label, Condition C)>();
+            if (item.Verify is not null) conditions.Add(("verify", item.Verify));
+            if (item.Guard is not null) conditions.Add(("guard(warn only)", item.Guard));
+            foreach (var o in item.Options.Where(o => o.When is not null)) conditions.Add(("option " + o.Response, o.When!));
+            if (conditions.Count == 0) continue;
+            Console.WriteLine($"\n-- {list.Id}/{item.Id}  paper: \"{item.Challenge} {item.Response}\"  rules: " +
+                string.Join(" ; ", conditions.Select(c => c.Label + " [" + Describe(c.C) + "]")));
+        }
+
+    string Describe(Condition c) => c.All is { Count: > 0 } ? string.Join(" AND ", c.All.Select(Describe))
+        : c.Any is { Count: > 0 } ? string.Join(" OR ", c.Any.Select(Describe))
+        : FormattableString.Invariant($"{c.Signal} {c.Op} {c.Value}");
+
+    void Probe(string title, string listId, string itemId, string signal, double[] positions, bool trusted, double? seenBefore = null, string? said = null)
+    {
+        foreach (double position in positions)
+        {
+            var rig = NewRig();
+            var v = Gate();
+            if (seenBefore is { } seen) v[signal] = seen;
+            rig.Run(2, v);
+            if (trusted) rig.TrustAll();
+            v[signal] = position;
+            rig.Run(1, v);
+            rig.OpenAt(listId, itemId, v);
+            rig.Run(10, v);
+            var run = rig.Session.Engine.Items.First(i => i.Item.Id == itemId);
+            Console.WriteLine(FormattableString.Invariant(
+                $"{title} | {signal}={position} | trusted={trusted} | after 10 s without pilot input: {run.Status}{(run.Status == ItemStatus.Verified ? " answer spoken='" + run.Answer + "'" : "")} | said by app: {string.Join(" / ", rig.Speaker.Since(rig.Mark))}"));
+            if (run.Status != ItemStatus.Pending) continue;
+            bool first = rig.Session.Engine.Confirm(true, rig.Now, said ?? run.Item.Response);
+            rig.Run(2, v);
+            bool second = !first && rig.Session.Engine.Confirm(true, rig.Now, said ?? run.Item.Response);
+            rig.Run(2, v);
+            bool key = !first && !second && rig.Session.Engine.Confirm(false, rig.Now);
+            rig.Run(1, v);
+            Console.WriteLine($"      pilot answers \"{said ?? run.Item.Response}\": voice#1 accepted={first}, voice#2 accepted={second}, then key accepted={key} => {run.Status} mismatchFlag={run.Mismatch}");
+        }
+    }
+
+    Console.WriteLine("\n### trusted mapping (pilot has pressed 'works correctly' in Signal test), variable seen non-zero earlier");
+    Probe("seat belts (approach)", "approach", "seat_belts_app", "a32x.seatBelts", [0, 1], true, 1);
+    Probe("beacon", "before_start", "beacon", "a32x.beacon", [0, 1], true, 1);
+    Probe("wing lights must be OFF", "parking", "wing_lights", "a32x.wingLight", [1, 0], true, 1);
+    Probe("radar must be OFF after landing (1=off)", "after_landing", "radar_off", "a32x.radar", [0, 2, 1], true, 2);
+    Probe("park brake (parking list)", "parking", "park_brk_chocks", "a32x.parkBrake", [0, 1], true, 1);
+    Probe("park brake (before start, two answers)", "before_start", "park_brake", "a32x.parkBrake", [0, 1], true, 1);
+    Probe("TCAS line-up (0 stby,1 TA,2 TA/RA)", "line_up", "tcas", "a32x.tcas", [0, 1, 2], true, 2);
+    Probe("takeoff flaps (0 up,1,2,3,4 full)", "taxi", "flaps_setting", "a32x.flaps", [0, 1, 2, 3, 4], true, 2);
+    Probe("approach auto brake (0 off,1 low,2 med,3 max)", "approach", "auto_brake", "a32x.autoBrake", [0, 1, 2, 3], true, 2);
+    Probe("approach engine mode selector (0 crank,1 norm,2 ign)", "approach", "eng_mode_app", "a32x.engMode", [0, 1, 2], true, 1);
+    Probe("landing gear memo, gear lever UP", "landing", "ecam_ldg", "a32x.gearLever", [0, 1], true, 1, "landing no blue");
+
+    Console.WriteLine("\n### NOT trusted (fresh install: no mapping confirmed). This is the default state of this version.");
+    Probe("beacon", "before_start", "beacon", "a32x.beacon", [0, 1], false, 1);
+    Probe("wing lights must be OFF", "parking", "wing_lights", "a32x.wingLight", [1, 0], false, 1);
+    Probe("approach auto brake", "approach", "auto_brake", "a32x.autoBrake", [0], false, 2);
+
+    Console.WriteLine("\n### add-on variable that has never been non-zero since loading (L:var existence rule), trusted");
+    Probe("beacon never switched on", "before_start", "beacon", "a32x.beacon", [0], true, null);
+
+    Console.WriteLine("\n### data problems on a trusted item (beacon OFF in cockpit, last app value ON or OFF)");
+    foreach (string fault in new[] { "disconnected", "stale (frozen values)", "signal missing", "paused", "sim rate 4x" })
+        foreach (double lastValue in new double[] { 1, 0 })
+        {
+            var rig = NewRig(); var v = Gate(); v["a32x.beacon"] = 1; rig.Run(2, v); rig.TrustAll();
+            v["a32x.beacon"] = 0; rig.Run(1, v);
+            rig.OpenAt("before_start", "beacon", v);
+            v["a32x.beacon"] = lastValue;
+            rig.Fault = fault; rig.FrozenAt = rig.Now;
+            rig.Run(15, v);
+            var run = rig.Session.Engine.Items.First(i => i.Item.Id == "beacon");
+            var line = $"{fault}, value={lastValue}: auto -> {run.Status}";
+            if (run.Status == ItemStatus.Pending)
+            {
+                bool a = rig.Session.Engine.Confirm(true, rig.Now, "on"); rig.Run(2, v);
+                bool b = !a && rig.Session.Engine.Confirm(true, rig.Now, "on"); rig.Run(1, v);
+                line += $" | voice 'on' #1={a} #2={b} => {run.Status} mismatchFlag={run.Mismatch}";
+            }
+            Console.WriteLine(line + " | said: " + string.Join(" / ", rig.Speaker.Since(rig.Mark)));
+        }
+
+    Console.WriteLine("\n### cockpit changed after the item was closed (trusted): 1) before the list ends 2) after the list ends");
+    {
+        var rig = NewRig(); var v = Gate(); v["a32x.wingLight"] = 1; rig.Run(2, v); rig.TrustAll();
+        v["a32x.wingLight"] = 0; v["a32x.parkBrake"] = 1; rig.Run(1, v);
+        rig.OpenAt("parking", "wing_lights", v); rig.Run(8, v);
+        v["a32x.wingLight"] = 1; rig.Run(2, v);
+        rig.Session.Engine.Confirm(true, rig.Now, "off"); rig.Run(6, v);
+        Console.WriteLine($"changed before end: state={rig.Session.Engine.State} current={rig.Session.Engine.Current?.Item.Id} said: {string.Join(" / ", rig.Speaker.Since(rig.Mark))}");
+    }
+
+    Console.WriteLine("\n### second profile: PMDG 737 and iFly MAX, every cockpit rule, wrong value with trusted mapping");
+    foreach (var id in new[] { "pmdg-737", "ifly-737max" })
+    {
+        var p = profiles.First(x => x.Id == id);
+        foreach (var list in p.Checklists)
+            foreach (var item in list.Items.Where(i => i.Verify is not null || i.Guard is not null || i.Options.Any(o => o.When is not null)))
+                Console.WriteLine($"{id} {list.Id}/{item.Id} '{item.Challenge} {item.Response}' auto={(item.Verify is not null || item.Options.Any(o => o.When is not null) ? "yes" : "no, warn only")} " +
+                    (item.Verify is { } c ? "verify[" + Describe(c) + "] " : "") + (item.Guard is { } g ? "guard[" + Describe(g) + "] " : "") +
+                    string.Join(" ", item.Options.Where(o => o.When is not null).Select(o => $"{o.Response}[{Describe(o.When!)}]")));
+    }
+    {
+        var rig = NewRig(@"SimObjects\Airplanes\PMDG 737-800\aircraft.cfg", "PMDG 737-800");
+        var v = Gate(); rig.Run(3, v);
+        var p = rig.Session.Profile!;
+        Console.WriteLine("matched profile: " + p.Id);
+        foreach (var list in p.Checklists)
+            foreach (var item in list.Items.Where(i => i.Verify is { Signal: not null }))
+            {
+                var c = item.Verify!;
+                double good = c.Op switch { "gt" or "ge" => c.Value + 1, "lt" or "le" => c.Value - 1, "ne" => c.Value + 1, _ => c.Value };
+                double bad = c.Op switch { "gt" or "ge" => c.Value - 1, "lt" or "le" => c.Value + 1, "ne" => c.Value, _ => c.Value == 0 ? 1 : 0 };
+                var r = NewRig(@"SimObjects\Airplanes\PMDG 737-800\aircraft.cfg", "PMDG 737-800");
+                var w = Gate(); w[c.Signal!] = good == 0 ? bad : good; r.Run(2, w); r.TrustAll(); w[c.Signal!] = bad; r.Run(1, w);
+                r.OpenAt(list.Id, item.Id, w); r.Run(10, w);
+                var run = r.Session.Engine.Items.First(i => i.Item.Id == item.Id);
+                var text = FormattableString.Invariant($"PMDG {list.Id}/{item.Id} wrong value {bad}: auto -> {run.Status}");
+                w[c.Signal!] = good; r.Run(8, w);
+                Console.WriteLine(text + $" ; after correcting -> {run.Status}");
+            }
+    }
+
+    Console.WriteLine("\n### other modes with trusted wrong beacon");
+    foreach (var mode in new[] { CopilotMode.Manual, CopilotMode.Voice, CopilotMode.ReadOnly })
+    {
+        var rig = NewRig(mode: mode); var v = Gate(); v["a32x.beacon"] = 1; rig.Run(2, v); rig.TrustAll(); v["a32x.beacon"] = 0; rig.Run(1, v);
+        rig.OpenAt("before_start", "beacon", v); rig.Run(10, v);
+        var run = rig.Session.Engine.Items.FirstOrDefault(i => i.Item.Id == "beacon");
+        string text = $"{mode}: no input -> {run?.Status}";
+        if (run?.Status == ItemStatus.Pending)
+        {
+            bool a = rig.Session.Engine.Confirm(false, rig.Now); rig.Run(2, v);
+            bool b = !a && rig.Session.Engine.Confirm(false, rig.Now); rig.Run(1, v);
+            text += $" | key #1={a} key #2={b} => {run.Status} mismatchFlag={run.Mismatch}";
+        }
+        Console.WriteLine(text + " | said: " + string.Join(" / ", rig.Speaker.Since(rig.Mark)));
+    }
+}
+
+// Pilot flies the example flight; answers what the app waits for every few seconds.
+void Pilot(Rig rig, int second)
+{
+    var e = rig.Session.Engine;
+    if (e.Current is { } c && second % 3 == 0)
+    {
+        if (!c.Readable) rig.Session.Command(VoiceCommandKind.Confirm, true, rig.Now, c.Item.Options.FirstOrDefault()?.Response ?? "checked");
+        else if (second - rig.ItemSince > 12) rig.Session.Command(VoiceCommandKind.Skip, false, rig.Now);
+    }
+}
+
+// ---------------------------------------------------------------- 2 normal flight
+if (only is "all" or "normal")
+{
+    Console.WriteLine("\n=== S2 NORMAL FLIGHT cold and dark to secured (samples/fenix-tam-ucus.json, all mappings trusted)");
+    var rig = NewRig(); rig.TrustAll(); rig.Log = true;
+    for (int s = 0; s <= 1340; s++)
+    {
+        rig.Run(1, sample.At(s));
+        if (s % 5 == 0)
+        {
+            string? say = s == 15 ? "departure briefing completed" : null;
+            if (rig.Session.Phase.Phase == FlightPhase.Taxi && s is >= 100 and < 112) say = "cabin report received";
+            if (say is not null) Console.WriteLine($"   {s,5}s pilot PTT: {say} -> {rig.Session.FlowByVoice(say)}");
+        }
+        Pilot(rig, s);
+    }
+    Console.WriteLine("   lists never read: " + string.Join(", ", rig.Session.Profile!.Checklists.Select(l => l.Id).Except(rig.ReadIds)));
+
+    Console.WriteLine("\n--- same flight, NOTHING trusted (fresh install) : how many items needed a pilot answer");
+    var fresh = NewRig();
+    for (int s = 0; s <= 1340; s++) { fresh.Run(1, sample.At(s)); Pilot(fresh, s); }
+    Console.WriteLine("   " + string.Join(", ", fresh.History.GroupBy(h => h.Status).Select(g => g.Key + "=" + g.Count())) + "; lists read: " + string.Join(",", fresh.ReadIds));
+}
+
+// ---------------------------------------------------------------- 3 joining mid-flight
+if (only is "all" or "midair")
+{
+    Console.WriteLine("\n=== S3 APP OPENED MID-FLIGHT (new session, no history). Script time = where the example flight is when the app starts.");
+    foreach (var (from, name) in new[] { (450, "cruise"), (700, "descent, ~12000 ft"), (850, "descent below 10000, gear up"), (1000, "approach, gear already down"), (1140, "just landed, taxiing in"), (100, "taxi out, engines running") })
+    {
+        var rig = NewRig(); rig.TrustAll();
+        Console.WriteLine($"\n-- start at t={from} ({name})");
+        rig.Log = true;
+        for (int s = from; s <= 1340; s++)
+        {
+            rig.Run(1, sample.At(s)); Pilot(rig, s);
+            if (s == from + 30) Console.WriteLine($"   after 30 s: phase={rig.Session.Phase.Phase}; flow-key candidates now: [{string.Join(",", rig.Session.FlowsNow.Select(l => l.Id))}]; offer={rig.Session.Offer?.Id ?? "-"}");
+        }
+        Console.WriteLine("   read by itself after joining: " + (rig.ReadIds.Count == 0 ? "(none)" : string.Join(",", rig.ReadIds)));
+    }
+}
+
+// ---------------------------------------------------------------- 4 crash and restart
+if (only is "all" or "crash")
+{
+    Console.WriteLine("\n=== S4 APP DIES MID-FLIGHT AND IS STARTED AGAIN (first run until X, then a completely new session from X)");
+    foreach (var (at, name) in new[] { (715, "descent below 10000, Approach list half answered"), (870, "descent, Approach list finished"), (960, "on approach, gear down, after the Landing list"), (1093, "5 s before touchdown"), (1160, "taxi in, 66 s after touchdown (After landing just started)"), (1236, "parked, Parking list open"), (60, "at the stand after engine start"), (150, "lined up, Line-up list") })
+    {
+        var first = NewRig(); first.TrustAll();
+        for (int s = 0; s <= at; s++)
+        {
+            first.Run(1, sample.At(s));
+            if (s == 15) first.Session.FlowByVoice("departure briefing completed");
+            // the pilot stops answering shortly before the crash so that a list is left half done
+            if (s < at - (at == 715 ? 1 : 4)) Pilot(first, s);
+        }
+        var e = first.Session.Engine;
+        Console.WriteLine($"\n-- crash at t={at} ({name}): open list={(e.Active ? e.Checklist!.Id + " item " + (e.Index + 1) + "/" + e.Items.Count : "none")}; already read: {string.Join(",", first.ReadIds)}");
+        var second = NewRig(); second.TrustAll(); second.Offset = at + 20; second.Log = true;
+        for (int s = at + 20; s <= 1340; s++) { second.Run(1, sample.At(s)); Pilot(second, s); }
+        Console.WriteLine("   after restart read by itself: " + (second.ReadIds.Count == 0 ? "(none)" : string.Join(",", second.ReadIds)));
+        var order = second.Session.Profile!.Checklists.Select(l => l.Id).ToList();
+        var never = order.Where(id => id != "departure_change" && !first.ReadIds.Contains(id) && !second.ReadIds.Contains(id));
+        Console.WriteLine("   never read in either run: " + string.Join(",", never));
+    }
+}
+
+// ---------------------------------------------------------------- 5 go-around
+if (only is "all" or "goaround")
+{
+    Console.WriteLine("\n=== S5 GO-AROUND AND SECOND APPROACH (Fenix, trusted)");
+    foreach (var (variant, climbVs, topAgl, gearUp) in new[] { ("normal go-around: 2000 fpm to 3000 ft, gear up", 2000d, 3000d, true), ("go-around, climb to 3000 ft, pilot forgets gear down", 2000d, 3000d, false), ("gentle climb 650 fpm from 800 ft, gear up (e.g. ATC / one engine)", 650d, 2500d, true), ("go-around while Landing list is still open", 2000d, 3000d, true) })
+    {
+        Console.WriteLine($"\n-- {variant}");
+        var rig = NewRig(); rig.TrustAll(); rig.Log = true;
+        bool holdAnswers = variant.Contains("still open");
+        for (int s = 561; s <= 1040; s++) { rig.Run(1, sample.At(s)); if (!(holdAnswers && s > 935)) Pilot(rig, s); }
+        Console.WriteLine($"   before go-around: phase={rig.Session.Phase.Phase} read={string.Join(",", rig.ReadIds)} open={(rig.Session.Engine.Active ? rig.Session.Engine.Checklist!.Id : "-")}");
+        var v = sample.At(1040);
+        double agl = 800; v["agl"] = agl; v["alt"] = agl + 300; int t = 1041;
+        rig.Marker = "   --- go around ---";
+        Console.WriteLine(rig.Marker);
+        while (agl < topAgl)
+        {
+            agl += climbVs / 60; v["agl"] = agl; v["alt"] = agl + 300; v["vs"] = climbVs; v["gs"] = 180;
+            if (gearUp && agl > 900) { v["a32x.gearLever"] = 0; v["std.gearExtended"] = 0; }
+            if (agl > 1500) v["a32x.flaps"] = 2;
+            rig.Run(1, v); if (!holdAnswers) Pilot(rig, t++);
+        }
+        v["vs"] = 0; for (int i = 0; i < 90; i++) { rig.Run(1, v); if (!holdAnswers) Pilot(rig, t++); }
+        Console.WriteLine($"   in the circuit: phase={rig.Session.Phase.Phase}; open={(rig.Session.Engine.Active ? rig.Session.Engine.Checklist!.Id : "-")}; offer={rig.Session.Offer?.Id ?? "-"}");
+        Console.WriteLine("   --- second approach ---");
+        v["vs"] = -700;
+        bool gearSet = !gearUp;
+        while (agl > 60)
+        {
+            agl -= 700d / 60; v["agl"] = agl; v["alt"] = agl + 300; v["gs"] = 150;
+            if (!gearSet && agl < 1900) { v["a32x.gearLever"] = 1; v["std.gearExtended"] = 1; v["a32x.flaps"] = 4; gearSet = true; Console.WriteLine($"   {rig.Seconds,5}s pilot: gear down"); }
+            rig.Run(1, v); if (!holdAnswers) Pilot(rig, t++);
+        }
+        Console.WriteLine($"   end of second approach: phase={rig.Session.Phase.Phase}; open={(rig.Session.Engine.Active ? rig.Session.Engine.Checklist!.Id + " item " + (rig.Session.Engine.Index + 1) : "-")}; offer={rig.Session.Offer?.Id ?? "-"}");
+    }
+    Console.WriteLine("\n-- can the pilot correct a wrong phase? The session has no public way to set the phase; only checklists can be opened by hand.");
+}
+
+sealed class Speaker : ISpeaker
+{
+    public readonly List<string> Said = [];
+    public bool Busy => false;
+    public void Say(SpeechLine line) => Said.Add(line.Text);
+    public void Stop() { }
+    public IEnumerable<string> Since(int mark) => Said.Skip(mark);
+}
+
+sealed class Rig
+{
+    private readonly DateTimeOffset epoch; private readonly string path, title;
+    public readonly Speaker Speaker = new(); public readonly MemoryTrustStore Trust = new(); public CopilotSession Session;
+    public readonly List<HistoryEntry> History = []; public readonly List<string> ReadIds = [];
+    public int Seconds, Mark, ItemSince, Offset; public bool Log; public string Fault = "", Marker = ""; public DateTimeOffset FrozenAt;
+    private ChecklistDefinition? open; private int index = -1; private FlightPhase phase = FlightPhase.Unknown; private Dictionary<string, double> last = [];
+    public DateTimeOffset Now => epoch.AddSeconds(Seconds);
+
+    public Rig(List<AircraftProfile> profiles, DateTimeOffset epoch, string path, string title, CopilotMode mode)
+    {
+        this.epoch = epoch; this.path = path; this.title = title;
+        Session = new CopilotSession(Speaker, Trust, new SessionChoices()) { Profiles = profiles };
+        Session.Engine.Recorded += History.Add; Session.Engine.SetMode(mode);
+    }
+
+    public void TrustAll()
+    {
+        trustPending = true;
+        if (Session.Profile is { } p) { foreach (var s in p.Signals.Keys.Concat(last.Keys).Distinct()) Trust.Set(Verifier.TrustKey(p, SimKind.Msfs2024, s), true); trustPending = false; }
+    }
+    private bool trustPending;
+
+    public void Run(int count, Dictionary<string, double> values)
+    {
+        for (int i = 0; i < count; i++, Seconds++)
+        {
+            last = values;
+            var time = Now;
+            var stamp = Fault.StartsWith("stale") ? FrozenAt : time;
+            var signals = values.ToDictionary(v => v.Key, v => new SignalSample(v.Value, stamp));
+            // A live MSFS always delivers the standard handles too; the example flight does not contain them.
+            if (Environment.GetEnvironmentVariable("STD") == "1")
+                foreach (var (std, own) in new[] { ("std.parkBrake", "a32x.parkBrake"), ("std.gearHandle", "a32x.gearLever"), ("std.flapsHandle", "a32x.flaps") })
+                    if (values.TryGetValue(own, out var mirrored)) signals[std] = new SignalSample(mirrored, stamp);
+            if (Fault == "signal missing") signals.Remove("a32x.beacon");
+            Session.Tick(new Snapshot
+            {
+                Time = time, Connected = Fault != "disconnected", Sim = SimKind.Msfs2024, Session = "s1", Paused = Fault == "paused",
+                SimRate = Fault == "sim rate 4x" ? 4 : 1, Aircraft = new(title, path), Signals = signals
+            }, time);
+            if (trustPending && Session.Profile is not null) TrustAll();
+            if (Session.Phase.Phase != phase) { phase = Session.Phase.Phase; if (Log) Console.WriteLine($"   {Seconds + Offset,5}s phase -> {phase}"); }
+            var e = Session.Engine;
+            if (e.Active && !ReferenceEquals(open, e.Checklist)) { open = e.Checklist; ReadIds.Add(open!.Id); if (Log) Console.WriteLine($"   {Seconds + Offset,5}s READS {open.Id}"); }
+            if (!e.Active) open = null;
+            if (e.Index != index) { index = e.Index; ItemSince = Seconds + Offset; }
+        }
+    }
+
+    public void OpenAt(string listId, string itemId, Dictionary<string, double> v)
+    {
+        var list = Session.Profile!.Checklists.First(l => l.Id == listId);
+        Session.ClearOffers();
+        Session.Start(list);
+        for (int guard = 0; guard < 20 && Session.Engine.Current?.Item.Id != itemId; guard++)
+        {
+            Run(2, v);
+            Session.Engine.Skip(Now);
+        }
+        Mark = Speaker.Said.Count;
+    }
+}

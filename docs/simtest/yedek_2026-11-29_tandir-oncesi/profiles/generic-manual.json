@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "generic-manual",
+  "version": "0.1",
+  "name": "Genel (yalnız pilot onayı)",
+  "developer": "-",
+  "variant": "Her uçak",
+  "source": "CheckerenList için özgün olarak yazılmış kısa örnek akış. Üretici checklisti (Airbus/Boeing FCOM, Fenix, PMDG, ToLiss) kopyalanmadı. Yalnız uçuş simülasyonu içindir.",
+  "license": "MIT (CheckerenList örnek içeriği)",
+  "notes": "Uçak tanınmadığında elle seçilir. Hiçbir maddeyi telemetriden onaylamaz.",
+  "match": [],
+  "signals": {},
+  "checklists": [
+    {
+      "id": "before_takeoff",
+      "title": "Before takeoff",
+      "titleTr": "Kalkış öncesi",
+      "audioId": "list_before_takeoff",
+      "trigger": {
+        "phases": [],
+        "holdSeconds": 5,
+        "expiresOn": [],
+        "autoStart": false,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false
+      },
+      "items": [
+        {
+          "id": "flight_controls",
+          "challenge": "Flight controls?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_controls",
+          "responseAudio": "a_checked",
+          "accept": []
+        },
+        {
+          "id": "flaps_takeoff",
+          "challenge": "Takeoff flaps?",
+          "response": "Set",
+          "challengeAudio": "q_flaps_takeoff",
+          "responseAudio": "a_set",
+          "accept": [
+            "set",
+            "ayarlı",
+            "tamam"
+          ]
+        },
+        {
+          "id": "cabin",
+          "challenge": "Cabin?",
+          "response": "Ready",
+          "challengeAudio": "q_cabin",
+          "responseAudio": "a_ready",
+          "accept": [
+            "ready",
+            "hazır"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Landing",
+      "titleTr": "İniş",
+      "audioId": "list_landing",
+      "trigger": {
+        "phases": [],
+        "holdSeconds": 5,
+        "expiresOn": [],
+        "autoStart": false,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false
+      },
+      "items": [
+        {
+          "id": "gear_down",
+          "challenge": "Landing gear?",
+          "response": "Down",
+          "challengeAudio": "q_gear",
+          "responseAudio": "a_down",
+          "accept": [
+            "down",
+            "aşağıda"
+          ]
+        },
+        {
+          "id": "flaps_landing",
+          "challenge": "Landing flaps?",
+          "response": "Set",
+          "challengeAudio": "q_flaps_landing",
+          "responseAudio": "a_set",
+          "accept": [
+            "set",
+            "ayarlı",
+            "tamam"
+          ]
+        }
+      ]
+    }
+  ]
+}

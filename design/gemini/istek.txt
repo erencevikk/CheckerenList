@@ -1,0 +1,7 @@
+You are the visual designer for "CheckerenList" (spell it exactly like that), a free Windows flight-simulator copilot app that reads aircraft checklists aloud. Used in a dark or bright cockpit, glanced at while flying.
+Do NOT use any tools, do not write files. Answer with text only, containing exactly these fenced blocks, each preceded by a line "=== FILE: <name> ===":
+1. logo.svg - app icon, 256x256 viewBox, flat, readable at 16px, no text, original (no airline or aircraft maker marks).
+2. wordmark.svg - icon plus the text CheckerenList.
+3. icons.svg - a <svg> with <symbol> elements on 24x24 grid, stroke based, using currentColor: mic, mic-off, check-telemetry, check-pilot, check-read, skip, undo, repeat, pause, play, next, pin-on-top.
+4. tokens.json - color tokens for "night" and "day" themes: bg, surface, surfaceAlt, border, text, textDim, accent, ok, warn, danger, activeRowBg. WCAG AA contrast.
+5. layout.md - concise spec (max 250 words) of the main window (connected simulator, detected aircraft, active checklist, current item, expected response, microphone state) and a small always-on-top mini panel.

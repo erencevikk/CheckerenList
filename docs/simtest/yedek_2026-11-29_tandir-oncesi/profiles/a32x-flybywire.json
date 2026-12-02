@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "id": "a32x-flybywire",
+  "version": "1.0",
+  "name": "FlyByWire A32NX",
+  "developer": "FlyByWire Simulations",
+  "variant": "A320neo",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Eklentiye özgü adlar FSUIPC7 listesindeki 'Fly By Wire/A320' ön ayarlarından; gerisi standart SimVar.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "FlyByWire_A320",
+        "FBW_A320"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "A32NX",
+        "A320neo FlyByWire",
+        "A320 Neo FlyByWire"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "a32x.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": {
+        "var": "BRAKE PARKING POSITION",
+        "unit": "position"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon (standart)",
+      "msfs": {
+        "var": "LIGHT BEACON",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı (standart)",
+      "msfs": {
+        "var": "CABIN SEATBELTS ALERT SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": {
+        "var": "FLAPS HANDLE INDEX",
+        "unit": "number"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light (standart)",
+      "msfs": {
+        "var": "LIGHT WING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed düğmesi",
+      "msfs": {
+        "var": "L:A32NX_OVHD_PNEU_APU_BLEED_PB_IS_ON",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, Fly By Wire/A320 A32NX_OVHD_AIRCOND_APU_BLEED_TOGGLE. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent"
+      },
+      "evidence": "29.11.2026: \"percent over 100\" birimi takım aşağıdayken 0,01 okudu; \"percent\" birimi 0-1 okudu (Fenix'te hareket hâlinde ölçüldü; PMDG ve iFly'da yerde 1). Bu profildeki uçakta ayrıca doğrulanmadıysa pilot onayı geçerlidir.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs1": {
+      "label": "ADIRS IR 1",
+      "msfs": {
+        "var": "L:A32NX_OVHD_ADIRS_IR_1_MODE_SELECTOR_KNOB",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, Fly By Wire/A320 A32NX_ADIRS_KNOB_1_OFF/NAV/ATT. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs2": {
+      "label": "ADIRS IR 2",
+      "msfs": {
+        "var": "L:A32NX_OVHD_ADIRS_IR_2_MODE_SELECTOR_KNOB",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, Fly By Wire/A320 A32NX_ADIRS_KNOB_2_OFF/NAV/ATT. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs3": {
+      "label": "ADIRS IR 3",
+      "msfs": {
+        "var": "L:A32NX_OVHD_ADIRS_IR_3_MODE_SELECTOR_KNOB",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, Fly By Wire/A320 A32NX_ADIRS_KNOB_3_OFF/NAV/ATT. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.tcas": {
+      "label": "TCAS anahtarı",
+      "msfs": {
+        "var": "L:A32NX_SWITCH_TCAS_Position",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, TCAS_SWITCH_POSITION_STBY/TA/TA_RA: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.pack1": {
+      "label": "Pack 1",
+      "msfs": {
+        "var": "L:A32NX_AIRCOND_PACK1_TOGGLE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, A32NX_AIRCOND_PACK1_TOGGLE_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.pack2": {
+      "label": "Pack 2",
+      "msfs": {
+        "var": "L:A32NX_AIRCOND_PACK2_TOGGLE",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, A32NX_AIRCOND_PACK2_TOGGLE_ON/OFF. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.emerExit": {
+      "label": "Emergency exit light",
+      "msfs": {
+        "var": "L:XMLVAR_SWITCH_OVHD_INTLT_EMEREXIT_Position",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, EMER_EXIT_OFF/ARM/ON: 0/1/2. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.bat1": {
+      "label": "Batarya 1",
+      "msfs": {
+        "var": "L:A32NX_OVHD_ELEC_BAT_1_PB_IS_AUTO",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, A32NX_OH_ELEC_BAT1_TOG. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.bat2": {
+      "label": "Batarya 2",
+      "msfs": {
+        "var": "L:A32NX_OVHD_ELEC_BAT_2_PB_IS_AUTO",
+        "unit": "number"
+      },
+      "evidence": "FSUIPC7 etkinlik listesi, A32NX_OH_ELEC_BAT2_TOG. Canlı simde henüz doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

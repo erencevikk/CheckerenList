@@ -1,0 +1,20 @@
+2026-11-27 12:48:15 --- started 0.4.0
+2026-11-27 18:21:06 --- started 0.4.0
+2026-11-27 18:22:17 [ msfs2024] phase Changed Unknown->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-27 18:22:21 [pmdg-737 msfs2024] phase Reset Parked->Unknown | phase=Unknown | onGround=0 gs=0 std.forwardSpeed=? std.pushbackState=? eng1Running=? eng2Running=? std.parkBrake=?
+2026-11-27 18:24:54 [pmdg-737 msfs2024] phase Reset Unknown->Unknown | phase=Unknown | onGround=1 gs=0 std.forwardSpeed=? std.pushbackState=? eng1Running=? eng2Running=? std.parkBrake=?
+2026-11-27 18:24:54 [pmdg-737 msfs2024] phase Changed Unknown->Taxi | phase=Taxi | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-27 18:25:34 [pmdg-737 msfs2024] phase Changed Taxi->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=-0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=1
+2026-11-27 18:49:45 [pmdg-737 msfs2024] read preflight (opened by the pilot) | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=1 b737.windowHeat1=1 b737.windowHeat2=1 b737.windowHeat3=1 b737.windowHeat4=1
+2026-11-27 18:50:18 [pmdg-737 msfs2024] read preflight (opened by the pilot) | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=1 b737.windowHeat1=1 b737.windowHeat2=1 b737.windowHeat3=1 b737.windowHeat4=1
+2026-11-27 18:51:08 [pmdg-737 msfs2024] read before_start (opened by the pilot) | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=1 b737.apuSwitch=0 b737.apuRpm=0
+2026-11-27 18:58:10 --- started 0.4.0
+2026-11-27 18:58:29 --- started 0.4.0
+2026-11-28 19:51:58 --- started 0.4.0
+2026-11-28 19:53:15 [ msfs2024] phase Changed Unknown->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 19:53:19 [pmdg-737 msfs2024] phase Reset Parked->Unknown | phase=Unknown | onGround=0 gs=0 std.forwardSpeed=? std.pushbackState=? eng1Running=? eng2Running=? std.parkBrake=?
+2026-11-28 19:55:05 [pmdg-737 msfs2024] phase Reset Unknown->Unknown | phase=Unknown | onGround=1 gs=0 std.forwardSpeed=? std.pushbackState=? eng1Running=? eng2Running=? std.parkBrake=?
+2026-11-28 19:55:05 [pmdg-737 msfs2024] phase Changed Unknown->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 20:18:19 [pmdg-737 msfs2024] phase Changed Parked->Pushback | phase=Pushback | onGround=1 gs=2.89 std.forwardSpeed=-2.89 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 20:19:23 [pmdg-737 msfs2024] phase Changed Pushback->EngineStart | phase=EngineStart | onGround=1 gs=0.51 std.forwardSpeed=0.11 std.pushbackState=3 eng1Running=0 eng2Running=1 std.parkBrake=0
+2026-11-28 20:22:44 [pmdg-737 msfs2024] read before_taxi (its moment) | phase=EngineStart | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=1 b737.flaps=1

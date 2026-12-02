@@ -1,0 +1,32 @@
+﻿zaman;kaynak;ad;deger
+20:38:59.1;durum;baglanti;SimConnect açıldı, uçuş verisi bekleniyor
+20:38:59.4;durum;baglanti;MSFS 2024 • canlı
+20:38:59.4;durum;ucak;iFly 737-MAX8 TURKISH AIRLINES (TC-LCA 2024) | SimObjects\Airplanes\iFly 737-MAX8\aircraft.CFG
+20:38:59.4;durum;profil;(eşleşmedi)
+20:38:59.4;durum;duraklatma_slew_hiz;False False 1
+20:38:59.4;durum;reddedilen;
+20:38:59.4;uygulama;eng2Running;0
+20:38:59.4;uygulama;_camera;2
+20:38:59.4;uygulama;std.parkBrake;1
+20:38:59.4;uygulama;std.gearExtended;1
+20:38:59.4;uygulama;std.flapsHandle;0
+20:38:59.4;uygulama;std.forwardSpeed;-0
+20:38:59.4;uygulama;std.beacon;0
+20:38:59.4;uygulama;std.gearHandle;1
+20:38:59.4;uygulama;eng1Running;0
+20:38:59.4;uygulama;std.n1a;0
+20:38:59.4;uygulama;std.strobe;0
+20:38:59.4;uygulama;std.onRunway;0
+20:38:59.4;uygulama;std.pushbackState;3
+20:38:59.4;uygulama;std.n1b;0
+20:38:59.4;uygulama;onGround;1
+20:38:59.4;uygulama;gs;0
+20:38:59.4;uygulama;ias;2
+20:38:59.4;uygulama;vs;0
+20:38:59.4;uygulama;agl;0
+20:38:59.4;uygulama;alt;300
+20:38:59.4;uygulama;lat;40.9074
+20:38:59.4;uygulama;lon;29.32
+20:38:59.4;uygulama;_slew;0
+20:38:59.4;uygulama;_rate;1
+20:39:02.4;uygulama;vs;-0

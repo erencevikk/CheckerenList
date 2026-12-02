@@ -1,0 +1,25 @@
+2026-11-28 04:54:20 --- started 0.4.0
+2026-11-28 04:54:25 [a32x-generic msfs2024] saved flight not used: too old | phase=Unknown | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 04:54:25 [a32x-generic msfs2024] phase Changed Unknown->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 04:54:27 [a32x-generic msfs2024] read cockpit_preparation (opened by the pilot) | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0 a32x.seatBelts=1
+2026-11-28 05:01:19 [a32x-generic msfs2024] read before_start (its moment) | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0 a32x.beacon=1
+2026-11-28 05:04:33 [a32x-generic msfs2024] phase Changed Parked->Pushback | phase=Pushback | onGround=1 gs=2.33 std.forwardSpeed=-2.27 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 05:06:04 [a32x-generic msfs2024] read after_start (its moment) | phase=Pushback | onGround=1 gs=2.13 std.forwardSpeed=2.16 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0 a32x.apuBleed=0
+2026-11-28 05:06:10 [a32x-generic msfs2024] phase Changed Pushback->EngineStart | phase=EngineStart | onGround=1 gs=0.3 std.forwardSpeed=0.3 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 05:08:44 [a32x-generic msfs2024] phase Changed EngineStart->Taxi | phase=Taxi | onGround=1 gs=4.67 std.forwardSpeed=4.67 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 05:09:45 [a32x-generic msfs2024] read taxi (its moment) | phase=Taxi | onGround=1 gs=11.23 std.forwardSpeed=11.23 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 05:12:02 [a32x-generic msfs2024] read line_up (its moment) | phase=Taxi | onGround=1 gs=10.1 std.forwardSpeed=10.1 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0 a32x.landingL=1 a32x.landingR=1
+2026-11-28 05:13:06 [a32x-generic msfs2024] phase Changed Taxi->Takeoff | phase=Takeoff | onGround=1 gs=55.44 std.forwardSpeed=55.44 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 05:14:24 [a32x-generic msfs2024] phase Changed Takeoff->Climb | phase=Climb | onGround=0 gs=175.66 std.forwardSpeed=176.68 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 05:36:19 [a32x-generic msfs2024] phase Changed Climb->Cruise | phase=Cruise | onGround=0 gs=488.11 std.forwardSpeed=486.5 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 07:27:15 [a32x-generic msfs2024] phase Changed Cruise->Descent | phase=Descent | onGround=0 gs=454.63 std.forwardSpeed=454.8 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 07:39:54 [a32x-generic msfs2024] read approach (its moment) | phase=Descent | onGround=0 gs=327.77 std.forwardSpeed=327.54 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0 agl=8327.47
+2026-11-28 07:48:23 [a32x-generic msfs2024] phase Changed Descent->Approach | phase=Approach | onGround=0 gs=182.1 std.forwardSpeed=182.04 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 07:48:49 [a32x-generic msfs2024] read landing (its moment) | phase=Approach | onGround=0 gs=176.03 std.forwardSpeed=175.8 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0 a32x.gearLever=1
+2026-11-28 07:50:56 [a32x-generic msfs2024] phase Changed Approach->Landing | phase=Landing | onGround=0 gs=134.66 std.forwardSpeed=134.13 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 07:51:56 [a32x-generic msfs2024] phase Changed Landing->AfterLanding | phase=AfterLanding | onGround=1 gs=18.18 std.forwardSpeed=18.18 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 07:52:28 [a32x-generic msfs2024] read after_landing (its moment) | phase=AfterLanding | onGround=1 gs=8.98 std.forwardSpeed=8.98 std.pushbackState=3 eng1Running=1 eng2Running=1 std.parkBrake=0
+2026-11-28 07:56:37 [a32x-generic msfs2024] phase Changed AfterLanding->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 07:56:37 [a32x-generic msfs2024] phase NewLeg AfterLanding->Parked | phase=Parked | onGround=1 gs=0 std.forwardSpeed=0 std.pushbackState=3 eng1Running=0 eng2Running=0 std.parkBrake=0
+2026-11-28 08:06:44 --- log opened
+2026-11-28 08:11:54 [a32x-generic unknown] read parking (opened by the pilot) | phase=Parked | onGround=? gs=? std.forwardSpeed=? std.pushbackState=? eng1Running=? eng2Running=? std.parkBrake=? a32x.parkBrake=?

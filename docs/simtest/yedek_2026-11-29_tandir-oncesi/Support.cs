@@ -1,0 +1,185 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+
+namespace CheckerenList.Core;
+
+public enum VoiceCommandKind { None, Confirm, Repeat, Hold, Resume, Undo, Skip, Start, Restart }
+
+public static class VoiceCommands
+{
+    private static readonly Dictionary<VoiceCommandKind, string[]> Phrases = new()
+    {
+        [VoiceCommandKind.Repeat] = ["repeat", "say again", "tekrarla", "tekrar"],
+        [VoiceCommandKind.Hold] = ["hold", "hold checklist", "stand by", "standby", "bekle"],
+        [VoiceCommandKind.Resume] = ["continue", "resume", "resume checklist", "devam", "devam et"],
+        [VoiceCommandKind.Undo] = ["undo", "go back", "geri al"],
+        [VoiceCommandKind.Skip] = ["skip", "skip item", "atla"],
+        [VoiceCommandKind.Start] = ["start checklist", "run checklist", "checklist başlat"],
+        // The whole phrase on purpose: it throws away the progress made so far.
+        [VoiceCommandKind.Restart] = ["restart checklist"]
+    };
+    /// <summary>Accepted on every item. Words such as "on", "off" or "set" count only where the item lists them,
+    /// so saying "off" can never confirm an item whose answer is "on".</summary>
+    public static readonly string[] UniversalConfirms = ["checked", "confirmed", "kontrol edildi", "onaylandı"];
+
+    /// <summary>"Standby" is also a switch position (transponder). On an item that lists it, it is the answer;
+    /// everywhere else it still means "hold". "Hold" always works.</summary>
+    private static readonly string[] SharedWithAnswers = ["standby", "stand by"];
+
+    public static bool IsControlPhrase(string phrase) => !SharedWithAnswers.Contains(Normalize(phrase)) &&
+        Phrases.Values.Any(list => list.Any(p => Normalize(p) == Normalize(phrase)));
+
+    public static string Normalize(string text)
+    {
+        var b = new StringBuilder();
+        bool space = true;
+        foreach (char raw in text.Replace('I', 'i').Replace('İ', 'i'))
+        {
+            char c = char.ToLower(raw, CultureInfo.InvariantCulture);
+            if (char.IsLetterOrDigit(c)) { b.Append(c); space = false; }
+            else if (!space) { b.Append(' '); space = true; }
+        }
+        return b.ToString().TrimEnd();
+    }
+
+    /// <summary>
+    /// The whole utterance must equal a known phrase. A word buried inside a longer sentence (radio calls,
+    /// talking to someone) never counts.
+    /// </summary>
+    public static VoiceCommandKind Parse(string utterance, ChecklistItem? current)
+    {
+        string said = Normalize(utterance);
+        if (said.Length == 0) return VoiceCommandKind.None;
+        if (current is not null && SharedWithAnswers.Contains(said) && AcceptedFor(current).Any(p => Normalize(p) == said))
+            return VoiceCommandKind.Confirm;
+        foreach (var (kind, phrases) in Phrases)
+            if (phrases.Any(p => Normalize(p) == said)) return kind;
+        if (current is not null && AcceptedFor(current).Any(p => Normalize(p) == said)) return VoiceCommandKind.Confirm;
+        return VoiceCommandKind.None;
+    }
+
+    /// <summary>
+    /// A line with several possible answers is only confirmed by naming one of them: "checked" says nothing
+    /// about which position the switch is in. A line with one answer also takes the general confirmations.
+    /// </summary>
+    public static IEnumerable<string> AcceptedFor(ChecklistItem item) => item.Options.Count > 0
+        ? item.Options.SelectMany(o => o.Accept.Prepend(o.Response))
+        : item.Accept.Prepend(item.Response).Concat(UniversalConfirms);
+
+    /// <summary>
+    /// Opposite answers and sound-alikes. A restricted recogniser forces what it hears onto the closest word it
+    /// knows (measured: "off" came out as "on"), so it needs these as competitors. They never confirm anything
+    /// unless the item itself lists them.
+    /// </summary>
+    private static readonly string[] Decoys =
+    [
+        "on", "off", "up", "down", "set", "zero", "of", "own", "one", "nine", "no", "now", "not", "yes", "negative",
+        "uh", "um", "ah", "oh", "a", "the", "and", "okay", "roger", "arm", "arms", "more", "form", "own up",
+        // Radio words: "taxi via alpha bravo" was measured to come out as "auto".
+        "taxi", "via", "alpha", "bravo",
+        // Measured: "reset checklist" and "we start the checklist" came out as "restart checklist".
+        "reset", "we", "we start"
+    ];
+
+    /// <summary>"Before start checklist": the title followed by "checklist".</summary>
+    public static IEnumerable<string> NamesFor(ChecklistDefinition list)
+    {
+        yield return list.Title + " checklist";
+        // "Securing the aircraft checklist" is also asked for as "securing checklist".
+        int the = list.Title.IndexOf(" the ", StringComparison.OrdinalIgnoreCase);
+        if (the > 0) yield return list.Title[..the] + " checklist";
+    }
+
+    /// <summary>The checklist the pilot asked for by name. The whole utterance must be that name.</summary>
+    public static ChecklistDefinition? ParseChecklist(string utterance, AircraftProfile? profile)
+    {
+        string said = Normalize(utterance);
+        return said.Length == 0 ? null : profile?.Checklists.FirstOrDefault(c => NamesFor(c).Any(n => Normalize(n) == said));
+    }
+
+    /// <summary>The checklists whose flow sentence this is. The whole utterance must be that sentence.</summary>
+    public static IEnumerable<ChecklistDefinition> ParseFlow(string utterance, AircraftProfile? profile)
+    {
+        string said = Normalize(utterance);
+        return said.Length == 0 ? [] : profile?.Checklists.Where(c => c.Trigger?.FlowPhrases.Any(p => Normalize(p) == said) == true) ?? [];
+    }
+
+    /// <param name="flows">Flow sentences that mean something right now; the others stay out of the grammar.</param>
+    public static IEnumerable<string> Vocabulary(ChecklistItem? current, AircraftProfile? profile = null,
+        IEnumerable<ChecklistDefinition>? flows = null) =>
+        Phrases.Values.SelectMany(x => x).Concat(current is null ? [] : AcceptedFor(current)).Concat(Decoys)
+            .Concat(profile?.Checklists.SelectMany(NamesFor) ?? [])
+            .Concat(flows?.SelectMany(c => c.Trigger!.FlowPhrases) ?? [])
+            .Select(Normalize).Where(x => x.Length > 0).Distinct();
+}
+
+public sealed record ProfileMatch(AircraftProfile? Profile, bool Ambiguous, bool Remembered, IReadOnlyList<AircraftProfile> Candidates);
+
+public static class ProfileMatcher
+{
+    public static ProfileMatch Match(IReadOnlyList<AircraftProfile> profiles, SimKind sim, AircraftIdentity aircraft,
+        IReadOnlyDictionary<string, string> remembered)
+    {
+        if (!aircraft.Known) return new(null, false, false, []);
+        if (remembered.TryGetValue(aircraft.Key(sim), out var id) && profiles.FirstOrDefault(p => p.Id == id) is { } chosen)
+            return new(chosen, false, true, [chosen]);
+        var scored = profiles
+            .Select(p => (Profile: p, Score: p.Match.Where(r => Applies(r, sim, aircraft)).Select(r => r.Score).DefaultIfEmpty(0).Max()))
+            .Where(x => x.Score > 0).OrderByDescending(x => x.Score).ToList();
+        if (scored.Count == 0) return new(null, true, false, []);
+        var best = scored.Where(x => x.Score == scored[0].Score).Select(x => x.Profile).ToList();
+        return best.Count == 1 ? new(best[0], false, false, best) : new(null, true, false, best);
+    }
+
+    private static bool Applies(MatchRule rule, SimKind sim, AircraftIdentity a)
+    {
+        static bool Any(List<string> needles, string text) =>
+            needles.Any(n => text.Contains(n, StringComparison.OrdinalIgnoreCase));
+        if (rule.Sims.Count > 0 && !rule.Sims.Contains(sim.Id(), StringComparer.OrdinalIgnoreCase)) return false;
+        bool constrained = false;
+        foreach (var (needles, text) in new[]
+        {
+            (rule.PathContains, a.Path), (rule.TitleContains, a.Title), (rule.ModelContains, a.Model), (rule.AuthorContains, a.Author)
+        })
+        {
+            if (needles.Count == 0) continue;
+            constrained = true;
+            if (!Any(needles, text)) return false;
+        }
+        if (rule.Icao.Count > 0)
+        {
+            constrained = true;
+            if (!rule.Icao.Contains(a.Icao, StringComparer.OrdinalIgnoreCase)) return false;
+        }
+        if (Any(rule.Exclude, a.Title + " " + a.Path)) return false;
+        return constrained;
+    }
+}
+
+public sealed record ProfileLoad(List<AircraftProfile> Profiles, List<string> Errors);
+
+public static class ProfileLibrary
+{
+    /// <summary>Loads every *.json in the folders. A later folder (the user's own) replaces a profile with the same id.</summary>
+    public static ProfileLoad Load(params string[] folders)
+    {
+        var byId = new Dictionary<string, AircraftProfile>();
+        List<string> errors = [];
+        foreach (var folder in folders.Where(Directory.Exists))
+            foreach (var file in Directory.EnumerateFiles(folder, "*.json").Order())
+            {
+                try
+                {
+                    var profile = AircraftProfile.ParseFile(file);
+                    profile.FilePath = file;
+                    byId[profile.Id] = profile;
+                }
+                catch (Exception e) when (e is JsonException or InvalidDataException or IOException or UnauthorizedAccessException)
+                {
+                    errors.Add(Path.GetFileName(file) + ": " + e.Message);
+                }
+            }
+        return new(byId.Values.OrderBy(p => p.Name).ToList(), errors);
+    }
+}

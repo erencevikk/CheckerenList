@@ -1,0 +1,1542 @@
+{
+  "source": "Kullanıcının fotoğraflarını verdiği 'B737 NG Normal Checklist and Briefing Guide' (Turkish Airlines, LS.73.004, Revision 25; 737 QRH 30.09.2023 ile uyumlu olduğunu belirtiyor). Belge üçüncü tarafa aittir; yalnız kişisel simülasyon kullanımı içindir, uygulamayla herkese açık dağıtılmadan önce kullanım izni gerekir.",
+  "signalContract": {
+    "b737.parkBrake": "1 = set",
+    "b737.beacon": "1 = on",
+    "b737.signs": "1 = on",
+    "b737.flaps": "0 = up",
+    "b737.gearLever": "1 = aşağı",
+    "std.gearExtended": "0-1, tüm takımlar",
+    "b737.landingLight": "0 = kapalı",
+    "b737.autoBrake": "iFly anahtar değeri: 0 RTO, 20/30/40 = 1/2/3, 50 max",
+    "b737.irs1": "iFly: 0 off, 10 align, 20 nav, 30 att (irs2 aynı)",
+    "b737.windowHeat1": "0 = kapalı, sıfırdan büyük = on (windowHeat2-4 aynı)",
+    "b737.apuSwitch": "0 = off, sıfırdan büyük = on/start",
+    "b737.apuRpm": "APU devri, 0-100"
+  },
+  "checklists": [
+    {
+      "id": "preflight",
+      "title": "Preflight",
+      "titleTr": "Uçuş öncesi",
+      "audioId": "list_preflight",
+      "trigger": {
+        "phases": [
+          "Parked"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [
+          "Taxi",
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "when": {
+          "all": [
+            {
+              "signal": "b737.windowHeat1",
+              "op": "gt",
+              "value": 0.5
+            },
+            {
+              "signal": "b737.windowHeat2",
+              "op": "gt",
+              "value": 0.5
+            },
+            {
+              "signal": "b737.windowHeat3",
+              "op": "gt",
+              "value": 0.5
+            },
+            {
+              "signal": "b737.windowHeat4",
+              "op": "gt",
+              "value": 0.5
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "voice_recorder",
+          "challenge": "Voice recorder?",
+          "response": "On",
+          "challengeAudio": "q_voice_recorder",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "oxygen",
+          "challenge": "Oxygen?",
+          "response": "Tested one hundred percent",
+          "challengeAudio": "q_oxygen",
+          "responseAudio": "a_tested_one_hundred_percent",
+          "accept": [
+            "tested",
+            "tested one hundred",
+            "one hundred percent"
+          ],
+          "note": "(ALL)"
+        },
+        {
+          "id": "nav_switches",
+          "challenge": "Navigation transfer and display switches?",
+          "response": "Normal and auto",
+          "challengeAudio": "q_navigation_transfer_and_display_switches",
+          "responseAudio": "a_normal_and_auto",
+          "accept": [
+            "normal auto",
+            "normal and auto"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "window_heat",
+          "challenge": "Window heat?",
+          "response": "On",
+          "challengeAudio": "q_window_heat",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "pressurization_panel",
+          "challenge": "Pressurization panel?",
+          "response": "Set mode selector auto",
+          "challengeAudio": "q_pressurization_panel",
+          "responseAudio": "a_set_mode_selector_auto",
+          "accept": [
+            "set",
+            "set auto",
+            "mode selector auto"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "flight_instruments",
+          "challenge": "Flight instruments?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_instruments",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set",
+            "heading and altimeter set",
+            "cross checked"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. Heading, altimeter (ALL)"
+        },
+        {
+          "id": "park_brake",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": [
+            "set",
+            "parking brake set"
+          ],
+          "verify": {
+            "signal": "b737.parkBrake",
+            "op": "eq",
+            "value": 1
+          },
+          "note": "(C)"
+        },
+        {
+          "id": "start_levers_cutoff",
+          "challenge": "Engine start levers?",
+          "response": "Cut off",
+          "challengeAudio": "q_engine_start_levers",
+          "responseAudio": "a_cut_off",
+          "accept": [
+            "cut off",
+            "cutoff"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "taxi_takeoff_briefing",
+          "challenge": "Taxi and takeoff briefing?",
+          "response": "Completed",
+          "challengeAudio": "q_taxi_and_takeoff_briefing",
+          "responseAudio": "a_completed",
+          "accept": [
+            "completed",
+            "complete"
+          ],
+          "note": "Brifing: teknik durum · hava ve NOTAM · operasyonel hususlar · performans · pushback, start ve taksi · NADP · SID ve seyrüsefer · RTO, EOSID, kabin irtifa uyarısı, tail strike · tehditler (C)"
+        }
+      ]
+    },
+    {
+      "id": "before_start",
+      "title": "Before start",
+      "titleTr": "Motor çalıştırma öncesi",
+      "audioId": "list_before_start",
+      "trigger": {
+        "phases": [
+          "Parked"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [
+          "Taxi",
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "afterChecklist": "preflight",
+        "afterCompleted": true,
+        "when": {
+          "all": [
+            {
+              "any": [
+                {
+                  "signal": "b737.apuSwitch",
+                  "op": "gt",
+                  "value": 0.5
+                },
+                {
+                  "signal": "b737.apuRpm",
+                  "op": "gt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "doors_windows",
+          "challenge": "All doors and windows?",
+          "response": "Closed and locked",
+          "challengeAudio": "q_all_doors_and_windows",
+          "responseAudio": "a_closed_and_locked",
+          "accept": [
+            "closed and locked",
+            "closed"
+          ],
+          "note": "(ALL)"
+        },
+        {
+          "id": "fuel",
+          "challenge": "Fuel?",
+          "response": "Checked pumps on",
+          "challengeAudio": "q_fuel",
+          "responseAudio": "a_checked_pumps_on",
+          "accept": [
+            "pumps on",
+            "kilos pumps on"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. KGS, pumps ON (C)"
+        },
+        {
+          "id": "passenger_signs",
+          "challenge": "Passenger signs?",
+          "response": "On",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "note": "(C) · Uygulama yalnız seat belts anahtarını okur; levhaları sen kontrol edip onayla.",
+          "guard": {
+            "signal": "b737.signs",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "hydraulic_panel",
+          "challenge": "Hydraulic panel?",
+          "response": "Set",
+          "challengeAudio": "q_hydraulic_panel",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "mcp",
+          "challenge": "MCP?",
+          "response": "Checked",
+          "challengeAudio": "q_mcp",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. V2, heading, altitude (C)"
+        },
+        {
+          "id": "takeoff_speeds",
+          "challenge": "Takeoff speeds?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. V1, VR, V2 (ALL)"
+        },
+        {
+          "id": "cdu_preflight",
+          "challenge": "CDU preflight?",
+          "response": "Completed",
+          "challengeAudio": "q_cdu_preflight",
+          "responseAudio": "a_completed",
+          "accept": [
+            "completed",
+            "complete"
+          ],
+          "note": "(ALL)"
+        },
+        {
+          "id": "trim",
+          "challenge": "Rudder and aileron trim?",
+          "response": "Free and zero",
+          "challengeAudio": "q_rudder_and_aileron_trim",
+          "responseAudio": "a_free_and_zero",
+          "accept": [
+            "free and zero",
+            "zero"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "briefing_review",
+          "challenge": "Takeoff briefing review?",
+          "response": "Completed",
+          "challengeAudio": "q_takeoff_briefing_review",
+          "responseAudio": "a_completed",
+          "accept": [
+            "completed",
+            "complete"
+          ],
+          "note": "Brifing gözden geçirme: CDU RWY/SID, takeoff thrust/assumed temp, flaps/V1/VR/V2 · MCP flight directors ON, V2, LNAV, ilk tırmanış irtifası · XPDR kodu (C)"
+        },
+        {
+          "id": "anti_collision_on",
+          "challenge": "Anti collision light?",
+          "response": "On",
+          "challengeAudio": "q_anti_collision_light",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "verify": {
+            "signal": "b737.beacon",
+            "op": "eq",
+            "value": 1
+          },
+          "note": "(C)"
+        }
+      ]
+    },
+    {
+      "id": "before_taxi",
+      "title": "Before taxi",
+      "titleTr": "Taksi öncesi",
+      "audioId": "list_before_taxi",
+      "trigger": {
+        "phases": [
+          "Parked",
+          "EngineStart",
+          "Pushback",
+          "Taxi"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "onChange": true,
+        "when": {
+          "signal": "b737.flaps",
+          "op": "gt",
+          "value": 0.5
+        },
+        "requires": {
+          "all": [
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 1
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 1
+            },
+            {
+              "signal": "gs",
+              "op": "lt",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "generators",
+          "challenge": "Generators?",
+          "response": "On",
+          "challengeAudio": "q_generators",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "probe_heat",
+          "challenge": "Probe heat?",
+          "response": "On",
+          "challengeAudio": "q_probe_heat",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "anti_ice",
+          "challenge": "Anti ice?",
+          "response": "Checked",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": [
+                "all off"
+              ]
+            },
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": [
+                "engine anti ice on"
+              ]
+            }
+          ],
+          "note": "As needed (C)"
+        },
+        {
+          "id": "hydraulic_panel_taxi",
+          "challenge": "Hydraulic panel?",
+          "response": "Set",
+          "challengeAudio": "q_hydraulic_panel",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "packs",
+          "challenge": "Packs?",
+          "response": "Auto",
+          "challengeAudio": "q_packs",
+          "responseAudio": "a_auto",
+          "accept": [
+            "auto",
+            "packs auto"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "isolation_valve",
+          "challenge": "Isolation valve?",
+          "response": "Auto",
+          "challengeAudio": "q_isolation_valve",
+          "responseAudio": "a_auto",
+          "accept": [
+            "auto"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "start_switches_taxi",
+          "challenge": "Engine start switches?",
+          "response": "Checked",
+          "challengeAudio": "q_engine_start_switches",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto",
+              "responseAudio": "a_auto",
+              "accept": []
+            },
+            {
+              "response": "Continuous",
+              "responseAudio": "a_continuous",
+              "accept": []
+            }
+          ],
+          "note": "AUTO/CONT (C) · AUTO konumu olmayan uçakta (bazı NG’ler ve MAX; konumlar GRD / OFF / CONT / FLT) karşılığı CONT’tur: “continuous” de."
+        },
+        {
+          "id": "recall",
+          "challenge": "Recall?",
+          "response": "Checked",
+          "challengeAudio": "q_recall",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "note": "(ALL)"
+        },
+        {
+          "id": "autobrake_rto",
+          "challenge": "Autobrake?",
+          "response": "R T O",
+          "challengeAudio": "q_autobrake",
+          "responseAudio": "a_r_t_o",
+          "accept": [
+            "r t o",
+            "rto"
+          ],
+          "verify": {
+            "signal": "b737.autoBrake",
+            "op": "eq",
+            "value": 0
+          },
+          "note": "(C)"
+        },
+        {
+          "id": "start_levers_idle",
+          "challenge": "Engine start levers?",
+          "response": "Idle detent",
+          "challengeAudio": "q_engine_start_levers",
+          "responseAudio": "a_idle_detent",
+          "accept": [
+            "idle detent",
+            "idle"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "flight_controls",
+          "challenge": "Flight controls?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_controls",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "note": "(C)"
+        },
+        {
+          "id": "ground_equipment",
+          "challenge": "Ground equipment?",
+          "response": "Clear",
+          "challengeAudio": "q_ground_equipment",
+          "responseAudio": "a_clear",
+          "accept": [
+            "clear",
+            "removed"
+          ],
+          "note": "(ALL)"
+        }
+      ]
+    },
+    {
+      "id": "before_takeoff",
+      "title": "Before takeoff",
+      "titleTr": "Kalkış öncesi",
+      "audioId": "list_before_takeoff",
+      "trigger": {
+        "phases": [
+          "Taxi"
+        ],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false
+      },
+      "items": [
+        {
+          "id": "cabin_report",
+          "challenge": "Cabin report?",
+          "response": "Received",
+          "challengeAudio": "q_cabin_report",
+          "responseAudio": "a_received",
+          "accept": [
+            "received"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "takeoff_flaps",
+          "challenge": "Flaps?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Flaps one",
+              "responseAudio": "a_flaps_one",
+              "accept": ["flap one", 
+                "flaps one green light"
+              ]
+            },
+            {
+              "response": "Flaps five",
+              "responseAudio": "a_flaps_five",
+              "accept": ["flap five", 
+                "flaps five green light"
+              ]
+            },
+            {
+              "response": "Flaps ten",
+              "responseAudio": "a_flaps_ten",
+              "accept": ["flap ten", 
+                "flaps ten green light"
+              ]
+            },
+            {
+              "response": "Flaps fifteen",
+              "responseAudio": "a_flaps_fifteen",
+              "accept": ["flap fifteen", 
+                "flaps fifteen green light"
+              ]
+            },
+            {
+              "response": "Flaps twenty five",
+              "responseAudio": "a_flaps_twenty_five",
+              "accept": ["flap twenty five", 
+                "flaps twenty five green light"
+              ]
+            }
+          ],
+          "note": "___ / ___ / ___, green light (C)"
+        },
+        {
+          "id": "stab_trim",
+          "challenge": "Stabilizer trim?",
+          "response": "Checked",
+          "challengeAudio": "q_stabilizer_trim",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set",
+            "units set"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. Units (C)"
+        }
+      ]
+    },
+    {
+      "id": "after_takeoff",
+      "title": "After takeoff",
+      "titleTr": "Kalkış sonrası",
+      "audioId": "list_after_takeoff",
+      "trigger": {
+        "phases": [
+          "Climb",
+          "Cruise"
+        ],
+        "holdSeconds": 5,
+        "expiresOn": [
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "afterFlightOnly": false,
+        "onChange": true,
+        "when": {
+          "signal": "b737.flaps",
+          "op": "lt",
+          "value": 0.5
+        }
+      },
+      "items": [
+        {
+          "id": "start_switches_climb",
+          "challenge": "Engine start switches?",
+          "response": "Checked",
+          "challengeAudio": "q_engine_start_switches",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": []
+            },
+            {
+              "response": "Auto",
+              "responseAudio": "a_auto",
+              "accept": []
+            },
+            {
+              "response": "Continuous",
+              "responseAudio": "a_continuous",
+              "accept": []
+            }
+          ],
+          "note": "As required (PM) · Konumlar GRD / OFF / CONT / FLT olan uçakta (bazı NG’ler ve MAX) AUTO yoktur."
+        },
+        {
+          "id": "engine_bleeds",
+          "challenge": "Engine bleeds?",
+          "response": "On",
+          "challengeAudio": "q_engine_bleeds",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "note": "(PM)"
+        },
+        {
+          "id": "packs_climb",
+          "challenge": "Packs?",
+          "response": "Auto",
+          "challengeAudio": "q_packs",
+          "responseAudio": "a_auto",
+          "accept": [
+            "auto",
+            "packs auto"
+          ],
+          "note": "(PM)"
+        },
+        {
+          "id": "gear_up",
+          "challenge": "Landing gear?",
+          "response": "Up and off",
+          "challengeAudio": "q_landing_gear",
+          "responseAudio": "a_up_and_off",
+          "accept": [
+            "up and off"
+          ],
+          "note": "Kolun OFF konumu okunamaz; pilot onaylar. (PM)"
+        },
+        {
+          "id": "flaps_up",
+          "challenge": "Flaps?",
+          "response": "Up no lights",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_up_no_lights",
+          "accept": [
+            "up no lights",
+            "up"
+          ],
+          "note": "(PM) · Uygulama yalnız flap kolunu okur; ışıkları sen kontrol edip onayla.",
+          "guard": {
+            "signal": "b737.flaps",
+            "op": "eq",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "descent",
+      "title": "Descent",
+      "titleTr": "Alçalma",
+      "audioId": "list_descent",
+      "trigger": {
+        "phases": [
+          "Descent"
+        ],
+        "holdSeconds": 10,
+        "expiresOn": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false
+      },
+      "items": [
+        {
+          "id": "pressurization_descent",
+          "challenge": "Pressurization?",
+          "response": "Checked",
+          "challengeAudio": "q_pressurization",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set",
+            "land altitude set"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. LAND ALT (PM)"
+        },
+        {
+          "id": "recall_descent",
+          "challenge": "Recall?",
+          "response": "Checked",
+          "challengeAudio": "q_recall",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "note": "(PM)"
+        },
+        {
+          "id": "autobrake_landing",
+          "challenge": "Autobrake?",
+          "response": "Checked",
+          "challengeAudio": "q_autobrake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto brake off",
+              "responseAudio": "a_auto_brake_off",
+              "accept": [
+                "off"
+              ]
+            },
+            {
+              "response": "Auto brake one",
+              "responseAudio": "a_auto_brake_one",
+              "accept": [],
+              "when": {
+                "signal": "b737.autoBrake",
+                "op": "eq",
+                "value": 20
+              }
+            },
+            {
+              "response": "Auto brake two",
+              "responseAudio": "a_auto_brake_two",
+              "accept": [],
+              "when": {
+                "signal": "b737.autoBrake",
+                "op": "eq",
+                "value": 30
+              }
+            },
+            {
+              "response": "Auto brake three",
+              "responseAudio": "a_auto_brake_three",
+              "accept": [],
+              "when": {
+                "signal": "b737.autoBrake",
+                "op": "eq",
+                "value": 40
+              }
+            },
+            {
+              "response": "Max",
+              "responseAudio": "a_max",
+              "accept": [
+                "auto brake max"
+              ],
+              "when": {
+                "signal": "b737.autoBrake",
+                "op": "eq",
+                "value": 50
+              }
+            }
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. (PM)"
+        },
+        {
+          "id": "landing_data",
+          "challenge": "Landing data?",
+          "response": "Checked",
+          "challengeAudio": "q_landing_data",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. VREF, minimums (ALL)"
+        },
+        {
+          "id": "approach_briefing",
+          "challenge": "Approach briefing?",
+          "response": "Completed",
+          "challengeAudio": "q_approach_briefing",
+          "responseAudio": "a_completed",
+          "accept": [
+            "completed",
+            "complete"
+          ],
+          "note": "Brifing: teknik durum · hava ve NOTAM · operasyonel hususlar · yakıt · performans (flaps 30, idle reverse) · varış ve yaklaşma · stabil yaklaşma kriterleri · pas geçme · EOSID · taksi ve park · tehditler (PM)"
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "title": "Approach",
+      "titleTr": "Yaklaşma",
+      "audioId": "list_approach",
+      "trigger": {
+        "phases": [
+          "Descent",
+          "Approach"
+        ],
+        "holdSeconds": 5,
+        "expiresOn": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "afterFlightOnly": false,
+        "when": {
+          "signal": "alt",
+          "op": "lt",
+          "value": 10000
+        }
+      },
+      "items": [
+        {
+          "id": "altimeters",
+          "challenge": "Altimeters?",
+          "response": "Checked",
+          "challengeAudio": "q_altimeters",
+          "responseAudio": "a_checked",
+          "accept": [
+            "set",
+            "set and cross checked",
+            "cross checked",
+            "standard",
+            "q n h set"
+          ],
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. (ALL)"
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Landing",
+      "titleTr": "İniş",
+      "audioId": "list_landing",
+      "trigger": {
+        "phases": [
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "AfterLanding"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "afterFlightOnly": false,
+        "onChange": true,
+        "when": {
+          "signal": "b737.gearLever",
+          "op": "eq",
+          "value": 1
+        }
+      },
+      "items": [
+        {
+          "id": "start_switches_landing",
+          "challenge": "Engine start switches?",
+          "response": "Checked",
+          "challengeAudio": "q_engine_start_switches",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto",
+              "responseAudio": "a_auto",
+              "accept": []
+            },
+            {
+              "response": "Continuous",
+              "responseAudio": "a_continuous",
+              "accept": []
+            }
+          ],
+          "note": "AUTO/CONT (PF) · AUTO konumu olmayan uçakta (bazı NG’ler ve MAX; konumlar GRD / OFF / CONT / FLT) karşılığı CONT’tur: “continuous” de."
+        },
+        {
+          "id": "speedbrake",
+          "challenge": "Speed brake?",
+          "response": "Armed",
+          "challengeAudio": "q_speed_brake",
+          "responseAudio": "a_armed",
+          "accept": [
+            "armed"
+          ],
+          "note": "(PF)"
+        },
+        {
+          "id": "gear_down",
+          "challenge": "Landing gear?",
+          "response": "Down",
+          "challengeAudio": "q_landing_gear",
+          "responseAudio": "a_down",
+          "accept": [
+            "down",
+            "down three green"
+          ],
+          "verify": {
+            "all": [
+              {
+                "signal": "b737.gearLever",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "signal": "std.gearExtended",
+                "op": "gt",
+                "value": 0.98
+              }
+            ]
+          },
+          "note": "(PF)"
+        },
+        {
+          "id": "landing_flaps",
+          "challenge": "Flaps?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Flaps fifteen",
+              "responseAudio": "a_flaps_fifteen",
+              "accept": ["flap fifteen", 
+                "flaps fifteen green light"
+              ]
+            },
+            {
+              "response": "Flaps thirty",
+              "responseAudio": "a_flaps_thirty",
+              "accept": ["flap thirty", 
+                "flaps thirty green light"
+              ]
+            },
+            {
+              "response": "Flaps forty",
+              "responseAudio": "a_flaps_forty",
+              "accept": ["flap forty", 
+                "flaps forty green light"
+              ]
+            }
+          ],
+          "note": "___ / ___ / ___, green light (PF)"
+        }
+      ]
+    },
+    {
+      "id": "after_landing",
+      "title": "After landing",
+      "titleTr": "İniş sonrası",
+      "audioId": "list_after_landing",
+      "trigger": {
+        "phases": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "Takeoff"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "afterTouchdownSeconds": 60
+      },
+      "items": [
+        {
+          "id": "radar_off",
+          "challenge": "Weather radar?",
+          "response": "Off",
+          "challengeAudio": "q_weather_radar",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "radar off"
+          ],
+          "note": "(F/O)"
+        },
+        {
+          "id": "flaps_after_landing",
+          "challenge": "Flaps?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_checked",
+          "accept": [
+            "as needed",
+            "up"
+          ],
+          "note": "As needed (F/O)"
+        }
+      ]
+    },
+    {
+      "id": "shutdown",
+      "title": "Shutdown",
+      "titleTr": "Motor kapatma",
+      "audioId": "list_shutdown",
+      "trigger": {
+        "phases": [
+          "Parked"
+        ],
+        "holdSeconds": 8,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": true,
+        "when": {
+          "all": [
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "park_brake_shutdown",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": [
+            "set",
+            "parking brake set"
+          ],
+          "verify": {
+            "signal": "b737.parkBrake",
+            "op": "eq",
+            "value": 1
+          },
+          "note": "(C)"
+        },
+        {
+          "id": "start_levers_shutdown",
+          "challenge": "Engine start levers?",
+          "response": "Cut off",
+          "challengeAudio": "q_engine_start_levers",
+          "responseAudio": "a_cut_off",
+          "accept": [
+            "cut off",
+            "cutoff"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "signs_off",
+          "challenge": "Passenger signs?",
+          "response": "Off",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(C) · Uygulama yalnız seat belts anahtarını okur; levhaları sen kontrol edip onayla.",
+          "guard": {
+            "signal": "b737.signs",
+            "op": "eq",
+            "value": 0
+          }
+        },
+        {
+          "id": "hydraulic_shutdown",
+          "challenge": "Hydraulic panel?",
+          "response": "Set",
+          "challengeAudio": "q_hydraulic_panel",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "anti_ice_off",
+          "challenge": "Anti ice?",
+          "response": "Off",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "all off"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "probe_heat_off",
+          "challenge": "Probe heat?",
+          "response": "Checked",
+          "challengeAudio": "q_probe_heat",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": []
+            },
+            {
+              "response": "Auto",
+              "responseAudio": "a_auto",
+              "accept": []
+            }
+          ],
+          "note": "OFF/AUTO (C)"
+        },
+        {
+          "id": "window_heat_off",
+          "challenge": "Window heat?",
+          "response": "Off",
+          "challengeAudio": "q_window_heat",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "irs_shutdown",
+          "challenge": "IRSs?",
+          "response": "Checked",
+          "challengeAudio": "q_irss",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Nav",
+              "responseAudio": "a_nav",
+              "accept": [
+                "navigation"
+              ],
+              "when": {
+                "all": [
+                  {
+                    "signal": "b737.irs1",
+                    "op": "eq",
+                    "value": 20
+                  },
+                  {
+                    "signal": "b737.irs2",
+                    "op": "eq",
+                    "value": 20
+                  }
+                ]
+              }
+            },
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": [],
+              "when": {
+                "all": [
+                  {
+                    "signal": "b737.irs1",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "signal": "b737.irs2",
+                    "op": "eq",
+                    "value": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "note": "As needed (C)"
+        },
+        {
+          "id": "fuel_pumps_off",
+          "challenge": "Fuel pumps?",
+          "response": "Off",
+          "challengeAudio": "q_fuel_pumps",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "pumps off"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "landing_lights_off",
+          "challenge": "All landing lights?",
+          "response": "Off",
+          "challengeAudio": "q_all_landing_lights",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(C) · Uygulama tek bir iniş ışığı değeri okur; bütün anahtarları sen kontrol edip onayla.",
+          "guard": {
+            "signal": "b737.landingLight",
+            "op": "eq",
+            "value": 0
+          }
+        },
+        {
+          "id": "anti_collision_off",
+          "challenge": "Anti collision light?",
+          "response": "Off",
+          "challengeAudio": "q_anti_collision_light",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "signal": "b737.beacon",
+            "op": "eq",
+            "value": 0
+          },
+          "note": "(C)"
+        },
+        {
+          "id": "transponder",
+          "challenge": "Transponder?",
+          "response": "Standby",
+          "challengeAudio": "q_transponder",
+          "responseAudio": "a_standby",
+          "accept": [
+            "standby",
+            "stand by"
+          ],
+          "note": "(C)"
+        },
+        {
+          "id": "packs_shutdown",
+          "challenge": "Packs?",
+          "response": "Auto",
+          "challengeAudio": "q_packs",
+          "responseAudio": "a_auto",
+          "accept": [
+            "auto",
+            "packs auto"
+          ],
+          "note": "(C)"
+        }
+      ]
+    },
+    {
+      "id": "secure",
+      "title": "Secure",
+      "titleTr": "Güvenceye alma",
+      "audioId": "list_secure",
+      "trigger": {
+        "phases": [
+          "Parked"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "afterChecklist": "shutdown",
+        "afterCompleted": true,
+        "whenOptional": true,
+        "when": {
+          "all": [
+            {
+              "signal": "b737.irs1",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "signal": "b737.irs2",
+              "op": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "irs_off",
+          "challenge": "IRSs?",
+          "response": "Off",
+          "challengeAudio": "q_irss",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "all": [
+              {
+                "signal": "b737.irs1",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "signal": "b737.irs2",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          "note": "(F/O)"
+        },
+        {
+          "id": "emer_exit",
+          "challenge": "Emergency exit lights?",
+          "response": "Off",
+          "challengeAudio": "q_emergency_exit_lights",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(F/O)"
+        },
+        {
+          "id": "exterior_lights",
+          "challenge": "Exterior lighting?",
+          "response": "Off",
+          "challengeAudio": "q_exterior_lighting",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(F/O)"
+        },
+        {
+          "id": "packs_off",
+          "challenge": "Packs?",
+          "response": "Off",
+          "challengeAudio": "q_packs",
+          "responseAudio": "a_off",
+          "accept": [
+            "off",
+            "packs off"
+          ],
+          "note": "(F/O)"
+        }
+      ]
+    },
+    {
+      "id": "electrical_power_down",
+      "title": "Electrical power down",
+      "titleTr": "Elektriği kesme",
+      "audioId": "list_electrical_power_down",
+      "trigger": {
+        "phases": [
+          "Parked"
+        ],
+        "holdSeconds": 5,
+        "expiresOn": [],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "afterChecklist": "secure",
+        "afterCompleted": true
+      },
+      "items": [
+        {
+          "id": "apu_switch",
+          "challenge": "APU switch?",
+          "response": "Off",
+          "challengeAudio": "q_apu_switch",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(F/O)"
+        },
+        {
+          "id": "ground_power",
+          "challenge": "Ground power switch?",
+          "response": "Off",
+          "challengeAudio": "q_ground_power_switch",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "(F/O)"
+        },
+        {
+          "id": "ground_service",
+          "challenge": "Ground service switch?",
+          "response": "Checked",
+          "challengeAudio": "q_ground_service_switch",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": []
+            },
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": []
+            }
+          ],
+          "note": "As needed (F/O)"
+        },
+        {
+          "id": "battery",
+          "challenge": "Battery switch?",
+          "response": "Off",
+          "challengeAudio": "q_battery_switch",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "note": "APU çalıştıysa: APU GEN OFF BUS ışığı söndükten yaklaşık 2 dakika sonra bataryayı kapat. (F/O)"
+        }
+      ]
+    }
+  ]
+}

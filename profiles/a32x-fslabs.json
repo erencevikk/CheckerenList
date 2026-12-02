@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "id": "a32x-fslabs",
+  "version": "1.0",
+  "name": "FSLabs A321neo / A320 ailesi",
+  "developer": "Flight Sim Labs",
+  "variant": "A319, A320, A321ceo/neo (LEAP ve PW)",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "28.11.2026 FSLabs ortak raporu (RAPOR_FSLabs_2026-11-28.md) kurallarıyla kuruldu: doğrulanmamış L: değişkeni uydurulmaz; park freni ve flap okuması yanlış Negative üretmemek için pilot onayında bırakılır; After start akış cümlesiyle, Taxi cümle veya 10 dk yedekle, Landing takımlar tam açıldıktan 10 sn sonra, Parking ise motorlar durup beacon kapandığında açılır.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "FSLabs A319",
+        "FSLabs A320",
+        "FSLabs A321",
+        "fsl-a32x"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "FSLabs A319",
+        "FSLabs A320",
+        "FSLabs A321"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 75
+    }
+  ],
+  "signals": {
+    "a32x.beacon": {
+      "label": "Beacon (standart)",
+      "msfs": {
+        "var": "LIGHT BEACON",
+        "unit": "Bool"
+      },
+      "evidence": "28.11.2026 FSLabs kullanıcı uçuş günlüğünde Before start tetiğini çalıştırdığı görüldü.",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı (standart)",
+      "msfs": {
+        "var": "CABIN SEATBELTS ALERT SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "ThresholdX FSLabs dış ışık/kemer notu ve MSFS standart SimVar'ı; canlı simde ayrıca doğrulanmalı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light (standart)",
+      "msfs": {
+        "var": "LIGHT WING",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "28.11.2026 FSLabs kullanıcı günlüğünde Line up tetiğini çalıştırdığı görüldü.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "28.11.2026 FSLabs kullanıcı günlüğünde Line up tetiğini çalıştırdığı görüldü.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı (percent: 0-1).",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    }
+  },
+  "triggerOverrides": {
+    "after_start": {
+      "phases": [],
+      "holdSeconds": 2,
+      "expiresOn": [
+        "Takeoff",
+        "Climb",
+        "Cruise",
+        "Descent",
+        "Approach",
+        "Landing",
+        "AfterLanding"
+      ],
+      "autoStart": false,
+      "rearmOnGoAround": false,
+      "afterFlightOnly": false,
+      "whenOptional": false,
+      "onChange": false,
+      "requires": {
+        "all": [
+          { "signal": "eng1Running", "op": "eq", "value": 1 },
+          { "signal": "eng2Running", "op": "eq", "value": 1 }
+        ]
+      },
+      "flowPhrases": [
+        "hand signal received"
+      ],
+      "flowPhases": [
+        "Parked",
+        "Pushback",
+        "EngineStart",
+        "Taxi"
+      ]
+    },
+    "taxi": {
+      "phases": [
+        "Taxi"
+      ],
+      "holdSeconds": 600,
+      "expiresOn": [
+        "Takeoff",
+        "Climb",
+        "Cruise",
+        "Descent",
+        "Approach",
+        "Landing",
+        "AfterLanding"
+      ],
+      "autoStart": true,
+      "rearmOnGoAround": false,
+      "afterFlightOnly": false,
+      "whenOptional": false,
+      "onChange": false,
+      "flowPhrases": [
+        "cabin report received"
+      ],
+      "flowPhases": [
+        "EngineStart",
+        "Pushback",
+        "Taxi"
+      ]
+    },
+    "landing": {
+      "phases": [
+        "Climb",
+        "Cruise",
+        "Descent",
+        "Approach",
+        "Landing"
+      ],
+      "holdSeconds": 10,
+      "expiresOn": [
+        "AfterLanding"
+      ],
+      "autoStart": true,
+      "rearmOnGoAround": true,
+      "afterFlightOnly": false,
+      "whenOptional": false,
+      "onChange": true,
+      "when": {
+        "all": [
+          { "signal": "a32x.gearLever", "op": "eq", "value": 1 },
+          { "signal": "std.gearExtended", "op": "gt", "value": 0.98 }
+        ]
+      },
+      "flowPhrases": [
+        "cabin report received"
+      ],
+      "flowPhases": [
+        "Descent",
+        "Approach",
+        "Landing"
+      ]
+    },
+    "parking": {
+      "requires": {
+        "all": [
+          { "signal": "eng1Running", "op": "eq", "value": 0 },
+          { "signal": "eng2Running", "op": "eq", "value": 0 }
+        ]
+      },
+      "phases": [
+        "AfterLanding",
+        "Parked"
+      ],
+      "holdSeconds": 3,
+      "expiresOn": [],
+      "autoStart": true,
+      "rearmOnGoAround": false,
+      "afterFlightOnly": true,
+      "whenOptional": false,
+      "onChange": true,
+      "when": {
+        "all": [
+          { "signal": "gs", "op": "lt", "value": 1 },
+          { "signal": "a32x.beacon", "op": "eq", "value": 0 }
+        ]
+      },
+      "afterChecklist": "after_landing",
+      "afterCompleted": false,
+      "flowPhrases": [
+        "parking flow completed",
+        "parking flow complete"
+      ],
+      "flowPhases": [
+        "AfterLanding",
+        "Parked"
+      ],
+      "flowAfterFlight": true
+    }
+  },
+  "timingOverrides": {
+    "after_start": {
+      "tandir": {
+        "phases": [],
+        "holdSeconds": 2,
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "autoStart": false,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": false,
+        "whenOptional": false,
+        "onChange": false,
+        "requires": {
+          "all": [
+            { "signal": "eng1Running", "op": "eq", "value": 1 },
+            { "signal": "eng2Running", "op": "eq", "value": 1 }
+          ]
+        },
+        "flowPhrases": [
+          "hand signal received"
+        ],
+        "flowPhases": [
+          "Parked",
+          "Pushback",
+          "EngineStart",
+          "Taxi"
+        ]
+      }
+    },
+    "parking": {
+      "tandir": {
+        "requires": {
+          "all": [
+            { "signal": "eng1Running", "op": "eq", "value": 0 },
+            { "signal": "eng2Running", "op": "eq", "value": 0 }
+          ]
+        },
+        "phases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "holdSeconds": 3,
+        "expiresOn": [],
+        "autoStart": true,
+        "rearmOnGoAround": false,
+        "afterFlightOnly": true,
+        "whenOptional": false,
+        "onChange": true,
+        "when": {
+          "all": [
+            { "signal": "gs", "op": "lt", "value": 1 },
+            { "signal": "a32x.beacon", "op": "eq", "value": 0 }
+          ]
+        },
+        "afterChecklist": "after_landing",
+        "afterCompleted": false,
+        "flowPhrases": [
+          "parking flow completed",
+          "parking flow complete"
+        ],
+        "flowPhases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "flowAfterFlight": true
+      }
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

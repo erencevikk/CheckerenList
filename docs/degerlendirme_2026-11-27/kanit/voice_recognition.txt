@@ -1,0 +1,76 @@
+model: C:\Users\eren1\AppData\Local\CheckerenList\models\vosk-model-small-en-us-0.15
+ok   cockpit_preparation/gear_pins              said 'Removed' -> heard 'removed' (1,00) Confirm
+ok   cockpit_preparation/fuel_quantity          said 'Checked' -> heard 'checked' (1,00) Confirm
+MISS cockpit_preparation/seat_belts             said 'On' -> heard '' (0,00) None
+MISS cockpit_preparation/adirs                  said 'Nav' -> heard 'now' (1,00) None
+ok   cockpit_preparation/baro_ref               said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   before_start/park_brake             said 'Set' -> heard 'set' (1,00) Confirm
+ok   before_start/park_brake             said 'Released' -> heard 'released' (1,00) Confirm
+ok   before_start/to_speeds              said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   before_start/windows                said 'Closed' -> heard 'closed' (1,00) Confirm
+MISS before_start/beacon                 said 'On' -> heard '' (0,00) None
+ok   after_start/anti_ice               said 'Off' -> heard 'off' (1,00) Confirm
+MISS after_start/anti_ice               said 'On' -> heard '' (0,00) None
+ok   after_start/ecam_status            said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   after_start/pitch_trim             said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   after_start/rudder_trim            said 'Neutral' -> heard 'neutral' (1,00) Confirm
+ok   taxi/flight_controls        said 'Checked' -> heard 'checked' (1,00) Confirm
+MISS taxi/flaps_setting          said 'Config one plus F' -> heard 'conf three one plus f' (0,87) None
+ok   taxi/flaps_setting          said 'Config two' -> heard 'conf two' (1,00) Confirm
+ok   taxi/flaps_setting          said 'Config three' -> heard 'conf three' (1,00) Confirm
+MISS taxi/radar_on               said 'On' -> heard '' (0,00) None
+ok   taxi/eng_mode_taxi          said 'Normal' -> heard 'normal' (1,00) Confirm
+ok   taxi/eng_mode_taxi          said 'Ignition start' -> heard 'ignition start' (1,00) Confirm
+ok   taxi/ecam_to                said 'Takeoff no blue' -> heard 'takeoff no blue' (1,00) Confirm
+ok   departure_change/rwy_sid                said 'Checked' -> heard 'checked' (1,00) Confirm
+MISS departure_change/flaps_setting_change   said 'Config one plus F' -> heard 'conf three one plus f' (0,87) None
+ok   departure_change/flaps_setting_change   said 'Config two' -> heard 'conf two' (1,00) Confirm
+ok   departure_change/flaps_setting_change   said 'Config three' -> heard 'conf three' (1,00) Confirm
+ok   departure_change/to_speeds_change       said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   departure_change/fcu_alt                said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   line_up/to_runway              said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   line_up/tcas                   said 'T A R A' -> heard 't a r a' (1,00) Confirm
+ok   line_up/tcas                   said 'T A' -> heard 't a' (1,00) Confirm
+ok   line_up/packs                  said 'On' -> heard 'on' (0,61) Confirm
+ok   line_up/packs                  said 'Off' -> heard 'off' (1,00) Confirm
+ok   approach/baro_ref_app           said 'Checked' -> heard 'checked' (1,00) Confirm
+MISS approach/seat_belts_app         said 'On' -> heard '' (0,00) None
+ok   approach/minimum                said 'Checked' -> heard 'checked' (1,00) Confirm
+ok   approach/auto_brake             said 'Auto brake off' -> heard 'auto brake off' (1,00) Confirm
+ok   approach/auto_brake             said 'Low' -> heard 'low' (1,00) Confirm
+ok   approach/auto_brake             said 'Medium' -> heard 'medium' (1,00) Confirm
+ok   approach/auto_brake             said 'Max' -> heard 'max' (1,00) Confirm
+ok   approach/eng_mode_app           said 'Normal' -> heard 'normal' (1,00) Confirm
+ok   approach/eng_mode_app           said 'Ignition start' -> heard 'ignition start' (1,00) Confirm
+ok   landing/ecam_ldg               said 'Landing no blue' -> heard 'landing no blue' (1,00) Confirm
+ok   after_landing/radar_off              said 'Off' -> heard 'off' (1,00) Confirm
+ok   parking/park_brk_chocks        said 'Set' -> heard 'set' (1,00) Confirm
+ok   parking/engines_off            said 'Off' -> heard 'off' (1,00) Confirm
+ok   parking/wing_lights            said 'Off' -> heard 'off' (1,00) Confirm
+ok   parking/fuel_pumps             said 'Off' -> heard 'off' (1,00) Confirm
+ok   securing/oxygen                 said 'Off' -> heard 'off' (1,00) Confirm
+ok   securing/emer_exit              said 'Off' -> heard 'off' (1,00) Confirm
+ok   securing/efbs                   said 'Off' -> heard 'off' (1,00) Confirm
+ok   securing/batteries              said 'Off' -> heard 'off' (1,00) Confirm
+RESULT correct answer accepted: 45/53
+FALSE cockpit_preparation/gear_pins accepts spoken 'Released' as heard 'removed' (0,81)
+FALSE cockpit_preparation/gear_pins accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE cockpit_preparation/seat_belts accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE cockpit_preparation/adirs accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE before_start/windows accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE before_start/beacon accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE after_start/rudder_trim accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE taxi/radar_on accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE taxi/ecam_to accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE approach/seat_belts_app accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE landing/ecam_ldg accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE after_landing/radar_off accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE parking/park_brk_chocks accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE parking/engines_off accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE parking/wing_lights accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE parking/fuel_pumps accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE securing/oxygen accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE securing/emer_exit accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE securing/efbs accepts spoken 'Checked' as heard 'checked' (1,00)
+FALSE securing/batteries accepts spoken 'Checked' as heard 'checked' (1,00)
+RESULT wrong answer accepted: 20/305

@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "id": "a330-headwind",
+  "version": "1.0",
+  "name": "Headwind A330-900neo",
+  "developer": "Headwind Simulations",
+  "variant": "A330-900neo (A339X)",
+  "license": "Checklist metni kullanıcının belgesinden (Airbus A320/A330 ortak 2021 SOP); eşlemeler MIT.",
+  "notes": "Kurulu headwindsim-aircraft-a330-900 paketindeki config/a339x/a330-941/aircraft_preset_procedures.xml ile doğrulanan A32NX tabanlı L: değişkenleri ve standart Airbus A320/A330 11 checklist akışıyla çalışır.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "Headwind_A330neo",
+        "headwindsim-aircraft-a330"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "Headwind",
+        "A330-900neo"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 75
+    }
+  ],
+  "signals": {
+    "a32x.toConfig": {
+      "label": "ECAM T.O CONFIG düğmesi (basılıyken 1)",
+      "msfs": { "var": "L:A32NX_BTN_TOCONFIG", "unit": "number", "momentary": true },
+      "evidence": "Headwind A339X / FBW A32NX ortak kokpit sistemi: L:A32NX_BTN_TOCONFIG.",
+      "verifiedOn": []
+    },
+    "a32x.baroStd": {
+      "label": "Sol altimetre STD (1 = STD, 0 = QNH)",
+      "msfs": { "var": "L:XMLVAR_Baro1_Mode", "unit": "number", "map": { "0": 0, "1": 0, "2": 1, "3": 1 } },
+      "evidence": "Headwind A339X / FBW A32NX ortak EFIS baro modu: L:XMLVAR_Baro1_Mode.",
+      "verifiedOn": []
+    },
+    "a32x.parkBrake": {
+      "label": "Park freni kolu (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_PARK_BRAKE_LEVER_POS", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_PARK_BRAKE_LEVER_POS (0 = released, 1 = set).",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon (standart)",
+      "msfs": { "var": "LIGHT BEACON", "unit": "Bool" },
+      "evidence": "Headwind A339X K:2:BEACON_LIGHTS_SET ile standart LIGHT BEACON değerini sürer.",
+      "verifiedOn": []
+    },
+    "std.strobe": {
+      "label": "Strobe ON konumu (Headwind; AUTO = 0)",
+      "msfs": { "var": "L:LIGHTING_STROBE_0", "unit": "number", "map": { "2": 0, "1": 0, "0": 1 } },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:LIGHTING_STROBE_0 (2 = OFF, 1 = AUTO, 0 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı",
+      "msfs": { "var": "CABIN SEATBELTS ALERT SWITCH", "unit": "Bool" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: A:CABIN SEATBELTS ALERT SWITCH.",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": { "var": "FLAPS HANDLE INDEX", "unit": "number" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": { "var": "GEAR HANDLE POSITION", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light (standart)",
+      "msfs": { "var": "LIGHT WING", "unit": "Bool" },
+      "evidence": "Headwind A339X standart LIGHT WING değerini sürer.",
+      "verifiedOn": []
+    },
+    "a32x.noseLight": {
+      "label": "Nose light anahtarı (Headwind)",
+      "msfs": { "var": "L:LIGHTING_LANDING_1", "unit": "number", "map": { "2": 0, "1": 1, "0": 2 } },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:LIGHTING_LANDING_1 (2 = OFF, 1 = TAXI, 0 = TO).",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed düğmesi (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_PNEU_APU_BLEED_PB_IS_ON", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_OVHD_PNEU_APU_BLEED_PB_IS_ON.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Sol landing light anahtarı (Headwind; 1 = ON)",
+      "msfs": { "var": "L:LIGHTING_LANDING_2", "unit": "number", "map": { "2": 0, "1": 0, "0": 1 } },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:LIGHTING_LANDING_2 (2 = RETRACT, 1 = OFF, 0 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Sağ landing light anahtarı (Headwind; 1 = ON)",
+      "msfs": { "var": "L:LIGHTING_LANDING_3", "unit": "number", "map": { "2": 0, "1": 0, "0": 1 } },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:LIGHTING_LANDING_3 (2 = RETRACT, 1 = OFF, 0 = ON).",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": { "var": "GEAR TOTAL PCT EXTENDED", "unit": "percent" },
+      "evidence": "MSFS standart SimVar (percent: 0-1).",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:1", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:2", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs1": {
+      "label": "ADIRS IR 1 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_ADIRS_IR_1_MODE_SELECTOR_KNOB", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: 0 = OFF, 1 = NAV, 2 = ATT.",
+      "verifiedOn": []
+    },
+    "a32x.adirs2": {
+      "label": "ADIRS IR 2 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_ADIRS_IR_2_MODE_SELECTOR_KNOB", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: 0 = OFF, 1 = NAV, 2 = ATT.",
+      "verifiedOn": []
+    },
+    "a32x.adirs3": {
+      "label": "ADIRS IR 3 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_ADIRS_IR_3_MODE_SELECTOR_KNOB", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: 0 = OFF, 1 = NAV, 2 = ATT.",
+      "verifiedOn": []
+    },
+    "a32x.engMode": {
+      "label": "Engine mode seçici (Headwind / A32NX)",
+      "msfs": { "var": "L:XMLVAR_ENG_MODE_SEL", "unit": "number" },
+      "evidence": "Headwind A339X / A32NX: L:XMLVAR_ENG_MODE_SEL (0 = CRANK, 1 = NORM, 2 = IGN/START).",
+      "verifiedOn": []
+    },
+    "a32x.radar": {
+      "label": "Radar sistem anahtarı (Headwind; 1 = OFF)",
+      "msfs": { "var": "L:XMLVAR_A320_WEATHERRADAR_SYS", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: 1 = OFF, 0 = SYS 1, 2 = SYS 2.",
+      "verifiedOn": []
+    },
+    "a32x.pws": {
+      "label": "Predictive windshear (Headwind; 0 = OFF, 1 = AUTO)",
+      "msfs": { "var": "L:A32NX_SWITCH_RADAR_PWS_POSITION", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_SWITCH_RADAR_PWS_POSITION (0 = OFF, 1 = AUTO).",
+      "verifiedOn": []
+    },
+    "a32x.tcas": {
+      "label": "TCAS anahtarı (Headwind)",
+      "msfs": { "var": "L:A32NX_SWITCH_TCAS_Position", "unit": "number" },
+      "evidence": "Headwind A339X / A32NX TCAS_SWITCH_POSITION: 0/1/2.",
+      "verifiedOn": []
+    },
+    "a32x.pack1": {
+      "label": "Pack 1 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_COND_PACK_1_PB_IS_ON", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_OVHD_COND_PACK_1_PB_IS_ON.",
+      "verifiedOn": []
+    },
+    "a32x.pack2": {
+      "label": "Pack 2 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_COND_PACK_2_PB_IS_ON", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_OVHD_COND_PACK_2_PB_IS_ON.",
+      "verifiedOn": []
+    },
+    "a32x.autoBrake": {
+      "label": "Auto brake kademesi (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_AUTOBRAKES_ARMED_MODE", "unit": "number" },
+      "evidence": "Headwind A339X / A32NX: L:A32NX_AUTOBRAKES_ARMED_MODE (0 = OFF, 1 = LO, 2 = MED, 3 = MAX).",
+      "verifiedOn": []
+    },
+    "a32x.emerExit": {
+      "label": "Emergency exit light (Headwind / A32NX)",
+      "msfs": { "var": "L:XMLVAR_SWITCH_OVHD_INTLT_EMEREXIT_Position", "unit": "number", "map": { "2": 0, "1": 1, "0": 2 } },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: 2 = OFF, 1 = ARM, 0 = ON.",
+      "verifiedOn": []
+    },
+    "a32x.bat1": {
+      "label": "Batarya 1 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_ELEC_BAT_1_PB_IS_AUTO", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_OVHD_ELEC_BAT_1_PB_IS_AUTO.",
+      "verifiedOn": []
+    },
+    "a32x.bat2": {
+      "label": "Batarya 2 (Headwind / A32NX)",
+      "msfs": { "var": "L:A32NX_OVHD_ELEC_BAT_2_PB_IS_AUTO", "unit": "number" },
+      "evidence": "Headwind A339X aircraft_preset_procedures.xml: L:A32NX_OVHD_ELEC_BAT_2_PB_IS_AUTO.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

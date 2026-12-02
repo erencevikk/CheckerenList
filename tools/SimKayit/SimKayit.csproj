@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Test tool only, not part of the app or the release package. Reads the simulator; never writes to it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/CheckerenList.Core/CheckerenList.Core.csproj" />
+    <ProjectReference Include="../../src/CheckerenList.Sim/CheckerenList.Sim.csproj" />
+  </ItemGroup>
+</Project>

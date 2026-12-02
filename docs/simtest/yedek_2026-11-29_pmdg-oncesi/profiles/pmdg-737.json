@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "id": "pmdg-737",
+  "version": "1.0",
+  "name": "PMDG 737 (600/700/800/900)",
+  "developer": "PMDG",
+  "variant": "737 NG",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Şimdilik yalnız standart SimVar'lar; PMDG kendi sistemlerini bunlara yansıtmayabilir. Gerçek kokpit durumu PMDG SDK ile (PMDG_NG3_SDK.h; 737NG3_Options.ini içinde EnableDataBroadcast=1) okunacak; bu sürümde yok.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "PMDG 737-"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "PMDG 737-"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "b737.windowHeat1": {
+      "label": "Window heat 1 (tek standart değer)",
+      "msfs": {
+        "var": "WINDSHIELD DEICE SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.windowHeat2": {
+      "label": "Window heat 2 (tek standart değer)",
+      "msfs": {
+        "var": "WINDSHIELD DEICE SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.windowHeat3": {
+      "label": "Window heat 3 (tek standart değer)",
+      "msfs": {
+        "var": "WINDSHIELD DEICE SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.windowHeat4": {
+      "label": "Window heat 4 (tek standart değer)",
+      "msfs": {
+        "var": "WINDSHIELD DEICE SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.apuSwitch": {
+      "label": "APU anahtarı",
+      "msfs": {
+        "var": "APU SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.apuRpm": {
+      "label": "APU devri",
+      "msfs": {
+        "var": "APU PCT RPM",
+        "unit": "percent"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": {
+        "var": "BRAKE PARKING POSITION",
+        "unit": "position"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.beacon": {
+      "label": "Anti collision (standart beacon)",
+      "msfs": {
+        "var": "LIGHT BEACON",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.signs": {
+      "label": "Seat belt işareti (standart)",
+      "msfs": {
+        "var": "CABIN SEATBELTS ALERT SWITCH",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": {
+        "var": "FLAPS HANDLE INDEX",
+        "unit": "number"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": {
+        "var": "GEAR TOTAL PCT EXTENDED",
+        "unit": "percent over 100"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.landingLight": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "b737.json",
+  "checklists": []
+}

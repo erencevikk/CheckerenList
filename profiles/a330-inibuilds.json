@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "id": "a330-inibuilds",
+  "version": "1.0",
+  "name": "iniBuilds / MSFS A330 (A330-200 / A330-300)",
+  "developer": "iniBuilds / Microsoft",
+  "variant": "A330-200, A330-300, P2F (microsoft-a330)",
+  "license": "Checklist metni kullanıcının belgesinden (Airbus A320/A330 ortak 2021 SOP); eşlemeler MIT.",
+  "notes": "MSFS 2024 yerleşik iniBuilds Airbus A330 ailesi (fs24-microsoft-aircraft-a330 ve THY boyamaları dahil). iniBuilds ortak L:INI_* değişkenleri ve standart Airbus A320/A330 11 checklist akışıyla çalışır.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "microsoft-a330",
+        "microsoft-aircraft-a330",
+        "inibuilds-a330",
+        "inibuilds-aircraft-a330"
+      ],
+      "exclude": [
+        "FSLTL",
+        "passiveaircraft"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "iniBuilds A330",
+        "Airbus A330-200",
+        "Airbus A330-300"
+      ],
+      "exclude": [
+        "FSLTL",
+        "Headwind",
+        "A330-900"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "a32x.toConfig": {
+      "label": "ECAM T.O CONFIG düğmesi (basılıyken 1)",
+      "msfs": { "var": "L:PUSH_ECAM_TOCONFIG", "unit": "number", "momentary": true },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: push_ecam_toconfig.",
+      "verifiedOn": []
+    },
+    "a32x.baroStd": {
+      "label": "Sol altimetre STD (1 = STD, 0 = QNH)",
+      "msfs": { "var": "L:XMLVAR_Baro1_Mode", "unit": "number", "map": { "0": 0, "1": 0, "2": 1, "3": 1 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus EFIS baro modu: xmlvar_baro1_mode.",
+      "verifiedOn": []
+    },
+    "a32x.parkBrake": {
+      "label": "Park freni durumu (iniBuilds)",
+      "msfs": { "var": "L:INI_PARKING_BRAKE_STATUS", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_parking_brake_status (1 = set, 0 = released).",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon anahtarı (iniBuilds)",
+      "msfs": { "var": "L:INI_BEACON_LIGHT_SWITCH", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_beacon_light_switch (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "std.beacon": {
+      "label": "Beacon (iniBuilds)",
+      "msfs": { "var": "L:INI_BEACON_LIGHT_SWITCH", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_beacon_light_switch (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "std.strobe": {
+      "label": "Strobe ON konumu (iniBuilds; AUTO = 0)",
+      "msfs": { "var": "L:INI_STROBE_LIGHT_SWITCH", "unit": "number", "map": { "2": 0, "1": 0, "0": 1 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus strobe switch (2 = OFF, 1 = AUTO, 0 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı (iniBuilds; AUTO okunmaz)",
+      "msfs": { "var": "L:INI_SEATBELTS_SWITCH", "unit": "number", "map": { "2": 0, "0": 1 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus seatbelts switch (2 = OFF, 1 = AUTO, 0 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": { "var": "FLAPS HANDLE INDEX", "unit": "number" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (iniBuilds)",
+      "msfs": { "var": "L:INI_GEAR_HANDLE_STATUS", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_gear_handle_status (1 = aşağı, 0 = yukarı).",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light anahtarı (iniBuilds)",
+      "msfs": { "var": "L:INI_WING_LIGHT_SWITCH", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_wing_light_switch (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.noseLight": {
+      "label": "Nose light anahtarı (iniBuilds)",
+      "msfs": { "var": "L:INI_TAXI_LIGHT_SWITCH", "unit": "number", "map": { "2": 0, "1": 1, "0": 2 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_taxi_light_switch (2 = OFF, 1 = TAXI, 0 = T.O).",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed düğmesi (iniBuilds)",
+      "msfs": { "var": "L:INI_APU_BLEED_BUTTON", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_apu_bleed_button (0 = OFF, 1 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Sol landing light (standart)",
+      "msfs": { "var": "LIGHT LANDING", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Sağ landing light (standart)",
+      "msfs": { "var": "LIGHT LANDING", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": { "var": "GEAR TOTAL PCT EXTENDED", "unit": "percent" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:1", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:2", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.adirs1": {
+      "label": "ADIRS IR 1 (iniBuilds)",
+      "msfs": { "var": "L:INI_IRS1_STATE", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = OFF, 1 = NAV, 2 = ATT.",
+      "verifiedOn": []
+    },
+    "a32x.adirs2": {
+      "label": "ADIRS IR 2 (iniBuilds)",
+      "msfs": { "var": "L:INI_IRS2_STATE", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = OFF, 1 = NAV, 2 = ATT.",
+      "verifiedOn": []
+    },
+    "a32x.adirs3": {
+      "label": "ADIRS IR 3 (iniBuilds)",
+      "msfs": { "var": "L:INI_IRS3_STATE", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = OFF, 1 = NAV, 2 = ATT.",
+      "verifiedOn": []
+    },
+    "a32x.engMode": {
+      "label": "Engine mode seçici (iniBuilds)",
+      "msfs": { "var": "L:INI_IGNITION_KNOB", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = CRANK, 1 = NORM, 2 = IGN/START.",
+      "verifiedOn": []
+    },
+    "a32x.radar": {
+      "label": "Hava radarı (iniBuilds; 1 = OFF, 0 = ON)",
+      "msfs": { "var": "L:INI_WXR_ON", "unit": "number", "map": { "0": 1, "1": 0 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_wxr_on (0 = kapalı, 1 = açık).",
+      "verifiedOn": []
+    },
+    "a32x.pws": {
+      "label": "Predictive windshear (iniBuilds; 0 = OFF, 1 = AUTO)",
+      "msfs": { "var": "L:INI_WX_PWS_SWITCH", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_wx_pws_switch.",
+      "verifiedOn": []
+    },
+    "a32x.tcas": {
+      "label": "Transponder TCAS modu (iniBuilds)",
+      "msfs": { "var": "L:INI_TCAS_MODE_PEDESTAL", "unit": "number", "map": { "0": 0, "1": 0, "3": 1, "2": 2 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = STBY, 3 = TA, 2 = TA/RA.",
+      "verifiedOn": []
+    },
+    "a32x.pack1": {
+      "label": "Pack 1 düğmesi (iniBuilds)",
+      "msfs": { "var": "L:INI_PACK1_BUTTON", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_pack1_button (1 = ON, 0 = OFF).",
+      "verifiedOn": []
+    },
+    "a32x.pack2": {
+      "label": "Pack 2 düğmesi (iniBuilds)",
+      "msfs": { "var": "L:INI_PACK2_BUTTON", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_pack2_button (1 = ON, 0 = OFF).",
+      "verifiedOn": []
+    },
+    "a32x.autoBrake": {
+      "label": "Auto brake kademesi (iniBuilds)",
+      "msfs": { "var": "L:INI_AUTOBRAKE_LEVEL", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: ini_autobrake_level.",
+      "verifiedOn": []
+    },
+    "a32x.emerExit": {
+      "label": "Emergency exit light (iniBuilds)",
+      "msfs": { "var": "L:INI_EMER_EXIT_SWITCH", "unit": "number", "map": { "2": 0, "1": 1, "0": 2 } },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 2 = OFF, 1 = ARM, 0 = ON.",
+      "verifiedOn": []
+    },
+    "a32x.bat1": {
+      "label": "Batarya 1 (iniBuilds)",
+      "msfs": { "var": "L:INI_OVHD_ELEC_BAT_1_PB_IS_AUTO_SWITCH", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = OFF, 1 = ON.",
+      "verifiedOn": []
+    },
+    "a32x.bat2": {
+      "label": "Batarya 2 (iniBuilds)",
+      "msfs": { "var": "L:INI_OVHD_ELEC_BAT_2_PB_IS_AUTO_SWITCH", "unit": "number" },
+      "evidence": "iniBuilds MSFS 2024 ortak Airbus panelstates: 0 = OFF, 1 = ON.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

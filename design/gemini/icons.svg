@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <!-- Microphone Active -->
+  <symbol id="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="2" width="6" height="11" rx="3"/>
+    <path d="M5 10a7 7 0 0 0 14 0"/>
+    <line x1="12" y1="17" x2="12" y2="21"/>
+    <line x1="8" y1="21" x2="16" y2="21"/>
+  </symbol>
+
+  <!-- Microphone Muted / Off -->
+  <symbol id="mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="2" y1="2" x2="22" y2="22"/>
+    <path d="M18.89 13.23A7.12 7.12 0 0 0 19 10"/>
+    <path d="M5 10a7 7 0 0 0 10.79 5.86"/>
+    <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
+    <path d="M9 9v1a3 3 0 0 0 3 3"/>
+    <line x1="12" y1="17" x2="12" y2="21"/>
+    <line x1="8" y1="21" x2="16" y2="21"/>
+  </symbol>
+
+  <!-- Telemetry Automated Check -->
+  <symbol id="check-telemetry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 12 4 4 7-7"/>
+    <path d="M17 7a5 5 0 0 1 0 7"/>
+    <path d="M20 4a9 9 0 0 1 0 13"/>
+  </symbol>
+
+  <!-- Pilot Manual Verbal Confirmation Check -->
+  <symbol id="check-pilot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="8" cy="7" r="4"/>
+    <polyline points="15 11 18 14 23 9"/>
+  </symbol>
+
+  <!-- Copilot Spoken / Read Item Check -->
+  <symbol id="check-read" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    <polyline points="8 10 11 13 16 8"/>
+  </symbol>
+
+  <!-- Skip Current Item -->
+  <symbol id="skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="5 4 15 12 5 20 5 4"/>
+    <line x1="19" y1="5" x2="19" y2="19"/>
+  </symbol>
+
+  <!-- Undo Previous Step -->
+  <symbol id="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 7 3 13 9 13"/>
+    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+  </symbol>
+
+  <!-- Repeat / Challenge Callout -->
+  <symbol id="repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="17 1 21 5 17 9"/>
+    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+    <polyline points="7 23 3 19 7 15"/>
+    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+  </symbol>
+
+  <!-- Pause Speech Engine -->
+  <symbol id="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="4" width="4" height="16" rx="1"/>
+    <rect x="14" y="4" width="4" height="16" rx="1"/>
+  </symbol>
+
+  <!-- Play / Resume Checklist -->
+  <symbol id="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="6 4 20 12 6 20 6 4"/>
+  </symbol>
+
+  <!-- Next Checklist Item -->
+  <symbol id="next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/>
+    <polyline points="12 5 19 12 12 19"/>
+  </symbol>
+
+  <!-- Window Always-on-Top Pin -->
+  <symbol id="pin-on-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="17" x2="12" y2="22"/>
+    <path d="M5 17h14v-2l-3-3V5h1V3H7v2h1v7l-3 3v2z"/>
+  </symbol>
+</svg>

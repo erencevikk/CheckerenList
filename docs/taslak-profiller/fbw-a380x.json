@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "fbw-a380x",
+  "version": "1.0",
+  "name": "FlyByWire A380X",
+  "developer": "FlyByWire Simulations",
+  "variant": "A380-842",
+  "license": "Airbus ortak SOP checklisti kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "L: ve SimVar eşlemeleri kurulu flybywire-aircraft-a380-842 resmi aircraft_preset_procedures.xml dosyasından çıkarıldı; 4 motorlu After start ve Parking motor koşulları tanımlıdır.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "FlyByWire_A380X",
+        "flybywire-aircraft-a380",
+        "fbw-a380"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "A380X",
+        "FlyByWire A380",
+        "FBW A380"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 75
+    }
+  ],
+  "signals": {
+    "a32x.toConfig": {
+      "label": "ECAM T.O CONFIG düğmesi (FBW A380X)",
+      "msfs": { "var": "L:A32NX_BTN_TOCONFIG", "unit": "number", "momentary": true },
+      "evidence": "flybywire-aircraft-a380-842 aircraft_preset_procedures.xml: L:A32NX_BTN_TOCONFIG.",
+      "verifiedOn": []
+    },
+    "a32x.parkBrake": {
+      "label": "Park freni kolu (FBW A380X)",
+      "msfs": { "var": "L:A32NX_PARK_BRAKE_LEVER_POS", "unit": "number" },
+      "evidence": "FlyByWire ortak park freni kolu değişkeni (0 = released, 1 = set).",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon (standart)",
+      "msfs": { "var": "LIGHT BEACON", "unit": "Bool" },
+      "evidence": "aircraft_preset_procedures.xml: A:LIGHT BEACON, Bool.",
+      "verifiedOn": []
+    },
+    "std.strobe": {
+      "label": "Strobe ON konumu (FBW A380X; AUTO = 0)",
+      "msfs": { "var": "L:LIGHTING_STROBE_0", "unit": "number", "map": { "2": 0, "1": 0, "0": 1 } },
+      "evidence": "aircraft_preset_procedures.xml: L:LIGHTING_STROBE_0 (2 = OFF, 1 = AUTO, 0 = ON).",
+      "verifiedOn": []
+    },
+    "a32x.seatBelts": {
+      "label": "Seat belt anahtarı (FBW A380X)",
+      "msfs": { "var": "CABIN SEATBELTS ALERT SWITCH", "unit": "Bool" },
+      "evidence": "aircraft_preset_procedures.xml: A:CABIN SEATBELTS ALERT SWITCH:1, BOOL.",
+      "verifiedOn": []
+    },
+    "a32x.adirs1": {
+      "label": "ADIRS 1 seçici (FBW A380X)",
+      "msfs": { "var": "L:A32NX_OVHD_ADIRS_IR_1_MODE_SELECTOR_KNOB", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_OVHD_ADIRS_IR_1_MODE_SELECTOR_KNOB (0=OFF, 1=NAV, 2=ATT).",
+      "verifiedOn": []
+    },
+    "a32x.adirs2": {
+      "label": "ADIRS 2 seçici (FBW A380X)",
+      "msfs": { "var": "L:A32NX_OVHD_ADIRS_IR_2_MODE_SELECTOR_KNOB", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_OVHD_ADIRS_IR_2_MODE_SELECTOR_KNOB (0=OFF, 1=NAV, 2=ATT).",
+      "verifiedOn": []
+    },
+    "a32x.adirs3": {
+      "label": "ADIRS 3 seçici (FBW A380X)",
+      "msfs": { "var": "L:A32NX_OVHD_ADIRS_IR_3_MODE_SELECTOR_KNOB", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_OVHD_ADIRS_IR_3_MODE_SELECTOR_KNOB (0=OFF, 1=NAV, 2=ATT).",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap kolu kademesi (FBW A380X)",
+      "msfs": { "var": "L:A32NX_FLAPS_HANDLE_INDEX", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_FLAPS_HANDLE_INDEX (0..4).",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": { "var": "GEAR HANDLE POSITION", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.wingLight": {
+      "label": "Wing light (standart)",
+      "msfs": { "var": "LIGHT WING", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "a32x.apuBleed": {
+      "label": "APU bleed düğmesi (FBW A380X)",
+      "msfs": { "var": "L:A32NX_OVHD_PNEU_APU_BLEED_PB_IS_ON", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_OVHD_PNEU_APU_BLEED_PB_IS_ON.",
+      "verifiedOn": []
+    },
+    "a32x.landingL": {
+      "label": "Nose takeoff light (FBW A380X)",
+      "msfs": { "var": "LIGHT LANDING:1", "unit": "Bool" },
+      "evidence": "aircraft_preset_procedures.xml: A:LIGHT LANDING:1, Number.",
+      "verifiedOn": []
+    },
+    "a32x.landingR": {
+      "label": "Main landing lights (FBW A380X)",
+      "msfs": { "var": "LIGHT LANDING:2", "unit": "Bool" },
+      "evidence": "aircraft_preset_procedures.xml: A:LIGHT LANDING:2, Number.",
+      "verifiedOn": []
+    },
+    "a32x.emerExit": {
+      "label": "Emergency exit light (FBW A380X)",
+      "msfs": { "var": "L:XMLVAR_SWITCH_OVHD_INTLT_EMEREXIT_POSITION", "unit": "number", "map": { "2": 0, "1": 1, "0": 2 } },
+      "evidence": "aircraft_preset_procedures.xml: L:XMLVAR_SWITCH_OVHD_INTLT_EMEREXIT_POSITION (2=OFF, 1=ARM, 0=ON).",
+      "verifiedOn": []
+    },
+    "a32x.bat1": {
+      "label": "Batarya 1 AUTO (FBW A380X)",
+      "msfs": { "var": "L:A32NX_OVHD_ELEC_BAT_1_PB_IS_AUTO", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_OVHD_ELEC_BAT_1_PB_IS_AUTO.",
+      "verifiedOn": []
+    },
+    "a32x.bat2": {
+      "label": "Batarya 2 AUTO (FBW A380X)",
+      "msfs": { "var": "L:A32NX_OVHD_ELEC_BAT_2_PB_IS_AUTO", "unit": "number" },
+      "evidence": "aircraft_preset_procedures.xml: L:A32NX_OVHD_ELEC_BAT_2_PB_IS_AUTO.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Tüm takımların açıklığı",
+      "msfs": { "var": "GEAR TOTAL PCT EXTENDED", "unit": "percent" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:1", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:2", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng3Running": {
+      "label": "3. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:3", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    },
+    "eng4Running": {
+      "label": "4. motor",
+      "msfs": { "var": "GENERAL ENG COMBUSTION:4", "unit": "Bool" },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı.",
+      "verifiedOn": []
+    }
+  },
+  "itemOverrides": {
+    "parking.engines_off": {
+      "verify": {
+        "all": [
+          { "signal": "eng1Running", "op": "eq", "value": 0 },
+          { "signal": "eng2Running", "op": "eq", "value": 0 },
+          { "signal": "eng3Running", "op": "eq", "value": 0 },
+          { "signal": "eng4Running", "op": "eq", "value": 0 }
+        ]
+      }
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}

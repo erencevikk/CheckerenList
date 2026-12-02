@@ -1,0 +1,21 @@
+﻿# PDF'ler depoya girmez (ucuncu taraf belgeler dahil)
+*.pdf
+docs/kaynak/
+
+# Derleme ciktilari
+bin/
+obj/
+.build/
+dist/
+release/
+.vs/
+*.user
+
+# Buyuk veya yeniden uretilebilir icerik
+models/
+docs/yedek/
+docs/kanit/
+docs/gonderim/
+*.rar
+*.zip
+*.log

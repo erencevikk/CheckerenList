@@ -1,0 +1,1595 @@
+[
+ {
+  "text": "Cockpit preparation checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_cockpit_preparation.wav"
+  ],
+  "no": 1
+ },
+ {
+  "text": "Before start checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_before_start.wav"
+  ],
+  "no": 2
+ },
+ {
+  "text": "After start checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_after_start.wav"
+  ],
+  "no": 3
+ },
+ {
+  "text": "Taxi checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_taxi.wav"
+  ],
+  "no": 4
+ },
+ {
+  "text": "Departure change checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_departure_change.wav"
+  ],
+  "no": 5
+ },
+ {
+  "text": "Line up checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_line_up.wav"
+  ],
+  "no": 6
+ },
+ {
+  "text": "Approach checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_approach.wav"
+  ],
+  "no": 7
+ },
+ {
+  "text": "Landing checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_landing.wav"
+  ],
+  "no": 8
+ },
+ {
+  "text": "After landing checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_after_landing.wav"
+  ],
+  "no": 9
+ },
+ {
+  "text": "Parking checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_parking.wav"
+  ],
+  "no": 10
+ },
+ {
+  "text": "Securing the aircraft checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_securing.wav"
+  ],
+  "no": 11
+ },
+ {
+  "text": "Before takeoff checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_before_takeoff.wav"
+  ],
+  "no": 12
+ },
+ {
+  "text": "Preflight checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_preflight.wav"
+  ],
+  "no": 13
+ },
+ {
+  "text": "Before taxi checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_before_taxi.wav"
+  ],
+  "no": 14
+ },
+ {
+  "text": "After takeoff checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_after_takeoff.wav"
+  ],
+  "no": 15
+ },
+ {
+  "text": "Descent checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_descent.wav"
+  ],
+  "no": 16
+ },
+ {
+  "text": "Shutdown checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_shutdown.wav"
+  ],
+  "no": 17
+ },
+ {
+  "text": "Secure checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_secure.wav"
+  ],
+  "no": 18
+ },
+ {
+  "text": "Electrical power down checklist.",
+  "kind": "başlık",
+  "files": [
+   "list_electrical_power_down.wav"
+  ],
+  "no": 19
+ },
+ {
+  "text": "Gear pins and covers?",
+  "kind": "soru",
+  "files": [
+   "q_gear_pins_and_covers.wav"
+  ],
+  "no": 20
+ },
+ {
+  "text": "Fuel quantity?",
+  "kind": "soru",
+  "files": [
+   "q_fuel_quantity.wav"
+  ],
+  "no": 21
+ },
+ {
+  "text": "Seat belts?",
+  "kind": "soru",
+  "files": [
+   "q_seat_belts.wav"
+  ],
+  "no": 22
+ },
+ {
+  "text": "ADIRS?",
+  "kind": "soru",
+  "files": [
+   "q_adirs.wav"
+  ],
+  "no": 23
+ },
+ {
+  "text": "Baro ref?",
+  "kind": "soru",
+  "files": [
+   "q_baro_ref.wav"
+  ],
+  "no": 24
+ },
+ {
+  "text": "Parking brake?",
+  "kind": "soru",
+  "files": [
+   "q_parking_brake.wav"
+  ],
+  "no": 25
+ },
+ {
+  "text": "Takeoff speeds and thrust?",
+  "kind": "soru",
+  "files": [
+   "q_takeoff_speeds_and_thrust.wav"
+  ],
+  "no": 26
+ },
+ {
+  "text": "Windows?",
+  "kind": "soru",
+  "files": [
+   "q_windows.wav"
+  ],
+  "no": 27
+ },
+ {
+  "text": "Beacon?",
+  "kind": "soru",
+  "files": [
+   "q_beacon.wav"
+  ],
+  "no": 28
+ },
+ {
+  "text": "Anti ice?",
+  "kind": "soru",
+  "files": [
+   "q_anti_ice.wav"
+  ],
+  "no": 29
+ },
+ {
+  "text": "ECAM status?",
+  "kind": "soru",
+  "files": [
+   "q_ecam_status.wav"
+  ],
+  "no": 30
+ },
+ {
+  "text": "Pitch trim?",
+  "kind": "soru",
+  "files": [
+   "q_pitch_trim.wav"
+  ],
+  "no": 31
+ },
+ {
+  "text": "Rudder trim?",
+  "kind": "soru",
+  "files": [
+   "q_rudder_trim.wav"
+  ],
+  "no": 32
+ },
+ {
+  "text": "Flight controls?",
+  "kind": "soru",
+  "files": [
+   "q_flight_controls.wav"
+  ],
+  "no": 33
+ },
+ {
+  "text": "Flaps setting?",
+  "kind": "soru",
+  "files": [
+   "q_flaps_setting.wav"
+  ],
+  "no": 34
+ },
+ {
+  "text": "Radar and predictive windshear system?",
+  "kind": "soru",
+  "files": [
+   "q_radar.wav"
+  ],
+  "no": 35
+ },
+ {
+  "text": "Engine mode selector?",
+  "kind": "soru",
+  "files": [
+   "q_engine_mode_selector.wav"
+  ],
+  "no": 36
+ },
+ {
+  "text": "ECAM memo?",
+  "kind": "soru",
+  "files": [
+   "q_ecam_memo.wav"
+  ],
+  "no": 37
+ },
+ {
+  "text": "Runway and SID?",
+  "kind": "soru",
+  "files": [
+   "q_runway_and_sid.wav"
+  ],
+  "no": 38
+ },
+ {
+  "text": "FCU altitude?",
+  "kind": "soru",
+  "files": [
+   "q_fcu_altitude.wav"
+  ],
+  "no": 39
+ },
+ {
+  "text": "Takeoff runway?",
+  "kind": "soru",
+  "files": [
+   "q_takeoff_runway.wav"
+  ],
+  "no": 40
+ },
+ {
+  "text": "TCAS?",
+  "kind": "soru",
+  "files": [
+   "q_tcas.wav"
+  ],
+  "no": 41
+ },
+ {
+  "text": "Packs one and two?",
+  "kind": "soru",
+  "files": [
+   "q_packs_one_and_two.wav"
+  ],
+  "no": 42
+ },
+ {
+  "text": "Minimum?",
+  "kind": "soru",
+  "files": [
+   "q_minimum.wav"
+  ],
+  "no": 43
+ },
+ {
+  "text": "Auto brake?",
+  "kind": "soru",
+  "files": [
+   "q_auto_brake.wav"
+  ],
+  "no": 44
+ },
+ {
+  "text": "Parking brake or chocks?",
+  "kind": "soru",
+  "files": [
+   "q_parking_brake_or_chocks.wav"
+  ],
+  "no": 45
+ },
+ {
+  "text": "Engines?",
+  "kind": "soru",
+  "files": [
+   "q_engines.wav"
+  ],
+  "no": 46
+ },
+ {
+  "text": "Wing lights?",
+  "kind": "soru",
+  "files": [
+   "q_wing_lights.wav"
+  ],
+  "no": 47
+ },
+ {
+  "text": "Fuel pumps?",
+  "kind": "soru",
+  "files": [
+   "q_fuel_pumps.wav"
+  ],
+  "no": 48
+ },
+ {
+  "text": "Oxygen?",
+  "kind": "soru",
+  "files": [
+   "q_oxygen.wav"
+  ],
+  "no": 49
+ },
+ {
+  "text": "Emergency exit light?",
+  "kind": "soru",
+  "files": [
+   "q_emergency_exit_light.wav"
+  ],
+  "no": 50
+ },
+ {
+  "text": "EFBs?",
+  "kind": "soru",
+  "files": [
+   "q_efbs.wav"
+  ],
+  "no": 51
+ },
+ {
+  "text": "Batteries?",
+  "kind": "soru",
+  "files": [
+   "q_batteries.wav"
+  ],
+  "no": 52
+ },
+ {
+  "text": "Takeoff flaps?",
+  "kind": "soru",
+  "files": [
+   "q_flaps_takeoff.wav"
+  ],
+  "no": 53
+ },
+ {
+  "text": "Cabin?",
+  "kind": "soru",
+  "files": [
+   "q_cabin.wav"
+  ],
+  "no": 54
+ },
+ {
+  "text": "Landing gear?",
+  "kind": "soru",
+  "files": [
+   "q_gear.wav",
+   "q_landing_gear.wav"
+  ],
+  "no": 55
+ },
+ {
+  "text": "Landing flaps?",
+  "kind": "soru",
+  "files": [
+   "q_flaps_landing.wav"
+  ],
+  "no": 56
+ },
+ {
+  "text": "Voice recorder?",
+  "kind": "soru",
+  "files": [
+   "q_voice_recorder.wav"
+  ],
+  "no": 57
+ },
+ {
+  "text": "Navigation transfer and display switches?",
+  "kind": "soru",
+  "files": [
+   "q_navigation_transfer_and_display_switches.wav"
+  ],
+  "no": 58
+ },
+ {
+  "text": "Window heat?",
+  "kind": "soru",
+  "files": [
+   "q_window_heat.wav"
+  ],
+  "no": 59
+ },
+ {
+  "text": "Pressurization panel?",
+  "kind": "soru",
+  "files": [
+   "q_pressurization_panel.wav"
+  ],
+  "no": 60
+ },
+ {
+  "text": "Flight instruments?",
+  "kind": "soru",
+  "files": [
+   "q_flight_instruments.wav"
+  ],
+  "no": 61
+ },
+ {
+  "text": "Engine start levers?",
+  "kind": "soru",
+  "files": [
+   "q_engine_start_levers.wav"
+  ],
+  "no": 62
+ },
+ {
+  "text": "Taxi and takeoff briefing?",
+  "kind": "soru",
+  "files": [
+   "q_taxi_and_takeoff_briefing.wav"
+  ],
+  "no": 63
+ },
+ {
+  "text": "All doors and windows?",
+  "kind": "soru",
+  "files": [
+   "q_all_doors_and_windows.wav"
+  ],
+  "no": 64
+ },
+ {
+  "text": "Fuel?",
+  "kind": "soru",
+  "files": [
+   "q_fuel.wav"
+  ],
+  "no": 65
+ },
+ {
+  "text": "Passenger signs?",
+  "kind": "soru",
+  "files": [
+   "q_passenger_signs.wav"
+  ],
+  "no": 66
+ },
+ {
+  "text": "Hydraulic panel?",
+  "kind": "soru",
+  "files": [
+   "q_hydraulic_panel.wav"
+  ],
+  "no": 67
+ },
+ {
+  "text": "MCP?",
+  "kind": "soru",
+  "files": [
+   "q_mcp.wav"
+  ],
+  "no": 68
+ },
+ {
+  "text": "Takeoff speeds?",
+  "kind": "soru",
+  "files": [
+   "q_takeoff_speeds.wav"
+  ],
+  "no": 69
+ },
+ {
+  "text": "CDU preflight?",
+  "kind": "soru",
+  "files": [
+   "q_cdu_preflight.wav"
+  ],
+  "no": 70
+ },
+ {
+  "text": "Rudder and aileron trim?",
+  "kind": "soru",
+  "files": [
+   "q_rudder_and_aileron_trim.wav"
+  ],
+  "no": 71
+ },
+ {
+  "text": "Takeoff briefing review?",
+  "kind": "soru",
+  "files": [
+   "q_takeoff_briefing_review.wav"
+  ],
+  "no": 72
+ },
+ {
+  "text": "Anti collision light?",
+  "kind": "soru",
+  "files": [
+   "q_anti_collision_light.wav"
+  ],
+  "no": 73
+ },
+ {
+  "text": "Generators?",
+  "kind": "soru",
+  "files": [
+   "q_generators.wav"
+  ],
+  "no": 74
+ },
+ {
+  "text": "Probe heat?",
+  "kind": "soru",
+  "files": [
+   "q_probe_heat.wav"
+  ],
+  "no": 75
+ },
+ {
+  "text": "Packs?",
+  "kind": "soru",
+  "files": [
+   "q_packs.wav"
+  ],
+  "no": 76
+ },
+ {
+  "text": "Isolation valve?",
+  "kind": "soru",
+  "files": [
+   "q_isolation_valve.wav"
+  ],
+  "no": 77
+ },
+ {
+  "text": "Engine start switches?",
+  "kind": "soru",
+  "files": [
+   "q_engine_start_switches.wav"
+  ],
+  "no": 78
+ },
+ {
+  "text": "Recall?",
+  "kind": "soru",
+  "files": [
+   "q_recall.wav"
+  ],
+  "no": 79
+ },
+ {
+  "text": "Autobrake?",
+  "kind": "soru",
+  "files": [
+   "q_autobrake.wav"
+  ],
+  "no": 80
+ },
+ {
+  "text": "Ground equipment?",
+  "kind": "soru",
+  "files": [
+   "q_ground_equipment.wav"
+  ],
+  "no": 81
+ },
+ {
+  "text": "Cabin report?",
+  "kind": "soru",
+  "files": [
+   "q_cabin_report.wav"
+  ],
+  "no": 82
+ },
+ {
+  "text": "Flaps?",
+  "kind": "soru",
+  "files": [
+   "q_flaps.wav"
+  ],
+  "no": 83
+ },
+ {
+  "text": "Stabilizer trim?",
+  "kind": "soru",
+  "files": [
+   "q_stabilizer_trim.wav"
+  ],
+  "no": 84
+ },
+ {
+  "text": "Engine bleeds?",
+  "kind": "soru",
+  "files": [
+   "q_engine_bleeds.wav"
+  ],
+  "no": 85
+ },
+ {
+  "text": "Pressurization?",
+  "kind": "soru",
+  "files": [
+   "q_pressurization.wav"
+  ],
+  "no": 86
+ },
+ {
+  "text": "Landing data?",
+  "kind": "soru",
+  "files": [
+   "q_landing_data.wav"
+  ],
+  "no": 87
+ },
+ {
+  "text": "Approach briefing?",
+  "kind": "soru",
+  "files": [
+   "q_approach_briefing.wav"
+  ],
+  "no": 88
+ },
+ {
+  "text": "Altimeters?",
+  "kind": "soru",
+  "files": [
+   "q_altimeters.wav"
+  ],
+  "no": 89
+ },
+ {
+  "text": "Speed brake?",
+  "kind": "soru",
+  "files": [
+   "q_speed_brake.wav"
+  ],
+  "no": 90
+ },
+ {
+  "text": "Weather radar?",
+  "kind": "soru",
+  "files": [
+   "q_weather_radar.wav"
+  ],
+  "no": 91
+ },
+ {
+  "text": "IRSs?",
+  "kind": "soru",
+  "files": [
+   "q_irss.wav"
+  ],
+  "no": 92
+ },
+ {
+  "text": "All landing lights?",
+  "kind": "soru",
+  "files": [
+   "q_all_landing_lights.wav"
+  ],
+  "no": 93
+ },
+ {
+  "text": "Transponder?",
+  "kind": "soru",
+  "files": [
+   "q_transponder.wav"
+  ],
+  "no": 94
+ },
+ {
+  "text": "Emergency exit lights?",
+  "kind": "soru",
+  "files": [
+   "q_emergency_exit_lights.wav"
+  ],
+  "no": 95
+ },
+ {
+  "text": "Exterior lighting?",
+  "kind": "soru",
+  "files": [
+   "q_exterior_lighting.wav"
+  ],
+  "no": 96
+ },
+ {
+  "text": "APU switch?",
+  "kind": "soru",
+  "files": [
+   "q_apu_switch.wav"
+  ],
+  "no": 97
+ },
+ {
+  "text": "Ground power switch?",
+  "kind": "soru",
+  "files": [
+   "q_ground_power_switch.wav"
+  ],
+  "no": 98
+ },
+ {
+  "text": "Ground service switch?",
+  "kind": "soru",
+  "files": [
+   "q_ground_service_switch.wav"
+  ],
+  "no": 99
+ },
+ {
+  "text": "Battery switch?",
+  "kind": "soru",
+  "files": [
+   "q_battery_switch.wav"
+  ],
+  "no": 100
+ },
+ {
+  "text": "Removed",
+  "kind": "cevap",
+  "files": [
+   "a_removed.wav"
+  ],
+  "no": 101
+ },
+ {
+  "text": "Checked",
+  "kind": "cevap",
+  "files": [
+   "a_checked.wav"
+  ],
+  "no": 102
+ },
+ {
+  "text": "On",
+  "kind": "cevap",
+  "files": [
+   "a_on.wav"
+  ],
+  "no": 103
+ },
+ {
+  "text": "Nav",
+  "kind": "cevap",
+  "files": [
+   "a_nav.wav"
+  ],
+  "no": 104
+ },
+ {
+  "text": "Set",
+  "kind": "cevap",
+  "files": [
+   "a_set.wav"
+  ],
+  "no": 105
+ },
+ {
+  "text": "Released",
+  "kind": "cevap",
+  "files": [
+   "a_released.wav"
+  ],
+  "no": 106
+ },
+ {
+  "text": "Closed",
+  "kind": "cevap",
+  "files": [
+   "a_closed.wav"
+  ],
+  "no": 107
+ },
+ {
+  "text": "Off",
+  "kind": "cevap",
+  "files": [
+   "a_off.wav"
+  ],
+  "no": 108
+ },
+ {
+  "text": "Neutral",
+  "kind": "cevap",
+  "files": [
+   "a_neutral.wav"
+  ],
+  "no": 109
+ },
+ {
+  "text": "Config one plus F",
+  "kind": "cevap",
+  "files": [
+   "a_config_one_plus_f.wav"
+  ],
+  "no": 110
+ },
+ {
+  "text": "Config two",
+  "kind": "cevap",
+  "files": [
+   "a_config_two.wav"
+  ],
+  "no": 111
+ },
+ {
+  "text": "Config three",
+  "kind": "cevap",
+  "files": [
+   "a_config_three.wav"
+  ],
+  "no": 112
+ },
+ {
+  "text": "Normal",
+  "kind": "cevap",
+  "files": [
+   "a_normal.wav"
+  ],
+  "no": 113
+ },
+ {
+  "text": "Ignition start",
+  "kind": "cevap",
+  "files": [
+   "a_ignition_start.wav"
+  ],
+  "no": 114
+ },
+ {
+  "text": "Takeoff no blue",
+  "kind": "cevap",
+  "files": [
+   "a_takeoff_no_blue.wav"
+  ],
+  "no": 115
+ },
+ {
+  "text": "T A R A",
+  "kind": "cevap",
+  "files": [
+   "a_t_a_r_a.wav"
+  ],
+  "no": 116
+ },
+ {
+  "text": "T A",
+  "kind": "cevap",
+  "files": [
+   "a_t_a.wav"
+  ],
+  "no": 117
+ },
+ {
+  "text": "Auto brake off",
+  "kind": "cevap",
+  "files": [
+   "a_auto_brake_off.wav"
+  ],
+  "no": 118
+ },
+ {
+  "text": "Low",
+  "kind": "cevap",
+  "files": [
+   "a_low.wav"
+  ],
+  "no": 119
+ },
+ {
+  "text": "Medium",
+  "kind": "cevap",
+  "files": [
+   "a_medium.wav"
+  ],
+  "no": 120
+ },
+ {
+  "text": "Max",
+  "kind": "cevap",
+  "files": [
+   "a_max.wav"
+  ],
+  "no": 121
+ },
+ {
+  "text": "Landing no blue",
+  "kind": "cevap",
+  "files": [
+   "a_landing_no_blue.wav"
+  ],
+  "no": 122
+ },
+ {
+  "text": "Ready",
+  "kind": "cevap",
+  "files": [
+   "a_ready.wav"
+  ],
+  "no": 123
+ },
+ {
+  "text": "Down",
+  "kind": "cevap",
+  "files": [
+   "a_down.wav"
+  ],
+  "no": 124
+ },
+ {
+  "text": "Tested one hundred percent",
+  "kind": "cevap",
+  "files": [
+   "a_tested_one_hundred_percent.wav"
+  ],
+  "no": 125
+ },
+ {
+  "text": "Normal and auto",
+  "kind": "cevap",
+  "files": [
+   "a_normal_and_auto.wav"
+  ],
+  "no": 126
+ },
+ {
+  "text": "Set mode selector auto",
+  "kind": "cevap",
+  "files": [
+   "a_set_mode_selector_auto.wav"
+  ],
+  "no": 127
+ },
+ {
+  "text": "Cut off",
+  "kind": "cevap",
+  "files": [
+   "a_cut_off.wav"
+  ],
+  "no": 128
+ },
+ {
+  "text": "Completed",
+  "kind": "cevap",
+  "files": [
+   "a_completed.wav"
+  ],
+  "no": 129
+ },
+ {
+  "text": "Closed and locked",
+  "kind": "cevap",
+  "files": [
+   "a_closed_and_locked.wav"
+  ],
+  "no": 130
+ },
+ {
+  "text": "Checked pumps on",
+  "kind": "cevap",
+  "files": [
+   "a_checked_pumps_on.wav"
+  ],
+  "no": 131
+ },
+ {
+  "text": "Free and zero",
+  "kind": "cevap",
+  "files": [
+   "a_free_and_zero.wav"
+  ],
+  "no": 132
+ },
+ {
+  "text": "Auto",
+  "kind": "cevap",
+  "files": [
+   "a_auto.wav"
+  ],
+  "no": 133
+ },
+ {
+  "text": "Continuous",
+  "kind": "cevap",
+  "files": [
+   "a_continuous.wav"
+  ],
+  "no": 134
+ },
+ {
+  "text": "R T O",
+  "kind": "cevap",
+  "files": [
+   "a_r_t_o.wav"
+  ],
+  "no": 135
+ },
+ {
+  "text": "Idle detent",
+  "kind": "cevap",
+  "files": [
+   "a_idle_detent.wav"
+  ],
+  "no": 136
+ },
+ {
+  "text": "Clear",
+  "kind": "cevap",
+  "files": [
+   "a_clear.wav"
+  ],
+  "no": 137
+ },
+ {
+  "text": "Received",
+  "kind": "cevap",
+  "files": [
+   "a_received.wav"
+  ],
+  "no": 138
+ },
+ {
+  "text": "Flaps one",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_one.wav"
+  ],
+  "no": 139
+ },
+ {
+  "text": "Flaps five",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_five.wav"
+  ],
+  "no": 140
+ },
+ {
+  "text": "Flaps ten",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_ten.wav"
+  ],
+  "no": 141
+ },
+ {
+  "text": "Flaps fifteen",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_fifteen.wav"
+  ],
+  "no": 142
+ },
+ {
+  "text": "Flaps twenty five",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_twenty_five.wav"
+  ],
+  "no": 143
+ },
+ {
+  "text": "Up and off",
+  "kind": "cevap",
+  "files": [
+   "a_up_and_off.wav"
+  ],
+  "no": 144
+ },
+ {
+  "text": "Up no lights",
+  "kind": "cevap",
+  "files": [
+   "a_up_no_lights.wav"
+  ],
+  "no": 145
+ },
+ {
+  "text": "Auto brake one",
+  "kind": "cevap",
+  "files": [
+   "a_auto_brake_one.wav"
+  ],
+  "no": 146
+ },
+ {
+  "text": "Auto brake two",
+  "kind": "cevap",
+  "files": [
+   "a_auto_brake_two.wav"
+  ],
+  "no": 147
+ },
+ {
+  "text": "Auto brake three",
+  "kind": "cevap",
+  "files": [
+   "a_auto_brake_three.wav"
+  ],
+  "no": 148
+ },
+ {
+  "text": "Armed",
+  "kind": "cevap",
+  "files": [
+   "a_armed.wav"
+  ],
+  "no": 149
+ },
+ {
+  "text": "Flaps thirty",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_thirty.wav"
+  ],
+  "no": 150
+ },
+ {
+  "text": "Flaps forty",
+  "kind": "cevap",
+  "files": [
+   "a_flaps_forty.wav"
+  ],
+  "no": 151
+ },
+ {
+  "text": "Standby",
+  "kind": "cevap",
+  "files": [
+   "a_standby.wav"
+  ],
+  "no": 152
+ },
+ {
+  "text": "Please confirm.",
+  "kind": "sistem",
+  "files": [
+   "sys.please_confirm.wav"
+  ],
+  "no": 153
+ },
+ {
+  "text": "Negative. Please check.",
+  "kind": "sistem",
+  "files": [
+   "sys.check_again.wav"
+  ],
+  "no": 154
+ },
+ {
+  "text": "Checklist finished, with items skipped.",
+  "kind": "sistem",
+  "files": [
+   "sys.complete_with_skips.wav"
+  ],
+  "no": 155
+ },
+ {
+  "text": "End of checklist. Read only, not verified.",
+  "kind": "sistem",
+  "files": [
+   "sys.read_complete.wav"
+  ],
+  "no": 156
+ },
+ {
+  "text": "Holding.",
+  "kind": "sistem",
+  "files": [
+   "sys.holding.wav"
+  ],
+  "no": 157
+ },
+ {
+  "text": "Resuming.",
+  "kind": "sistem",
+  "files": [
+   "sys.resuming.wav"
+  ],
+  "no": 158
+ },
+ {
+  "text": "Skipped.",
+  "kind": "sistem",
+  "files": [
+   "sys.item_skipped.wav"
+  ],
+  "no": 159
+ },
+ {
+  "text": "One item has changed.",
+  "kind": "sistem",
+  "files": [
+   "sys.item_changed.wav"
+  ],
+  "no": 160
+ },
+ {
+  "text": "Cockpit preparation checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_cockpit_preparation.ready.wav"
+  ],
+  "no": 161
+ },
+ {
+  "text": "Before start checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_before_start.ready.wav"
+  ],
+  "no": 162
+ },
+ {
+  "text": "After start checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_after_start.ready.wav"
+  ],
+  "no": 163
+ },
+ {
+  "text": "Taxi checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_taxi.ready.wav"
+  ],
+  "no": 164
+ },
+ {
+  "text": "Departure change checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_departure_change.ready.wav"
+  ],
+  "no": 165
+ },
+ {
+  "text": "Line up checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_line_up.ready.wav"
+  ],
+  "no": 166
+ },
+ {
+  "text": "Approach checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_approach.ready.wav"
+  ],
+  "no": 167
+ },
+ {
+  "text": "Landing checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_landing.ready.wav"
+  ],
+  "no": 168
+ },
+ {
+  "text": "After landing checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_after_landing.ready.wav"
+  ],
+  "no": 169
+ },
+ {
+  "text": "Parking checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_parking.ready.wav"
+  ],
+  "no": 170
+ },
+ {
+  "text": "Securing the aircraft checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_securing.ready.wav"
+  ],
+  "no": 171
+ },
+ {
+  "text": "Before takeoff checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_before_takeoff.ready.wav"
+  ],
+  "no": 172
+ },
+ {
+  "text": "Preflight checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_preflight.ready.wav"
+  ],
+  "no": 173
+ },
+ {
+  "text": "Before taxi checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_before_taxi.ready.wav"
+  ],
+  "no": 174
+ },
+ {
+  "text": "After takeoff checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_after_takeoff.ready.wav"
+  ],
+  "no": 175
+ },
+ {
+  "text": "Descent checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_descent.ready.wav"
+  ],
+  "no": 176
+ },
+ {
+  "text": "Shutdown checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_shutdown.ready.wav"
+  ],
+  "no": 177
+ },
+ {
+  "text": "Secure checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_secure.ready.wav"
+  ],
+  "no": 178
+ },
+ {
+  "text": "Electrical power down checklist ready.",
+  "kind": "sistem",
+  "files": [
+   "list_electrical_power_down.ready.wav"
+  ],
+  "no": 179
+ },
+ {
+  "text": "Cockpit preparation checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_cockpit_preparation.complete.wav"
+  ],
+  "no": 180
+ },
+ {
+  "text": "Before start checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_before_start.complete.wav"
+  ],
+  "no": 181
+ },
+ {
+  "text": "After start checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_after_start.complete.wav"
+  ],
+  "no": 182
+ },
+ {
+  "text": "Taxi checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_taxi.complete.wav"
+  ],
+  "no": 183
+ },
+ {
+  "text": "Departure change checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_departure_change.complete.wav"
+  ],
+  "no": 184
+ },
+ {
+  "text": "Line up checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_line_up.complete.wav"
+  ],
+  "no": 185
+ },
+ {
+  "text": "Approach checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_approach.complete.wav"
+  ],
+  "no": 186
+ },
+ {
+  "text": "Landing checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_landing.complete.wav"
+  ],
+  "no": 187
+ },
+ {
+  "text": "After landing checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_after_landing.complete.wav"
+  ],
+  "no": 188
+ },
+ {
+  "text": "Parking checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_parking.complete.wav"
+  ],
+  "no": 189
+ },
+ {
+  "text": "Securing the aircraft checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_securing.complete.wav"
+  ],
+  "no": 190
+ },
+ {
+  "text": "Before takeoff checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_before_takeoff.complete.wav"
+  ],
+  "no": 191
+ },
+ {
+  "text": "Preflight checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_preflight.complete.wav"
+  ],
+  "no": 192
+ },
+ {
+  "text": "Before taxi checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_before_taxi.complete.wav"
+  ],
+  "no": 193
+ },
+ {
+  "text": "After takeoff checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_after_takeoff.complete.wav"
+  ],
+  "no": 194
+ },
+ {
+  "text": "Descent checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_descent.complete.wav"
+  ],
+  "no": 195
+ },
+ {
+  "text": "Shutdown checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_shutdown.complete.wav"
+  ],
+  "no": 196
+ },
+ {
+  "text": "Secure checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_secure.complete.wav"
+  ],
+  "no": 197
+ },
+ {
+  "text": "Electrical power down checklist complete.",
+  "kind": "sistem",
+  "files": [
+   "list_electrical_power_down.complete.wav"
+  ],
+  "no": 198
+ },
+ {
+  "text": "Up",
+  "kind": "cevap",
+  "files": [
+   "a_up.wav"
+  ],
+  "no": 199
+ }
+]

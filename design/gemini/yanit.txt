@@ -1,0 +1,200 @@
+=== FILE: logo.svg ===
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%">
+  <!-- Cockpit Instrument Glass Bezel -->
+  <rect width="256" height="256" rx="56" fill="#0A0E17"/>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="none" stroke="#1E293B" stroke-width="4"/>
+  
+  <!-- HUD Circular Reticle (Segmented Ring) -->
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#1E293B" stroke-width="6" stroke-dasharray="24 16"/>
+
+  <!-- Checklist Lines (Avionics Data Rows) -->
+  <line x1="52" y1="78" x2="128" y2="78" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+  <line x1="52" y1="118" x2="102" y2="118" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Climbing Aircraft Vector Checkmark -->
+  <path d="M56 150 L102 196 L208 76" 
+        fill="none" 
+        stroke="#00E5FF" 
+        stroke-width="26" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+
+  <!-- Swept-Wing Supersonic Jet Chevron at Ascent Tip -->
+  <polygon points="212,50 230,86 196,74" fill="#00E5FF"/>
+</svg>
+```
+
+=== FILE: wordmark.svg ===
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 96" width="100%" height="100%">
+  <!-- Icon Mark (Integrated 64x64) -->
+  <g transform="translate(16, 16)">
+    <rect width="64" height="64" rx="16" fill="#0A0E17"/>
+    <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#1E293B" stroke-width="2"/>
+    <line x1="14" y1="20" x2="32" y2="20" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="14" y1="30" x2="26" y2="30" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M15 38 L26 49 L51 19" fill="none" stroke="#00E5FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="52,13 56,22 48,19" fill="#00E5FF"/>
+  </g>
+
+  <!-- Typography: CheckerenList -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <!-- "Checkeren" in Solid White Avionics Sans -->
+    <text x="96" y="54" font-size="34" font-weight="700" letter-spacing="-0.5" fill="#F8FAFC">Checkeren</text>
+    
+    <!-- "List" in Electric Aviation Cyan -->
+    <text x="278" y="54" font-size="34" font-weight="800" letter-spacing="-0.5" fill="#00E5FF">List</text>
+    
+    <!-- Cockpit Sub-label Indicator -->
+    <text x="98" y="72" font-size="9.5" font-weight="600" letter-spacing="3.5" fill="#64748B">VIRTUAL FLIGHT COPILOT</text>
+  </g>
+</svg>
+```
+
+=== FILE: icons.svg ===
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <!-- Microphone Active -->
+  <symbol id="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="2" width="6" height="11" rx="3"/>
+    <path d="M5 10a7 7 0 0 0 14 0"/>
+    <line x1="12" y1="17" x2="12" y2="21"/>
+    <line x1="8" y1="21" x2="16" y2="21"/>
+  </symbol>
+
+  <!-- Microphone Muted / Off -->
+  <symbol id="mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="2" y1="2" x2="22" y2="22"/>
+    <path d="M18.89 13.23A7.12 7.12 0 0 0 19 10"/>
+    <path d="M5 10a7 7 0 0 0 10.79 5.86"/>
+    <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
+    <path d="M9 9v1a3 3 0 0 0 3 3"/>
+    <line x1="12" y1="17" x2="12" y2="21"/>
+    <line x1="8" y1="21" x2="16" y2="21"/>
+  </symbol>
+
+  <!-- Telemetry Automated Check -->
+  <symbol id="check-telemetry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 12 4 4 7-7"/>
+    <path d="M17 7a5 5 0 0 1 0 7"/>
+    <path d="M20 4a9 9 0 0 1 0 13"/>
+  </symbol>
+
+  <!-- Pilot Manual Verbal Confirmation Check -->
+  <symbol id="check-pilot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="8" cy="7" r="4"/>
+    <polyline points="15 11 18 14 23 9"/>
+  </symbol>
+
+  <!-- Copilot Spoken / Read Item Check -->
+  <symbol id="check-read" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    <polyline points="8 10 11 13 16 8"/>
+  </symbol>
+
+  <!-- Skip Current Item -->
+  <symbol id="skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="5 4 15 12 5 20 5 4"/>
+    <line x1="19" y1="5" x2="19" y2="19"/>
+  </symbol>
+
+  <!-- Undo Previous Step -->
+  <symbol id="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 7 3 13 9 13"/>
+    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+  </symbol>
+
+  <!-- Repeat / Challenge Callout -->
+  <symbol id="repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="17 1 21 5 17 9"/>
+    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+    <polyline points="7 23 3 19 7 15"/>
+    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+  </symbol>
+
+  <!-- Pause Speech Engine -->
+  <symbol id="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="4" width="4" height="16" rx="1"/>
+    <rect x="14" y="4" width="4" height="16" rx="1"/>
+  </symbol>
+
+  <!-- Play / Resume Checklist -->
+  <symbol id="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="6 4 20 12 6 20 6 4"/>
+  </symbol>
+
+  <!-- Next Checklist Item -->
+  <symbol id="next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/>
+    <polyline points="12 5 19 12 12 19"/>
+  </symbol>
+
+  <!-- Window Always-on-Top Pin -->
+  <symbol id="pin-on-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="17" x2="12" y2="22"/>
+    <path d="M5 17h14v-2l-3-3V5h1V3H7v2h1v7l-3 3v2z"/>
+  </symbol>
+</svg>
+```
+
+=== FILE: tokens.json ===
+```json
+{
+  "night": {
+    "bg": "#0B0F17",
+    "surface": "#131B28",
+    "surfaceAlt": "#1B273A",
+    "border": "#283952",
+    "text": "#F1F5F9",
+    "textDim": "#94A3B8",
+    "accent": "#00D2FF",
+    "ok": "#00E676",
+    "warn": "#FFB300",
+    "danger": "#FF3838",
+    "activeRowBg": "#16334A"
+  },
+  "day": {
+    "bg": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "surfaceAlt": "#EEF2F6",
+    "border": "#CBD5E1",
+    "text": "#0F172A",
+    "textDim": "#475569",
+    "accent": "#0284C7",
+    "ok": "#15803D",
+    "warn": "#B45309",
+    "danger": "#DC2626",
+    "activeRowBg": "#E0F2FE"
+  }
+}
+```
+
+=== FILE: layout.md ===
+```markdown
+# CheckerenList Arayüz Spesifikasyonu
+
+Kokpitte tek bakışta algılanabilen, yüksek kontrastlı Windows arayüzü.
+
+## 1. Ana Pencere
+- **Üst Bar (Durum & Telemetri):** 
+  - Sol: Bağlı simülatör rozeti (MSFS, X-Plane; yeşil/amber bağlantı noktası) ve tespit edilen hava aracı (ör. `A320neo`, `C172`).
+  - Orta: Aktif kontrol listesi seçici sekmesi (ör. `Before Taxi`, `Approach`).
+  - Sağ: Mikrofon durumu rozeti (Dinliyor: yanıp sönen camgöbeği halka; Sessiz/PTT: turuncu ikon) ve `pin-on-top` butonu.
+- **Odak Alanı (Hero Callout Box):**
+  - **Mevcut Madde (Challenge):** 28px kalın fontla okunan ana sistem (ör. `FLAPS`).
+  - **Beklenen Yanıt (Response):** 32px vurgulu yeşil/camgöbeği metin (ör. `T.O. CONFIG / SET 1+F`).
+  - **Doğrulama İndikatörü:** Maddenin telemetri ile mi otomatik, yoksa sesli pilot onayıyla mı geçileceğini gösteren dinamik simge.
+- **Liste Akışı (Checklist Table):**
+  - Tamamlanan maddeler soluklaşır ve solunda yeşil onay işareti belirir.
+  - Aktif satır `activeRowBg` rengi ve solundaki neon dikey şeritle vurgulanır.
+- **Alt Bar (Hızlı Kontroller):**
+  - `Repeat`, `Undo`, `Skip`, `Play/Pause`, `Next` düğmeleri; dokunmatik veya eldivenli kullanıma uygun geniş (44x44px) tıklama alanları.
+
+## 2. Always-On-Top Mini Panel
+Uçuş esnasında tek ekranda kokpit görüşünü engellemeyen 320x96px boyutunda kompakt HUD şeridi:
+- Sol: Canlı mikrofon durum göstergesi ve ses dalgası.
+- Orta: Tek satırda büyük puntolu aktif madde ve beklenen yanıt (`BEACON ... ON`).
+- Sağ: Telemetri eşleşme durumu (otomatik yeşil tik) ve sonraki maddeye manuel geçiş/atlama butonları.
+```

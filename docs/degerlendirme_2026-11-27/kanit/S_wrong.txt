@@ -1,0 +1,150 @@
+=== S1 WRONG CONTROL POSITION, every item with a cockpit rule (Fenix), mode Auto
+
+-- cockpit_preparation/seat_belts  paper: "Seat belts? On"  rules: verify [a32x.seatBelts eq 1]
+
+-- cockpit_preparation/adirs  paper: "ADIRS? Nav"  rules: verify [a32x.adirs1 eq 1 AND a32x.adirs2 eq 1 AND a32x.adirs3 eq 1]
+
+-- before_start/park_brake  paper: "Parking brake? Checked"  rules: option Set [a32x.parkBrake eq 1] ; option Released [a32x.parkBrake eq 0]
+
+-- before_start/beacon  paper: "Beacon? On"  rules: verify [a32x.beacon eq 1]
+
+-- taxi/flaps_setting  paper: "Flaps setting? Checked"  rules: option Config one plus F [a32x.flaps eq 1] ; option Config two [a32x.flaps eq 2] ; option Config three [a32x.flaps eq 3]
+
+-- taxi/radar_on  paper: "Radar and predictive windshear system? On"  rules: verify [a32x.radar ne 1]
+
+-- taxi/eng_mode_taxi  paper: "Engine mode selector? Checked"  rules: option Normal [a32x.engMode eq 1] ; option Ignition start [a32x.engMode eq 2]
+
+-- departure_change/flaps_setting_change  paper: "Flaps setting? Checked"  rules: option Config one plus F [a32x.flaps eq 1] ; option Config two [a32x.flaps eq 2] ; option Config three [a32x.flaps eq 3]
+
+-- line_up/tcas  paper: "TCAS? Checked"  rules: option T A R A [a32x.tcas eq 2] ; option T A [a32x.tcas eq 1]
+
+-- approach/seat_belts_app  paper: "Seat belts? On"  rules: verify [a32x.seatBelts eq 1]
+
+-- approach/eng_mode_app  paper: "Engine mode selector? Checked"  rules: option Normal [a32x.engMode eq 1] ; option Ignition start [a32x.engMode eq 2]
+
+-- landing/ecam_ldg  paper: "ECAM memo? Landing no blue"  rules: guard(warn only) [a32x.gearLever eq 1 AND std.gearExtended gt 0.98]
+
+-- after_landing/radar_off  paper: "Radar and predictive windshear system? Off"  rules: verify [a32x.radar eq 1]
+
+-- parking/park_brk_chocks  paper: "Parking brake or chocks? Set"  rules: verify [a32x.parkBrake eq 1]
+
+-- parking/engines_off  paper: "Engines? Off"  rules: verify [eng1Running eq 0 AND eng2Running eq 0]
+
+-- parking/wing_lights  paper: "Wing lights? Off"  rules: verify [a32x.wingLight eq 0]
+
+-- securing/emer_exit  paper: "Emergency exit light? Off"  rules: verify [a32x.emerExit eq 0]
+
+-- securing/batteries  paper: "Batteries? Off"  rules: verify [a32x.bat1 eq 0 AND a32x.bat2 eq 0]
+
+### trusted mapping (pilot has pressed 'works correctly' in Signal test), variable seen non-zero earlier
+seat belts (approach) | a32x.seatBelts=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Seat belts?
+      pilot answers "On": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+seat belts (approach) | a32x.seatBelts=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='On' | said by app: Seat belts? / On / Minimum?
+beacon | a32x.beacon=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Beacon?
+      pilot answers "On": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+beacon | a32x.beacon=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='On' | said by app: Beacon? / On / Checklist finished, with items skipped.
+wing lights must be OFF | a32x.wingLight=1 | trusted=True | after 10 s without pilot input: Pending | said by app: Wing lights?
+      pilot answers "Off": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+wing lights must be OFF | a32x.wingLight=0 | trusted=True | after 10 s without pilot input: Verified answer spoken='Off' | said by app: Wing lights? / Off / Fuel pumps?
+radar must be OFF after landing (1=off) | a32x.radar=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Radar and predictive windshear system?
+      pilot answers "Off": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+radar must be OFF after landing (1=off) | a32x.radar=2 | trusted=True | after 10 s without pilot input: Pending | said by app: Radar and predictive windshear system?
+      pilot answers "Off": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+radar must be OFF after landing (1=off) | a32x.radar=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='Off' | said by app: Radar and predictive windshear system? / Off / After landing checklist complete.
+park brake (parking list) | a32x.parkBrake=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Parking brake or chocks?
+      pilot answers "Set": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+park brake (parking list) | a32x.parkBrake=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='Set' | said by app: Parking brake or chocks? / Set / Engines? / Off / Wing lights?
+park brake (before start, two answers) | a32x.parkBrake=0 | trusted=True | after 10 s without pilot input: Verified answer spoken='Released' | said by app: Parking brake? / Released / Takeoff speeds and thrust?
+park brake (before start, two answers) | a32x.parkBrake=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='Set' | said by app: Parking brake? / Set / Takeoff speeds and thrust?
+TCAS line-up (0 stby,1 TA,2 TA/RA) | a32x.tcas=0 | trusted=True | after 10 s without pilot input: Pending | said by app: TCAS?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=False => Pending mismatchFlag=False
+TCAS line-up (0 stby,1 TA,2 TA/RA) | a32x.tcas=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='T A' | said by app: TCAS? / T A / Packs one and two?
+TCAS line-up (0 stby,1 TA,2 TA/RA) | a32x.tcas=2 | trusted=True | after 10 s without pilot input: Verified answer spoken='T A R A' | said by app: TCAS? / T A R A / Packs one and two?
+takeoff flaps (0 up,1,2,3,4 full) | a32x.flaps=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Flaps setting?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=False => Pending mismatchFlag=False
+takeoff flaps (0 up,1,2,3,4 full) | a32x.flaps=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='Config one plus F' | said by app: Flaps setting? / Config one plus F / Radar and predictive windshear system?
+takeoff flaps (0 up,1,2,3,4 full) | a32x.flaps=2 | trusted=True | after 10 s without pilot input: Verified answer spoken='Config two' | said by app: Flaps setting? / Config two / Radar and predictive windshear system?
+takeoff flaps (0 up,1,2,3,4 full) | a32x.flaps=3 | trusted=True | after 10 s without pilot input: Verified answer spoken='Config three' | said by app: Flaps setting? / Config three / Radar and predictive windshear system?
+takeoff flaps (0 up,1,2,3,4 full) | a32x.flaps=4 | trusted=True | after 10 s without pilot input: Pending | said by app: Flaps setting?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=False => Pending mismatchFlag=False
+approach auto brake (0 off,1 low,2 med,3 max) | a32x.autoBrake=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Auto brake?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=False
+approach auto brake (0 off,1 low,2 med,3 max) | a32x.autoBrake=1 | trusted=True | after 10 s without pilot input: Pending | said by app: Auto brake?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=False
+approach auto brake (0 off,1 low,2 med,3 max) | a32x.autoBrake=2 | trusted=True | after 10 s without pilot input: Pending | said by app: Auto brake?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=False
+approach auto brake (0 off,1 low,2 med,3 max) | a32x.autoBrake=3 | trusted=True | after 10 s without pilot input: Pending | said by app: Auto brake?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=False
+approach engine mode selector (0 crank,1 norm,2 ign) | a32x.engMode=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Engine mode selector?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=False => Pending mismatchFlag=False
+approach engine mode selector (0 crank,1 norm,2 ign) | a32x.engMode=1 | trusted=True | after 10 s without pilot input: Verified answer spoken='Normal' | said by app: Engine mode selector? / Normal / Checklist finished, with items skipped.
+approach engine mode selector (0 crank,1 norm,2 ign) | a32x.engMode=2 | trusted=True | after 10 s without pilot input: Verified answer spoken='Ignition start' | said by app: Engine mode selector? / Ignition start / Checklist finished, with items skipped.
+landing gear memo, gear lever UP | a32x.gearLever=0 | trusted=True | after 10 s without pilot input: Pending | said by app: ECAM memo?
+      pilot answers "landing no blue": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=True
+landing gear memo, gear lever UP | a32x.gearLever=1 | trusted=True | after 10 s without pilot input: Pending | said by app: ECAM memo?
+      pilot answers "landing no blue": voice#1 accepted=True, voice#2 accepted=False, then key accepted=False => PilotVoice mismatchFlag=False
+
+### NOT trusted (fresh install: no mapping confirmed). This is the default state of this version.
+beacon | a32x.beacon=0 | trusted=False | after 10 s without pilot input: Pending | said by app: Beacon? / Please confirm.
+      pilot answers "On": voice#1 accepted=False, voice#2 accepted=True, then key accepted=False => PilotVoice mismatchFlag=True
+beacon | a32x.beacon=1 | trusted=False | after 10 s without pilot input: Pending | said by app: Beacon? / Please confirm.
+      pilot answers "On": voice#1 accepted=True, voice#2 accepted=False, then key accepted=False => PilotVoice mismatchFlag=False
+wing lights must be OFF | a32x.wingLight=1 | trusted=False | after 10 s without pilot input: Pending | said by app: Wing lights? / Please confirm.
+      pilot answers "Off": voice#1 accepted=False, voice#2 accepted=True, then key accepted=False => PilotVoice mismatchFlag=True
+wing lights must be OFF | a32x.wingLight=0 | trusted=False | after 10 s without pilot input: Pending | said by app: Wing lights? / Please confirm.
+      pilot answers "Off": voice#1 accepted=True, voice#2 accepted=False, then key accepted=False => PilotVoice mismatchFlag=False
+approach auto brake | a32x.autoBrake=0 | trusted=False | after 10 s without pilot input: Pending | said by app: Auto brake?
+      pilot answers "Checked": voice#1 accepted=False, voice#2 accepted=False, then key accepted=True => PilotManual mismatchFlag=False
+
+### add-on variable that has never been non-zero since loading (L:var existence rule), trusted
+beacon never switched on | a32x.beacon=0 | trusted=True | after 10 s without pilot input: Pending | said by app: Beacon? / Please confirm.
+      pilot answers "On": voice#1 accepted=False, voice#2 accepted=True, then key accepted=False => PilotVoice mismatchFlag=True
+
+### data problems on a trusted item (beacon OFF in cockpit, last app value ON or OFF)
+disconnected, value=1: auto -> Pending | voice 'on' #1=False #2=False => Pending mismatchFlag=False | said: 
+disconnected, value=0: auto -> Pending | voice 'on' #1=False #2=False => Pending mismatchFlag=False | said: 
+stale (frozen values), value=1: auto -> Pending | voice 'on' #1=True #2=False => PilotVoice mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+stale (frozen values), value=0: auto -> Pending | voice 'on' #1=True #2=False => PilotVoice mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+signal missing, value=1: auto -> Pending | voice 'on' #1=True #2=False => PilotVoice mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+signal missing, value=0: auto -> Pending | voice 'on' #1=True #2=False => PilotVoice mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+paused, value=1: auto -> Pending | voice 'on' #1=False #2=False => Pending mismatchFlag=False | said: 
+paused, value=0: auto -> Pending | voice 'on' #1=False #2=False => Pending mismatchFlag=False | said: 
+sim rate 4x, value=1: auto -> Pending | voice 'on' #1=True #2=False => PilotVoice mismatchFlag=False | said: Beacon? / Please confirm. / Checklist finished, with items skipped.
+sim rate 4x, value=0: auto -> Pending | voice 'on' #1=False #2=True => PilotVoice mismatchFlag=True | said: Beacon? / Please confirm. / Negative. Please check. / Checklist finished, with items skipped.
+
+### cockpit changed after the item was closed (trusted): 1) before the list ends 2) after the list ends
+changed before end: state=Running current=wing_lights said: Wing lights? / Off / Fuel pumps? / One item has changed. / Wing lights?
+
+### second profile: PMDG 737 and iFly MAX, every cockpit rule, wrong value with trusted mapping
+pmdg-737 preflight/park_brake 'Parking brake? Set' auto=yes verify[b737.parkBrake eq 1] 
+pmdg-737 before_start/passenger_signs 'Passenger signs? On' auto=no, warn only guard[b737.signs eq 1] 
+pmdg-737 before_start/anti_collision_on 'Anti collision light? On' auto=yes verify[b737.beacon eq 1] 
+pmdg-737 after_takeoff/flaps_up 'Flaps? Up no lights' auto=no, warn only guard[b737.flaps eq 0] 
+pmdg-737 landing/gear_down 'Landing gear? Down' auto=yes verify[b737.gearLever eq 1 AND std.gearExtended gt 0.98] 
+pmdg-737 shutdown/park_brake_shutdown 'Parking brake? Set' auto=yes verify[b737.parkBrake eq 1] 
+pmdg-737 shutdown/signs_off 'Passenger signs? Off' auto=no, warn only guard[b737.signs eq 0] 
+pmdg-737 shutdown/landing_lights_off 'All landing lights? Off' auto=no, warn only guard[b737.landingLight eq 0] 
+pmdg-737 shutdown/anti_collision_off 'Anti collision light? Off' auto=yes verify[b737.beacon eq 0] 
+ifly-737max preflight/park_brake 'Parking brake? Set' auto=yes verify[b737.parkBrake eq 1] 
+ifly-737max before_start/passenger_signs 'Passenger signs? On' auto=no, warn only guard[b737.signs eq 1] 
+ifly-737max before_start/anti_collision_on 'Anti collision light? On' auto=yes verify[b737.beacon eq 1] 
+ifly-737max before_taxi/autobrake_rto 'Autobrake? R T O' auto=yes verify[b737.autoBrake eq 0] 
+ifly-737max after_takeoff/flaps_up 'Flaps? Up no lights' auto=no, warn only guard[b737.flaps eq 0] 
+ifly-737max descent/autobrake_landing 'Autobrake? Checked' auto=yes Auto brake one[b737.autoBrake eq 20] Auto brake two[b737.autoBrake eq 30] Auto brake three[b737.autoBrake eq 40] Max[b737.autoBrake eq 50]
+ifly-737max landing/gear_down 'Landing gear? Down' auto=yes verify[b737.gearLever eq 1 AND std.gearExtended gt 0.98] 
+ifly-737max shutdown/park_brake_shutdown 'Parking brake? Set' auto=yes verify[b737.parkBrake eq 1] 
+ifly-737max shutdown/signs_off 'Passenger signs? Off' auto=no, warn only guard[b737.signs eq 0] 
+ifly-737max shutdown/irs_shutdown 'IRSs? Checked' auto=yes Nav[b737.irs1 eq 20 AND b737.irs2 eq 20] Off[b737.irs1 eq 0 AND b737.irs2 eq 0]
+ifly-737max shutdown/landing_lights_off 'All landing lights? Off' auto=no, warn only guard[b737.landingLight eq 0] 
+ifly-737max shutdown/anti_collision_off 'Anti collision light? Off' auto=yes verify[b737.beacon eq 0] 
+ifly-737max secure/irs_off 'IRSs? Off' auto=yes verify[b737.irs1 eq 0 AND b737.irs2 eq 0] 
+matched profile: pmdg-737
+PMDG preflight/park_brake wrong value 0: auto -> Pending ; after correcting -> Verified
+PMDG before_start/anti_collision_on wrong value 0: auto -> Pending ; after correcting -> Verified
+PMDG shutdown/park_brake_shutdown wrong value 0: auto -> Pending ; after correcting -> Verified
+PMDG shutdown/anti_collision_off wrong value 1: auto -> Pending ; after correcting -> Verified
+
+### other modes with trusted wrong beacon
+Manual: no input -> Pending | key #1=False key #2=True => PilotManual mismatchFlag=True | said: Beacon? / Negative. Please check. / Checklist finished, with items skipped.
+Voice: no input -> Pending | key #1=False key #2=True => PilotManual mismatchFlag=True | said: Beacon? / Negative. Please check. / Checklist finished, with items skipped.
+ReadOnly: no input -> ReadAloud | said: Beacon? / On / Checklist finished, with items skipped.

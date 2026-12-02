@@ -1,0 +1,875 @@
+{
+  "source": "Airbus A350 MFD C/L MENU Elektronik Checklist akışı (kurulu iniBuilds A350 v1.2.8 FMC_CHECKLIST_PAGE Airbus 2021 SOP dizilimiyle birebir uyumlu).",
+  "signalContract": {
+    "a350.parkBrake": "1 = set, 0 = released",
+    "a350.covers": "0 = removed, 1 = installed",
+    "a350.chocks": "1 = set",
+    "a350.slidesArmed": "1 = armed",
+    "a350.beacon": "1 = on",
+    "a350.seatBelts": "1 = on, 0 = off",
+    "a350.adirs1": "1 = NAV, 0 = OFF (adirs2, adirs3 aynı)",
+    "a350.flaps": "0 = 0, 1 = 1/1+F, 2 = 2, 3 = 3, 4 = FULL",
+    "a350.spoilersArmed": "1 = ARMED, 0 = DISARMED",
+    "a350.autobrakeArmed": "1 = ARMED (RTO / BRK MED / BTV)",
+    "a350.radar": "1 = SYS 1/2 ON, 0 = OFF",
+    "a350.toConfig": "1 = T.O CONFIG basıldı",
+    "a350.gearLever": "1 = DOWN, 0 = UP",
+    "a350.wingLight": "1 = ON, 0 = OFF",
+    "a350.landingLights": "1 = ON, 0 = OFF",
+    "a350.apuBleed": "1 = ON, 0 = OFF",
+    "a350.apuMaster": "1 = ON, 0 = OFF",
+    "a350.pack1": "1 = ON, 0 = OFF (pack2 aynı)",
+    "a350.fuelPumpInnerL": "1 = ON, 0 = OFF (fuelPumpInnerR aynı)",
+    "a350.oxygenCrew": "1 = ON, 0 = OFF",
+    "a350.emerExit": "0 = OFF, 1 = ARM, 2 = ON",
+    "a350.bat1": "1 = ON, 0 = OFF (bat2, batEmer1, batEmer2 aynı)",
+    "a350.eclMenu1": "1 = MFD C/L MENU açık",
+    "std.gearExtended": "0..1"
+  },
+  "electronicChecklist": {
+    "openSignals": [
+      "a350.eclMenu1",
+      "a350.eclMenu2",
+      "a350.kccuCl1",
+      "a350.kccuCl2",
+      "a350.ecamCl1",
+      "a350.ecamCl2"
+    ],
+    "order": [
+      "cockpit_preparation",
+      "before_start",
+      "after_start",
+      "taxi",
+      "departure_change",
+      "line_up",
+      "approach",
+      "landing",
+      "parking",
+      "securing"
+    ]
+  },
+  "checklists": [
+    {
+      "id": "cockpit_preparation",
+      "title": "Cockpit preparation",
+      "titleTr": "Kokpit hazırlığı",
+      "audioId": "list_cockpit_preparation",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": ["Parked"],
+        "holdSeconds": 120,
+        "expiresOn": ["Taxi", "Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing", "AfterLanding"],
+        "autoStart": true,
+        "onChange": true,
+        "when": { "signal": "a350.seatBelts", "op": "eq", "value": 1 },
+        "flowPhrases": ["departure briefing completed", "departure briefing complete"],
+        "flowPhases": ["Parked"]
+      },
+      "items": [
+        {
+          "id": "gear_pins",
+          "challenge": "Gear pins and covers?",
+          "response": "Removed",
+          "challengeAudio": "q_gear_pins_and_covers",
+          "responseAudio": "a_removed",
+          "accept": ["removed", "on board", "stowed"],
+          "verify": { "signal": "a350.covers", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "fuel_quantity",
+          "challenge": "Fuel quantity?",
+          "response": "Checked",
+          "challengeAudio": "q_fuel_quantity",
+          "responseAudio": "a_checked",
+          "accept": ["checked", "checked balanced"],
+          "note": "MFD C/L MENU: ____ KG CHECKED (pilot kutucuğu)."
+        },
+        {
+          "id": "seat_belts",
+          "challenge": "Seat belts?",
+          "response": "On",
+          "challengeAudio": "q_seat_belts",
+          "responseAudio": "a_on",
+          "accept": ["on", "seat belts on"],
+          "verify": { "signal": "a350.seatBelts", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "adirs",
+          "challenge": "ADIRS?",
+          "response": "Nav",
+          "challengeAudio": "q_adirs",
+          "responseAudio": "a_nav",
+          "accept": ["nav", "navigation"],
+          "verify": {
+            "all": [
+              { "signal": "a350.adirs1", "op": "eq", "value": 1 },
+              { "signal": "a350.adirs2", "op": "eq", "value": 1 },
+              { "signal": "a350.adirs3", "op": "eq", "value": 1 }
+            ]
+          }
+        },
+        {
+          "id": "baro_ref",
+          "challenge": "Baro ref?",
+          "response": "Checked",
+          "challengeAudio": "q_baro_ref",
+          "responseAudio": "a_checked",
+          "accept": ["set", "set and cross checked", "cross checked", "q n h set"],
+          "note": "MFD C/L MENU: BARO REF ____ (BOTH) SET (pilot kutucuğu)."
+        }
+      ]
+    },
+    {
+      "id": "before_start",
+      "title": "Before start",
+      "titleTr": "Motor çalıştırma öncesi",
+      "audioId": "list_before_start",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": ["Parked", "Pushback", "EngineStart"],
+        "holdSeconds": 2,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing"],
+        "autoStart": true,
+        "onChange": true,
+        "when": { "signal": "a350.beacon", "op": "eq", "value": 1 }
+      },
+      "items": [
+        {
+          "id": "park_brake",
+          "challenge": "Parking brake?",
+          "response": "Checked",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Set",
+              "responseAudio": "a_set",
+              "accept": ["on", "parking brake on"],
+              "when": { "signal": "a350.parkBrake", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "Released",
+              "responseAudio": "a_released",
+              "accept": ["off", "parking brake off"],
+              "when": { "signal": "a350.parkBrake", "op": "eq", "value": 0 }
+            }
+          ]
+        },
+        {
+          "id": "to_speeds",
+          "challenge": "Takeoff speeds and thrust?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds_and_thrust",
+          "responseAudio": "a_checked",
+          "accept": ["set"],
+          "note": "MFD C/L MENU: T.O SPEEDS & THRUST ____ (BOTH) SET (pilot kutucuğu)."
+        },
+        {
+          "id": "slides",
+          "challenge": "Slides?",
+          "response": "Armed",
+          "challengeAudio": "q_slides",
+          "responseAudio": "a_armed",
+          "accept": ["armed", "closed and armed"],
+          "verify": { "signal": "a350.slidesArmed", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "beacon",
+          "challenge": "Beacon?",
+          "response": "On",
+          "challengeAudio": "q_beacon",
+          "responseAudio": "a_on",
+          "accept": ["on", "beacon on"],
+          "verify": { "signal": "a350.beacon", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "nws_disc",
+          "challenge": "Nose wheel steering disconnect memo?",
+          "response": "Checked",
+          "challengeAudio": "q_nws_disconnect_memo",
+          "responseAudio": "a_checked",
+          "accept": ["checked", "as required", "not applicable"],
+          "note": "MFD C/L MENU: pushback varsa NWS DISC MEMO kontrol edilir."
+        }
+      ]
+    },
+    {
+      "id": "after_start",
+      "title": "After start",
+      "titleTr": "Motor çalıştırma sonrası",
+      "audioId": "list_after_start",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": ["EngineStart", "Pushback", "Taxi"],
+        "holdSeconds": 4,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing", "AfterLanding"],
+        "autoStart": true,
+        "whenOptional": true,
+        "onChange": true,
+        "when": { "signal": "a350.apuBleed", "op": "eq", "value": 0 },
+        "requires": {
+          "all": [
+            { "signal": "eng1Running", "op": "eq", "value": 1 },
+            { "signal": "eng2Running", "op": "eq", "value": 1 }
+          ]
+        },
+        "flowPhrases": ["hand signal received"],
+        "flowPhases": ["EngineStart", "Pushback", "Taxi"]
+      },
+      "items": [
+        {
+          "id": "anti_ice",
+          "challenge": "Anti ice?",
+          "response": "Checked",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": ["all off"]
+            },
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": ["engine anti ice on"]
+            }
+          ]
+        },
+        {
+          "id": "flight_controls",
+          "challenge": "Flight controls?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_controls",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "note": "MFD C/L MENU: FLIGHT CONTROLS CHECK (BOTH) (pilot kutucuğu)."
+        },
+        {
+          "id": "pitch_trim",
+          "challenge": "Pitch trim?",
+          "response": "Checked",
+          "challengeAudio": "q_pitch_trim",
+          "responseAudio": "a_checked",
+          "accept": ["set"]
+        },
+        {
+          "id": "rudder_trim",
+          "challenge": "Rudder trim?",
+          "response": "Neutral",
+          "challengeAudio": "q_rudder_trim",
+          "responseAudio": "a_neutral",
+          "accept": ["neutral", "zero"]
+        },
+        {
+          "id": "ground_clearance",
+          "challenge": "Ground clearance?",
+          "response": "Received",
+          "challengeAudio": "q_ground_clearance",
+          "responseAudio": "a_received",
+          "accept": ["received", "clear"],
+          "note": "MFD C/L MENU: GROUND CLEARANCE RECEIVED (pilot kutucuğu)."
+        }
+      ]
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi",
+      "titleTr": "Taksi",
+      "audioId": "list_taxi",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": ["Taxi"],
+        "holdSeconds": 45,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing", "AfterLanding"],
+        "autoStart": true,
+        "whenOptional": true,
+        "onChange": true,
+        "when": { "signal": "a350.toConfig", "op": "eq", "value": 1 },
+        "holdWithoutWhen": 120,
+        "flowPhrases": ["cabin report received"],
+        "flowPhases": ["EngineStart", "Pushback", "Taxi"]
+      },
+      "items": [
+        {
+          "id": "flaps_setting",
+          "challenge": "Flaps setting?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps_setting",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Config one",
+              "responseAudio": "a_config_one",
+              "accept": ["conf one", "flap one", "flaps one"],
+              "when": { "signal": "a350.flaps", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "Config one plus F",
+              "responseAudio": "a_config_one_plus_f",
+              "accept": ["conf one plus f", "one plus f"]
+            },
+            {
+              "response": "Config two",
+              "responseAudio": "a_config_two",
+              "accept": ["conf two", "flap two", "flaps two"],
+              "when": { "signal": "a350.flaps", "op": "eq", "value": 2 }
+            },
+            {
+              "response": "Config three",
+              "responseAudio": "a_config_three",
+              "accept": ["conf three", "flap three", "flaps three"],
+              "when": { "signal": "a350.flaps", "op": "eq", "value": 3 }
+            }
+          ],
+          "note": "MFD C/L MENU: FLAPS SETTING CONF ____ (BOTH) SET (pilot kutucuğu)."
+        },
+        {
+          "id": "radar_on",
+          "challenge": "Radar and predictive windshear system?",
+          "response": "On",
+          "challengeAudio": "q_radar",
+          "responseAudio": "a_on",
+          "accept": ["on", "radar on"],
+          "verify": { "signal": "a350.radar", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "gnd_spoilers_to",
+          "challenge": "Ground spoilers?",
+          "response": "Armed",
+          "challengeAudio": "q_ground_spoilers",
+          "responseAudio": "a_armed",
+          "accept": ["armed", "arm"],
+          "verify": { "signal": "a350.spoilersArmed", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "autobrake_to",
+          "challenge": "Autobrake?",
+          "response": "R T O",
+          "challengeAudio": "q_autobrake",
+          "responseAudio": "a_r_t_o",
+          "accept": ["rto", "r t o"],
+          "verify": { "signal": "a350.autobrakeArmed", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "to_config",
+          "challenge": "Takeoff config?",
+          "response": "Normal",
+          "challengeAudio": "q_takeoff_config",
+          "responseAudio": "a_normal",
+          "accept": ["normal", "tested", "checked"]
+        }
+      ]
+    },
+    {
+      "id": "departure_change",
+      "title": "Departure change",
+      "titleTr": "Kalkış değişikliği (elle)",
+      "audioId": "list_departure_change",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": [],
+        "holdSeconds": 2,
+        "expiresOn": [],
+        "autoStart": false
+      },
+      "items": [
+        {
+          "id": "rwy_sid",
+          "challenge": "Runway and SID?",
+          "response": "Checked",
+          "challengeAudio": "q_runway_and_sid",
+          "responseAudio": "a_checked",
+          "accept": ["set"]
+        },
+        {
+          "id": "flaps_setting_change",
+          "challenge": "Flaps setting?",
+          "response": "Checked",
+          "challengeAudio": "q_flaps_setting",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Config one",
+              "responseAudio": "a_config_one",
+              "accept": ["conf one", "flap one", "flaps one"],
+              "when": { "signal": "a350.flaps", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "Config one plus F",
+              "responseAudio": "a_config_one_plus_f",
+              "accept": ["conf one plus f", "one plus f"]
+            },
+            {
+              "response": "Config two",
+              "responseAudio": "a_config_two",
+              "accept": ["conf two", "flap two", "flaps two"],
+              "when": { "signal": "a350.flaps", "op": "eq", "value": 2 }
+            },
+            {
+              "response": "Config three",
+              "responseAudio": "a_config_three",
+              "accept": ["conf three", "flap three", "flaps three"],
+              "when": { "signal": "a350.flaps", "op": "eq", "value": 3 }
+            }
+          ]
+        },
+        {
+          "id": "to_speeds_change",
+          "challenge": "Takeoff speeds and thrust?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds_and_thrust",
+          "responseAudio": "a_checked",
+          "accept": ["set"]
+        },
+        {
+          "id": "fcu_alt",
+          "challenge": "FCU altitude?",
+          "response": "Checked",
+          "challengeAudio": "q_fcu_altitude",
+          "responseAudio": "a_checked",
+          "accept": ["set"]
+        }
+      ]
+    },
+    {
+      "id": "line_up",
+      "title": "Line up",
+      "titleTr": "Pist başı",
+      "audioId": "list_line_up",
+      "eclManualItems": true,
+      "trigger": {
+        "readFirst": ["taxi"],
+        "phases": ["Taxi"],
+        "holdSeconds": 2,
+        "expiresOn": ["Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing"],
+        "autoStart": true,
+        "onChange": true,
+        "when": {
+          "any": [
+            { "signal": "a350.landingLights", "op": "eq", "value": 1 },
+            { "signal": "std.strobe", "op": "eq", "value": 1 }
+          ]
+        },
+        "flowPhrases": ["line up flow completed", "line up flow complete"],
+        "flowPhases": ["Taxi"]
+      },
+      "items": [
+        {
+          "id": "cabin_lineup",
+          "challenge": "Cabin?",
+          "response": "Ready",
+          "challengeAudio": "q_cabin",
+          "responseAudio": "a_ready",
+          "accept": ["ready", "secured", "signaled"],
+          "note": "MFD C/L MENU: CABIN SECURED / SIGNALED."
+        },
+        {
+          "id": "to_runway",
+          "challenge": "Takeoff runway?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_runway",
+          "responseAudio": "a_checked",
+          "accept": ["confirmed"],
+          "note": "MFD C/L MENU: T.O RWY ____ (BOTH) CHECKED (pilot kutucuğu)."
+        },
+        {
+          "id": "packs",
+          "challenge": "Packs one and two?",
+          "response": "Checked",
+          "challengeAudio": "q_packs_one_and_two",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "On",
+              "responseAudio": "a_on",
+              "accept": ["packs on", "both on"],
+              "when": {
+                "all": [
+                  { "signal": "a350.pack1", "op": "eq", "value": 1 },
+                  { "signal": "a350.pack2", "op": "eq", "value": 1 }
+                ]
+              }
+            },
+            {
+              "response": "Off",
+              "responseAudio": "a_off",
+              "accept": ["packs off", "both off"],
+              "when": {
+                "all": [
+                  { "signal": "a350.pack1", "op": "eq", "value": 0 },
+                  { "signal": "a350.pack2", "op": "eq", "value": 0 }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "title": "Approach",
+      "titleTr": "Yaklaşma",
+      "audioId": "list_approach",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": ["Descent", "Approach"],
+        "holdSeconds": 5,
+        "expiresOn": ["Landing", "AfterLanding"],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "when": { "signal": "agl", "op": "lt", "value": 10000 },
+        "flowPhrases": ["below ten thousand"],
+        "flowPhases": ["Descent", "Approach"]
+      },
+      "items": [
+        {
+          "id": "baro_ref_app",
+          "challenge": "Baro ref?",
+          "response": "Checked",
+          "challengeAudio": "q_baro_ref",
+          "responseAudio": "a_checked",
+          "accept": ["set", "set and cross checked", "cross checked", "q n h set"],
+          "note": "MFD C/L MENU: BARO REF ____ (BOTH) SET (pilot kutucuğu)."
+        },
+        {
+          "id": "seat_belts_app",
+          "challenge": "Seat belts?",
+          "response": "On",
+          "challengeAudio": "q_seat_belts",
+          "responseAudio": "a_on",
+          "accept": ["on", "seat belts on"],
+          "verify": { "signal": "a350.seatBelts", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "minimum",
+          "challenge": "Minimum?",
+          "response": "Checked",
+          "challengeAudio": "q_minimum",
+          "responseAudio": "a_checked",
+          "accept": ["set"],
+          "note": "MFD C/L MENU: MINIMUM ____ SET (pilot kutucuğu)."
+        },
+        {
+          "id": "rwy_cond",
+          "challenge": "Runway condition?",
+          "response": "Set",
+          "challengeAudio": "q_runway_condition",
+          "responseAudio": "a_set",
+          "accept": ["set", "checked", "dry", "wet"],
+          "note": "MFD C/L MENU: RWY COND ____ SET (ROW / ROP / BTV matrisi)."
+        },
+        {
+          "id": "auto_brake",
+          "challenge": "Auto brake?",
+          "response": "Checked",
+          "challengeAudio": "q_auto_brake",
+          "responseAudio": "a_checked",
+          "accept": [],
+          "options": [
+            {
+              "response": "Auto brake off",
+              "responseAudio": "a_auto_brake_off",
+              "accept": ["off", "manual braking"],
+              "when": { "signal": "a350.autobrakeArmed", "op": "eq", "value": 0 }
+            },
+            {
+              "response": "Medium",
+              "responseAudio": "a_medium",
+              "accept": ["brake medium", "auto brake medium"],
+              "when": { "signal": "a350.autobrakeArmed", "op": "eq", "value": 1 }
+            },
+            {
+              "response": "B T V",
+              "responseAudio": "a_b_t_v",
+              "accept": ["btv", "brake to vacate"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Landing",
+      "titleTr": "İniş",
+      "audioId": "list_landing",
+      "eclManualItems": false,
+      "trigger": {
+        "readFirst": ["approach"],
+        "phases": ["Climb", "Cruise", "Descent", "Approach", "Landing"],
+        "holdSeconds": 2,
+        "expiresOn": ["AfterLanding"],
+        "autoStart": true,
+        "rearmOnGoAround": true,
+        "onChange": true,
+        "when": {
+          "all": [
+            { "signal": "a350.gearLever", "op": "eq", "value": 1 },
+            { "signal": "a350.flaps", "op": "ge", "value": 3 }
+          ]
+        },
+        "flowPhrases": ["cabin report received"],
+        "flowPhases": ["Descent", "Approach", "Landing"]
+      },
+      "items": [
+        {
+          "id": "seat_belts_ldg",
+          "challenge": "Seat belts?",
+          "response": "On",
+          "challengeAudio": "q_seat_belts",
+          "responseAudio": "a_on",
+          "accept": ["on"],
+          "verify": { "signal": "a350.seatBelts", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "ldg_gear",
+          "challenge": "Landing gear?",
+          "response": "Down",
+          "challengeAudio": "q_landing_gear",
+          "responseAudio": "a_down",
+          "accept": ["down", "gear down"],
+          "verify": {
+            "all": [
+              { "signal": "a350.gearLever", "op": "eq", "value": 1 },
+              { "signal": "std.gearExtended", "op": "gt", "value": 0.98 }
+            ]
+          }
+        },
+        {
+          "id": "gnd_spoilers_ldg",
+          "challenge": "Ground spoilers?",
+          "response": "Armed",
+          "challengeAudio": "q_ground_spoilers",
+          "responseAudio": "a_armed",
+          "accept": ["armed", "arm"],
+          "verify": { "signal": "a350.spoilersArmed", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "flaps_ldg",
+          "challenge": "Landing flaps?",
+          "response": "Set",
+          "challengeAudio": "q_flaps_landing",
+          "responseAudio": "a_set",
+          "accept": ["set", "landing", "full", "config three"],
+          "verify": { "signal": "a350.flaps", "op": "ge", "value": 3 }
+        }
+      ]
+    },
+    {
+      "id": "parking",
+      "title": "Parking",
+      "titleTr": "Park",
+      "audioId": "list_parking",
+      "eclManualItems": false,
+      "trigger": {
+        "requires": {
+          "all": [
+            { "signal": "eng1Running", "op": "eq", "value": 0 },
+            { "signal": "eng2Running", "op": "eq", "value": 0 }
+          ]
+        },
+        "phases": ["AfterLanding", "Parked"],
+        "holdSeconds": 3,
+        "expiresOn": [],
+        "autoStart": true,
+        "afterFlightOnly": true,
+        "onChange": true,
+        "when": {
+          "all": [
+            { "signal": "a350.parkBrake", "op": "eq", "value": 1 },
+            { "signal": "gs", "op": "lt", "value": 1 }
+          ]
+        },
+        "flowPhrases": ["parking flow completed", "parking flow complete"],
+        "flowPhases": ["AfterLanding", "Parked"],
+        "flowAfterFlight": true
+      },
+      "items": [
+        {
+          "id": "park_brk_chocks",
+          "challenge": "Parking brake or chocks?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake_or_chocks",
+          "responseAudio": "a_set",
+          "accept": ["set", "chocks"],
+          "verify": {
+            "any": [
+              { "signal": "a350.parkBrake", "op": "eq", "value": 1 },
+              { "signal": "a350.chocks", "op": "eq", "value": 1 }
+            ]
+          }
+        },
+        {
+          "id": "engines_off",
+          "challenge": "Engines?",
+          "response": "Off",
+          "challengeAudio": "q_engines",
+          "responseAudio": "a_off",
+          "accept": ["off", "engines off"],
+          "verify": {
+            "all": [
+              { "signal": "eng1Running", "op": "eq", "value": 0 },
+              { "signal": "eng2Running", "op": "eq", "value": 0 }
+            ]
+          }
+        },
+        {
+          "id": "wing_lights",
+          "challenge": "Wing lights?",
+          "response": "Off",
+          "challengeAudio": "q_wing_lights",
+          "responseAudio": "a_off",
+          "accept": ["off", "wing lights off"],
+          "verify": { "signal": "a350.wingLight", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "fuel_pumps",
+          "challenge": "Fuel pumps?",
+          "response": "Off",
+          "challengeAudio": "q_fuel_pumps",
+          "responseAudio": "a_off",
+          "accept": ["off", "pumps off", "fuel pumps off"],
+          "verify": {
+            "all": [
+              { "signal": "a350.fuelPumpInnerL", "op": "eq", "value": 0 },
+              { "signal": "a350.fuelPumpInnerR", "op": "eq", "value": 0 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "securing",
+      "title": "Securing the aircraft",
+      "titleTr": "Uçağı güvenceye alma",
+      "audioId": "list_securing",
+      "eclManualItems": true,
+      "trigger": {
+        "phases": ["AfterLanding", "Parked"],
+        "holdSeconds": 120,
+        "expiresOn": [],
+        "autoStart": true,
+        "whenOptional": true,
+        "afterChecklist": "parking",
+        "afterCompleted": true,
+        "when": {
+          "any": [
+            { "signal": "a350.bat1", "op": "eq", "value": 1 },
+            { "signal": "a350.bat2", "op": "eq", "value": 1 }
+          ]
+        },
+        "flowPhrases": ["last passenger left"],
+        "flowPhases": ["AfterLanding", "Parked"],
+        "flowAfterFlight": true
+      },
+      "items": [
+        {
+          "id": "park_brake_sec",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": ["set", "on"],
+          "verify": { "signal": "a350.parkBrake", "op": "eq", "value": 1 }
+        },
+        {
+          "id": "adirs_off",
+          "challenge": "ADIRS?",
+          "response": "Off",
+          "challengeAudio": "q_adirs",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": {
+            "all": [
+              { "signal": "a350.adirs1", "op": "eq", "value": 0 },
+              { "signal": "a350.adirs2", "op": "eq", "value": 0 },
+              { "signal": "a350.adirs3", "op": "eq", "value": 0 }
+            ]
+          }
+        },
+        {
+          "id": "oxygen",
+          "challenge": "Oxygen?",
+          "response": "Off",
+          "challengeAudio": "q_oxygen",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "a350.oxygenCrew", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "ext_lights",
+          "challenge": "Exterior lighting?",
+          "response": "Off",
+          "challengeAudio": "q_exterior_lighting",
+          "responseAudio": "a_off",
+          "accept": ["off"]
+        },
+        {
+          "id": "apu_bleed",
+          "challenge": "APU bleed?",
+          "response": "Off",
+          "challengeAudio": "q_apu_bleed",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "a350.apuBleed", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "apu_off",
+          "challenge": "APU switch?",
+          "response": "Off",
+          "challengeAudio": "q_apu_switch",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "a350.apuMaster", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "emer_exit",
+          "challenge": "Emergency exit light?",
+          "response": "Off",
+          "challengeAudio": "q_emergency_exit_light",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "a350.emerExit", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "signs_off",
+          "challenge": "Passenger signs?",
+          "response": "Off",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_off",
+          "accept": ["off"],
+          "verify": { "signal": "a350.seatBelts", "op": "eq", "value": 0 }
+        },
+        {
+          "id": "efbs",
+          "challenge": "EFBs?",
+          "response": "Off",
+          "challengeAudio": "q_efbs",
+          "responseAudio": "a_off",
+          "accept": ["off", "switched off"]
+        },
+        {
+          "id": "batteries",
+          "challenge": "Batteries?",
+          "response": "Off",
+          "challengeAudio": "q_batteries",
+          "responseAudio": "a_off",
+          "accept": ["off", "batteries off"],
+          "verify": {
+            "all": [
+              { "signal": "a350.bat1", "op": "eq", "value": 0 },
+              { "signal": "a350.bat2", "op": "eq", "value": 0 },
+              { "signal": "a350.batEmer1", "op": "eq", "value": 0 },
+              { "signal": "a350.batEmer2", "op": "eq", "value": 0 }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

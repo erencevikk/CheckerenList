@@ -1,0 +1,388 @@
+{
+  "name": "Fenix A320 sıkıştırılmış uçuş (örnek veri)",
+  "description": "Park, motor çalıştırma, taksi, kalkış, tırmanış, seyir, alçalma, yaklaşma, iniş, pistten çıkış ve park.",
+  "sim": "msfs2020",
+  "aircraft": {
+    "title": "FenixA320 ÖRNEK",
+    "path": "SimObjects\\Airplanes\\FNX_32X\\presets\\fnx\\FNX_320_IAE_SL\\config\\aircraft.cfg"
+  },
+  "initial": {
+    "onGround": 1,
+    "gs": 0,
+    "ias": 0,
+    "vs": 0,
+    "agl": 0,
+    "alt": 300,
+    "lat": 40.0,
+    "lon": 29.0,
+    "eng1Running": 0,
+    "eng2Running": 0,
+    "std.pushbackState": 3,
+    "std.gearExtended": 1,
+    "a32x.parkBrake": 1,
+    "a32x.beacon": 0,
+    "a32x.seatBelts": 0,
+    "a32x.flaps": 0,
+    "a32x.gearLever": 1,
+    "a32x.noseLight": 0,
+    "a32x.engMode": 1,
+    "a32x.adirs1": 0,
+    "a32x.adirs2": 0,
+    "a32x.adirs3": 0,
+    "a32x.radar": 1,
+    "a32x.pws": 0,
+    "a32x.tcas": 0,
+    "a32x.wingLight": 0,
+    "a32x.emerExit": 0,
+    "a32x.bat1": 1,
+    "a32x.bat2": 1,
+    "a32x.apuBleed": 0,
+    "a32x.landingL": 0,
+    "a32x.landingR": 0
+  },
+  "steps": [
+    {
+      "t": 5,
+      "set": {
+        "a32x.seatBelts": 1,
+        "a32x.adirs1": 1,
+        "a32x.adirs2": 1,
+        "a32x.adirs3": 1
+      }
+    },
+    {
+      "t": 26,
+      "label": "Beacon",
+      "set": {
+        "a32x.beacon": 1
+      }
+    },
+    {
+      "t": 28,
+      "label": "APU bleed ON",
+      "set": {
+        "a32x.apuBleed": 1
+      }
+    },
+    {
+      "t": 30,
+      "label": "Motorlar",
+      "set": {
+        "eng1Running": 1,
+        "eng2Running": 1,
+        "a32x.flaps": 2
+      }
+    },
+    {
+      "t": 48,
+      "label": "APU bleed OFF",
+      "set": {
+        "a32x.apuBleed": 0
+      }
+    },
+    {
+      "t": 66,
+      "set": {
+        "a32x.radar": 2,
+        "a32x.pws": 1
+      }
+    },
+    {
+      "t": 70,
+      "label": "Taksi",
+      "set": {
+        "a32x.parkBrake": 0
+      }
+    },
+    {
+      "t": 80,
+      "set": {
+        "gs": 15
+      },
+      "ramp": [
+        "gs"
+      ]
+    },
+    {
+      "t": 110,
+      "set": {
+        "gs": 15
+      }
+    },
+    {
+      "t": 120,
+      "label": "Pist başı",
+      "set": {
+        "gs": 0,
+        "a32x.noseLight": 2
+      },
+      "ramp": [
+        "gs"
+      ]
+    },
+    {
+      "t": 135,
+      "label": "Landing light açıldı",
+      "set": {
+        "a32x.landingL": 1,
+        "a32x.landingR": 1,
+        "a32x.tcas": 2
+      }
+    },
+    {
+      "t": 160,
+      "label": "Kalkış koşusu",
+      "set": {
+        "gs": 0
+      }
+    },
+    {
+      "t": 190,
+      "set": {
+        "gs": 150,
+        "ias": 150
+      },
+      "ramp": [
+        "gs",
+        "ias"
+      ]
+    },
+    {
+      "t": 191,
+      "label": "Havalandı",
+      "set": {
+        "onGround": 0,
+        "vs": 2500,
+        "agl": 40
+      }
+    },
+    {
+      "t": 200,
+      "set": {
+        "agl": 400,
+        "alt": 700,
+        "gs": 170
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs"
+      ]
+    },
+    {
+      "t": 201,
+      "set": {
+        "a32x.gearLever": 0,
+        "std.gearExtended": 0
+      }
+    },
+    {
+      "t": 240,
+      "label": "Tırmanış",
+      "set": {
+        "agl": 2400,
+        "alt": 2700,
+        "gs": 230
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs"
+      ]
+    },
+    {
+      "t": 245,
+      "set": {
+        "a32x.flaps": 0
+      }
+    },
+    {
+      "t": 400,
+      "set": {
+        "agl": 23700,
+        "alt": 24000,
+        "gs": 420
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs"
+      ]
+    },
+    {
+      "t": 401,
+      "label": "Seyir",
+      "set": {
+        "vs": 0
+      }
+    },
+    {
+      "t": 560,
+      "set": {
+        "agl": 23700,
+        "alt": 24000
+      }
+    },
+    {
+      "t": 561,
+      "label": "Alçalma",
+      "set": {
+        "vs": -2000,
+        "a32x.seatBelts": 1
+      }
+    },
+    {
+      "t": 760,
+      "set": {
+        "agl": 5000,
+        "alt": 5300,
+        "gs": 260
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs"
+      ]
+    },
+    {
+      "t": 761,
+      "set": {
+        "vs": -900
+      }
+    },
+    {
+      "t": 900,
+      "label": "Yaklaşma",
+      "set": {
+        "agl": 2700,
+        "alt": 3000,
+        "gs": 190,
+        "a32x.flaps": 2
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs"
+      ]
+    },
+    {
+      "t": 940,
+      "set": {
+        "agl": 2000,
+        "alt": 2300,
+        "gs": 160,
+        "a32x.gearLever": 1,
+        "std.gearExtended": 1,
+        "a32x.flaps": 4
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs"
+      ]
+    },
+    {
+      "t": 941,
+      "set": {
+        "vs": -750
+      }
+    },
+    {
+      "t": 1090,
+      "set": {
+        "agl": 30,
+        "alt": 330,
+        "gs": 140,
+        "ias": 138
+      },
+      "ramp": [
+        "agl",
+        "alt",
+        "gs",
+        "ias"
+      ]
+    },
+    {
+      "t": 1094,
+      "label": "Teker koydu",
+      "set": {
+        "onGround": 1,
+        "agl": 0,
+        "alt": 300,
+        "vs": 0
+      }
+    },
+    {
+      "t": 1130,
+      "set": {
+        "gs": 20,
+        "ias": 20
+      },
+      "ramp": [
+        "gs",
+        "ias"
+      ]
+    },
+    {
+      "t": 1150,
+      "label": "Pistten çıkış",
+      "set": {
+        "gs": 18,
+        "a32x.flaps": 0,
+        "a32x.noseLight": 1
+      }
+    },
+    {
+      "t": 1151,
+      "set": {
+        "a32x.radar": 1,
+        "a32x.pws": 0,
+        "a32x.landingL": 0,
+        "a32x.landingR": 0
+      }
+    },
+    {
+      "t": 1220,
+      "set": {
+        "gs": 15
+      }
+    },
+    {
+      "t": 1230,
+      "label": "Park",
+      "set": {
+        "gs": 0
+      },
+      "ramp": [
+        "gs"
+      ]
+    },
+    {
+      "t": 1232,
+      "set": {
+        "a32x.parkBrake": 1,
+        "eng1Running": 0,
+        "eng2Running": 0
+      }
+    },
+    {
+      "t": 1240,
+      "set": {
+        "a32x.beacon": 0,
+        "a32x.seatBelts": 0
+      }
+    },
+    {
+      "t": 1300,
+      "label": "Bataryalar kapatıldı",
+      "set": {
+        "a32x.bat1": 0,
+        "a32x.bat2": 0
+      }
+    },
+    {
+      "t": 1340,
+      "set": {}
+    }
+  ]
+}

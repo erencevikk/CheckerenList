@@ -1,0 +1,159 @@
+{
+  "name": "Fenix A320 yer akışı (örnek veri)",
+  "description": "Park yerinde cold & dark: briefing cümlesi (Cockpit preparation), beacon (Before start), APU bleed off (After start), kabin raporu cümlesi (Taxi), landing light (Line up).",
+  "sim": "msfs2024",
+  "aircraft": {
+    "title": "FenixA320 ÖRNEK",
+    "path": "SimObjects\\Airplanes\\FNX_32X\\presets\\fnx\\FNX_320_CFM_SL\\config\\aircraft.cfg"
+  },
+  "initial": {
+    "onGround": 1,
+    "gs": 0,
+    "ias": 0,
+    "vs": 0,
+    "agl": 0,
+    "alt": 300,
+    "lat": 40.0,
+    "lon": 29.0,
+    "eng1Running": 0,
+    "eng2Running": 0,
+    "std.pushbackState": 3,
+    "std.gearExtended": 1,
+    "a32x.parkBrake": 1,
+    "a32x.beacon": 0,
+    "a32x.seatBelts": 0,
+    "a32x.flaps": 0,
+    "a32x.gearLever": 1,
+    "a32x.noseLight": 0,
+    "a32x.engMode": 1,
+    "a32x.adirs1": 0,
+    "a32x.adirs2": 0,
+    "a32x.adirs3": 0,
+    "a32x.radar": 1,
+    "a32x.pws": 0,
+    "a32x.tcas": 0,
+    "a32x.wingLight": 0,
+    "a32x.emerExit": 0,
+    "a32x.bat1": 1,
+    "a32x.bat2": 1,
+    "a32x.apuBleed": 0,
+    "a32x.landingL": 0,
+    "a32x.landingR": 0
+  },
+  "steps": [
+    {
+      "t": 5,
+      "label": "Seat belts ON: briefing sonrası “departure briefing completed” ile Cockpit preparation açılır",
+      "set": {
+        "a32x.adirs1": 1,
+        "a32x.adirs2": 1,
+        "a32x.adirs3": 1,
+        "a32x.seatBelts": 1
+      }
+    },
+    {
+      "t": 45,
+      "label": "Kokpit hazırlığı sürüyor",
+      "set": {}
+    },
+    {
+      "t": 60,
+      "label": "Beacon açıldı: Before start hazır olmalı",
+      "set": {
+        "a32x.beacon": 1
+      }
+    },
+    {
+      "t": 78,
+      "label": "APU bleed ON",
+      "set": {
+        "a32x.apuBleed": 1
+      }
+    },
+    {
+      "t": 90,
+      "label": "Motorlar çalıştı",
+      "set": {
+        "eng1Running": 1,
+        "eng2Running": 1
+      }
+    },
+    {
+      "t": 100,
+      "label": "Flap 2",
+      "set": {
+        "a32x.flaps": 2,
+        "a32x.radar": 2,
+        "a32x.pws": 1
+      }
+    },
+    {
+      "t": 115,
+      "label": "APU bleed OFF: After start başlamalı",
+      "set": {
+        "a32x.apuBleed": 0
+      }
+    },
+    {
+      "t": 140,
+      "label": "Park freni bırakıldı",
+      "set": {
+        "a32x.parkBrake": 0
+      }
+    },
+    {
+      "t": 141,
+      "label": "Taksi",
+      "set": {
+        "gs": 0
+      }
+    },
+    {
+      "t": 150,
+      "set": {
+        "gs": 15,
+        "lat": 40.001
+      },
+      "ramp": [
+        "gs",
+        "lat"
+      ]
+    },
+    {
+      "t": 170,
+      "set": {
+        "gs": 15,
+        "lat": 40.004
+      },
+      "ramp": [
+        "lat"
+      ]
+    },
+    {
+      "t": 180,
+      "label": "Pist başı",
+      "set": {
+        "gs": 0,
+        "lat": 40.005,
+        "a32x.noseLight": 2,
+        "a32x.tcas": 2
+      },
+      "ramp": [
+        "gs",
+        "lat"
+      ]
+    },
+    {
+      "t": 200,
+      "label": "Landing light açıldı: Line up başlamalı",
+      "set": {
+        "a32x.landingL": 1,
+        "a32x.landingR": 1
+      }
+    },
+    {
+      "t": 300,
+      "set": {}
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "id": "pmdg-737",
+  "version": "1.1",
+  "name": "PMDG 737 (600/700/800/900)",
+  "developer": "PMDG",
+  "variant": "737 NG",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Window heat, APU anahtarı, fasten belts, IRS, auto brake ve iniş takımı PMDG'nin veri yayınından okunur: PMDG'nin work klasöründeki 737_Options.ini dosyasında [SDK] bölümünde EnableDataBroadcast=1 yazılı olmalı (uygulama bu dosyaya dokunmaz). Yayın yoksa bu bilgiler okunmaz ve pilot onayında kalır. Diğer değerler standart SimVar'dır.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "PMDG 737-"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "PMDG 737-"
+      ],
+      "score": 70
+    }
+  ],
+  "signals": {
+    "b737.windowHeat1": {
+      "label": "Window heat 1 (PMDG)",
+      "msfs": {
+        "var": "PMDG:windowHeat1",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data). Standart SimVar bu uçakta değişmedi (29.11.2026 canlı kayıt).",
+      "verifiedOn": []
+    },
+    "b737.windowHeat2": {
+      "label": "Window heat 2 (PMDG)",
+      "msfs": {
+        "var": "PMDG:windowHeat2",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data). Standart SimVar bu uçakta değişmedi (29.11.2026 canlı kayıt).",
+      "verifiedOn": []
+    },
+    "b737.windowHeat3": {
+      "label": "Window heat 3 (PMDG)",
+      "msfs": {
+        "var": "PMDG:windowHeat3",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data). Standart SimVar bu uçakta değişmedi (29.11.2026 canlı kayıt).",
+      "verifiedOn": []
+    },
+    "b737.windowHeat4": {
+      "label": "Window heat 4 (PMDG)",
+      "msfs": {
+        "var": "PMDG:windowHeat4",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data). Standart SimVar bu uçakta değişmedi (29.11.2026 canlı kayıt).",
+      "verifiedOn": []
+    },
+    "b737.apuSwitch": {
+      "label": "APU anahtarı (PMDG: 0 OFF, 1 ON, 2 START)",
+      "msfs": {
+        "var": "PMDG:apuSelector",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data). Standart SimVar bu uçakta değişmedi (29.11.2026 canlı kayıt).",
+      "verifiedOn": []
+    },
+    "b737.apuRpm": {
+      "label": "APU devri",
+      "msfs": {
+        "var": "APU PCT RPM",
+        "unit": "percent"
+      },
+      "evidence": "MSFS 2024 SDK standart SimVar'ı. Bu eklentide canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.parkBrake": {
+      "label": "Park freni (standart)",
+      "msfs": {
+        "var": "BRAKE PARKING POSITION",
+        "unit": "position"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.beacon": {
+      "label": "Anti collision (standart beacon)",
+      "msfs": {
+        "var": "LIGHT BEACON",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.signs": {
+      "label": "Fasten belts anahtarı (PMDG; AUTO okunmaz)",
+      "msfs": {
+        "var": "PMDG:fastenBelts",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data). Standart SimVar bu uçakta değişmedi (29.11.2026 canlı kayıt).",
+      "verifiedOn": []
+    },
+    "b737.flaps": {
+      "label": "Flap kademesi (standart)",
+      "msfs": {
+        "var": "FLAPS HANDLE INDEX",
+        "unit": "number"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.gearLever": {
+      "label": "İniş takımı kolu (standart)",
+      "msfs": {
+        "var": "GEAR HANDLE POSITION",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "b737.irs1": {
+      "label": "IRS 1 seçici (PMDG: 0 OFF, 10 ALIGN, 20 NAV, 30 ATT)",
+      "msfs": {
+        "var": "PMDG:irs1",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data).",
+      "verifiedOn": []
+    },
+    "b737.irs2": {
+      "label": "IRS 2 seçici (PMDG: 0 OFF, 10 ALIGN, 20 NAV, 30 ATT)",
+      "msfs": {
+        "var": "PMDG:irs2",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data).",
+      "verifiedOn": []
+    },
+    "b737.autoBrake": {
+      "label": "Auto brake (PMDG: 0 RTO, 10 OFF, 20-40 = 1-3, 50 MAX)",
+      "msfs": {
+        "var": "PMDG:autobrake",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını (PMDG SDK, PMDG_NG3_Data).",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "İniş takımı üç yeşil (PMDG)",
+      "msfs": {
+        "var": "PMDG:gearDown",
+        "unit": "number"
+      },
+      "evidence": "PMDG veri yayını. Standart GEAR TOTAL PCT EXTENDED (percent over 100) takım aşağıdayken 0,01 okundu (29.11.2026).",
+      "verifiedOn": []
+    },
+    "b737.landingLight": {
+      "label": "Landing light (standart)",
+      "msfs": {
+        "var": "LIGHT LANDING",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:1",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "msfs": {
+        "var": "GENERAL ENG COMBUSTION:2",
+        "unit": "Bool"
+      },
+      "evidence": "SimVar adı MSFS 2024 SDK belgesinde var; bu uçakta canlı simde doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "b737.json",
+  "checklists": []
+}

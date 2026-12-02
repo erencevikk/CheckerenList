@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "toliss-a321-xp12",
+  "version": "1.0",
+  "name": "ToLiss A319 / A320 / A321 (X-Plane 12)",
+  "developer": "ToLiss",
+  "variant": "A319, A320, A321",
+  "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
+  "notes": "Yalnız standart DataRef'ler. ToLiss'e özel AirbusFBW DataRef'leri canlı listeden doğrulanana kadar eklenmedi.",
+  "match": [
+    {
+      "sims": [
+        "xplane12"
+      ],
+      "pathContains": [
+        "ToLiss"
+      ],
+      "icao": [
+        "A318",
+        "A319",
+        "A320",
+        "A321",
+        "A19N",
+        "A20N",
+        "A21N"
+      ],
+      "score": 90
+    }
+  ],
+  "signals": {
+    "a32x.parkBrake": {
+      "label": "Park freni",
+      "xplane": {
+        "dataref": "sim/flightmodel/controls/parkbrake",
+        "scale": 1
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.beacon": {
+      "label": "Beacon",
+      "xplane": {
+        "dataref": "sim/cockpit2/switches/beacon_on",
+        "scale": 1
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.flaps": {
+      "label": "Flap (0-4'e ölçeklenir)",
+      "xplane": {
+        "dataref": "sim/cockpit2/controls/flap_handle_deploy_ratio",
+        "scale": 4
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "a32x.gearLever": {
+      "label": "Takım kolu",
+      "xplane": {
+        "dataref": "sim/cockpit2/controls/gear_handle_down",
+        "scale": 1
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "std.gearExtended": {
+      "label": "Ön takım açıklığı",
+      "xplane": {
+        "dataref": "sim/flightmodel2/gear/deploy_ratio",
+        "scale": 1,
+        "index": 0
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng1Running": {
+      "label": "1. motor",
+      "xplane": {
+        "dataref": "sim/flightmodel/engine/ENGN_running",
+        "scale": 1,
+        "index": 0
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    },
+    "eng2Running": {
+      "label": "2. motor",
+      "xplane": {
+        "dataref": "sim/flightmodel/engine/ENGN_running",
+        "scale": 1,
+        "index": 1
+      },
+      "evidence": "Kurulu X-Plane DataRefs.txt içinde var; bu uçakta canlı doğrulanmadı.",
+      "verifiedOn": []
+    }
+  },
+  "checklistsFrom": "a32x.json",
+  "checklists": []
+}
