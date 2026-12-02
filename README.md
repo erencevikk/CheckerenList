@@ -10,7 +10,8 @@
 ![MSFS](https://img.shields.io/badge/MSFS-2020_%7C_2024-1E293B?style=for-the-badge)
 ![X-Plane](https://img.shields.io/badge/X--Plane-12-1E293B?style=for-the-badge)
 ![Çevrimdışı](https://img.shields.io/badge/internet-gerekmez-22C55E?style=for-the-badge)
-![Salt okunur](https://img.shields.io/badge/sim'e%20yazmaz-salt%20okunur-22C55E?style=for-the-badge)
+![Salt okunur](https://img.shields.io/badge/sim''e%20yazmaz-salt%20okunur-22C55E?style=for-the-badge)
+![Lisans](https://img.shields.io/badge/lisans-GPL--3.0-blue?style=for-the-badge)
 
 **[Hızlı başlangıç](#-hızlı-başlangıç) · [Özellikler](#-özellikler) · [Desteklenen uçaklar](#️-desteklenen-uçaklar) · [Sesli kullanım](#️-sesli-kullanım) · [Mimari](#️-mimari) · [Geliştirme](#️-geliştirme) · [Yol haritası](#️-yol-haritası)**
 
@@ -236,4 +237,6 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 
 ## Teşekkür ve lisans
 
-Geliştirici: **Eren Çevik**. Ses tanıma: [Vosk](https://alphacephei.com/vosk/) (Apache 2.0). Checklist içerikleri üçüncü taraf belgelere dayanır ve dağıtım için izin gerektirir. Kod için lisans henüz belirlenmedi.
+Geliştirici: **Eren Çevik**. Ses tanıma: [Vosk](https://alphacephei.com/vosk/) (Apache 2.0).
+
+Bu proje **[GNU GPL v3](LICENSE)** ile lisanslıdır. Kodu kullanabilir, değiştirebilir ve paylaşabilirsin. Değiştirilmiş hâlini dağıtırsan kaynak kodunu da aynı lisansla açman gerekir. ecordings/ altındaki ses kayıtları Eren Çevik'e aittir.
