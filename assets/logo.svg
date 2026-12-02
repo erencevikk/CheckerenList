@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%">
+  <!-- Cockpit Instrument Glass Bezel -->
+  <rect width="256" height="256" rx="56" fill="#0A0E17"/>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="none" stroke="#1E293B" stroke-width="4"/>
+  
+  <!-- HUD Circular Reticle (Segmented Ring) -->
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#1E293B" stroke-width="6" stroke-dasharray="24 16"/>
+
+  <!-- Checklist Lines (Avionics Data Rows) -->
+  <line x1="52" y1="78" x2="128" y2="78" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+  <line x1="52" y1="118" x2="102" y2="118" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Climbing Aircraft Vector Checkmark -->
+  <path d="M56 150 L102 196 L208 76" 
+        fill="none" 
+        stroke="#00E5FF" 
+        stroke-width="26" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+
+  <!-- Swept-Wing Supersonic Jet Chevron at Ascent Tip -->
+  <polygon points="212,50 230,86 196,74" fill="#00E5FF"/>
+</svg>

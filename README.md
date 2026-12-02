@@ -1,186 +1,237 @@
-# CheckerenList
+<div align="center">
 
-Sanal pilotun yanında oturan, uçağa özel checklisti doğru zamanda okuyan ücretsiz yardımcı pilot.
-Uçuş sırasında internet, hesap veya API anahtarı gerekmez. Simülatöre **hiçbir şey yazmaz**.
+<img src="assets/wordmark.svg" alt="CheckerenList" width="380">
 
-**Detaylı kılavuz:** [CheckerenList_Kilavuz.pdf](docs/CheckerenList_Kilavuz.pdf)
+### Sanal pilotun yanında oturan, uçağa özel checklisti doğru zamanda okuyan ücretsiz yardımcı pilot
 
-**0.6.9**, x64 SimConnect.dll dosyasını pakete ekler. Sağ üst checklist bildirimi ve mini panel seçilen monitörü hatırlar. Paket .NET 10 LTS çalışma zamanını, A320, A330, A350, 737 ve 777 profillerini ve 222 Eren ses kaydını içerir. Test sonuçları ve canlı uçuş kapsamı [uyumluluk matrisinde](docs/UYUMLULUK.md).
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.6.9-00E5FF?style=for-the-badge&labelColor=0A0E17)
+![Platform](https://img.shields.io/badge/Windows-x64-0A0E17?style=for-the-badge&logo=windows&logoColor=00E5FF)
+![.NET](https://img.shields.io/badge/.NET-10_LTS-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![MSFS](https://img.shields.io/badge/MSFS-2020_%7C_2024-1E293B?style=for-the-badge)
+![X-Plane](https://img.shields.io/badge/X--Plane-12-1E293B?style=for-the-badge)
+![Çevrimdışı](https://img.shields.io/badge/internet-gerekmez-22C55E?style=for-the-badge)
+![Salt okunur](https://img.shields.io/badge/sim'e%20yazmaz-salt%20okunur-22C55E?style=for-the-badge)
 
-Özel kuralları düzenlemek için **Ayarlar → Checklist profilleri → Özel profil düzenleyicisi** yolunu izle.
-Uçağı ve hazır zamanlamayı seç, profiline ad ver, istediğin checklistin kuralını düzenle ve **Kaydet ve etkinleştir**.
-Kuralda uçuş safhası, telemetri, bekleme, sıra ve sesli başlatma seçilebilir. Sesli başlatma için bas-konuş açık ve
-atanmış olmalı. Yalnız gecikmeyi düzenlemek, hazır akış komutlarını ve geçerli safhalarını korur. Canlı kontrol
-ön koşulu ve temastan sonra kalan süreyi gösterir. Örnek uçuşu **Uçuş kaydında dene** ile önizleyebilirsin.
-Kullanıcı profilleri yerel ayarlarda saklanır. **Tek motor taksiye izin ver** ayarı (varsayılan kapalı) açıldığında Airbus
-After start ve Boeing Before taxi tek çalışan motorla ilerleyebilir; **Yeni bacak** düğmesi iniş/park sonrasında bekleyen
-kapanış tekliflerini temizleyerek ikinci bacağı güç kesmeden hazırlar.
+**[Hızlı başlangıç](#-hızlı-başlangıç) · [Özellikler](#-özellikler) · [Desteklenen uçaklar](#️-desteklenen-uçaklar) · [Sesli kullanım](#️-sesli-kullanım) · [Mimari](#️-mimari) · [Geliştirme](#️-geliştirme) · [Yol haritası](#️-yol-haritası)**
 
-## Aç
-[CheckerenList-0.6.9.rar](release/CheckerenList-0.6.9.rar) arşivini tamamen çıkar.
-`CheckerenList-0.6.9\CheckerenList.exe` dosyasını çalıştır ve klasörün içeriğini birlikte tut.
+</div>
 
-Sim olmadan denemek için: **Örnek veri** sekmesi ▸ `fenix-yer-akisi` ▸ Başlat. Teklif çıkınca **Başlat**.
+---
 
-## Açılış, güncelleme, MSFS
-- Her açılışta geliştirici kartı çıkar. MSFS başlattığında küçük hâli sağ altta, odağı almadan 12 sn görünür ve
-  ana pencere küçültülmüş açılır.
-- Açılışta `github.com/erencevikk/CheckerenList` sürümleri denetlenir (yalnız bilgi; indirme yok). Depo henüz
-  yok, bu yüzden “yayımlanmış sürüm yok” yazar. Checklist akışı internete bağlı değildir.
-- **MSFS ile başlatma:** Ayarlar ▸ Başlangıç. Yalnız `CheckerenList` kaydı yönetilir, değişiklikten önce yedek alınır.
-- **MSFS bağlantısı** için paketli `SimConnect.dll` kullanılır. Daha önce başka bir yol seçtiysen **Ayarlar → Simülatör → Sonraki açılış seçimi** altında otomatik seçime dön ve CheckerenList'i yeniden başlat.
-- Eski bir kopya açılırsa (MSFS eskisini gösterse bile) bilinen en yeni kopya açılır; MSFS kaydı ona yönlendirilir.
-- Tuşlar klavyeden atanır; bas-konuş, telsiz PTT (sustur), Onayla ve Bekle ayrıca joystick/throttle düğmesine (128 düğmeye kadar) verilebilir.
+## Nedir?
 
-## Uçak tanıma
-Uçak klasöründen tanınır (boyama adı önemli değil): Fenix A319/A320/A321, PMDG 737/777, iFly 737 MAX 8/8200,
-FlyByWire A320neo/A380X, FSLabs A319/A320/A321neo, microsoft-a320neo/a321/a330, iniBuilds A350/A340/A300, A400M, Headwind A330neo,
-HorizonSim 787-9, ToLiss A321/A339, Laminar 737-800. Özel profiller: Fenix A320 ailesi, iniBuilds A320neo/A321, FlyByWire A32NX, FSLabs A321neo, ToLiss A321, iniBuilds A350-900/1000, PMDG 737 NG, iFly 737 MAX ve PMDG 777 ailesi. Diğerlerinde genel (yalnız pilot onaylı) checklist kendiliğinden seçilir.
+CheckerenList, simülatörde uçarken yanında oturan bir yardımcı pilot gibi çalışır. Uçuş evresini (park, pushback, taksi, kalkış, yaklaşma, iniş…) simülatörden okur ve uçağa özel checklisti **doğru anda** başlatır. Maddeyi sorar, **kokpitten okuduğu gerçek değerle** doğrular ve cevabı sesli söyler. Okuyamadığı maddede pilotun onayını bekler. Uçuş sırasında internet, hesap veya API anahtarı gerekmez.
 
-## Uçuş Kayıtları, İniş Karnesi, ATC Dinleme, Mobil Checklist ve SimBrief OFP
-- **Uçuş Kayıtları & İniş Karnesi (`Uçuş kayıtları` sekmesi):** SimConnect yüksek hızlı yaklaşma/teker koyma ölçümü ve pist geometrisi eşleşmesiyle 7 bileşenli `/100` iniş puanı (`Dikey hız`, `G`, `Touchdown bölgesi`, `Merkez hattı`, `Burun hizası`, `Yatış`, `Yunuslama`), son yaklaşma palye grafiği (`ft AGL` & `kt IAS`), GPS rota izi ve **Checklist Karnesi** üretir. `PilotPing` kayıtlarını tek tıkla salt-okunur içe aktarabilir ve CSV dışa aktarabilirsin.
-- **ATC otomatik dinleme (`Ayarlar → Telsiz / ATC otomatik dinleme`):** `vPilot`, `xPilot`, `TrackAudio`, `Altitude` (`PilotUI`), `BeyondATC`, `SayIntentions`, `FSHud` veya `Pilot2ATC` ses ürettiği anda açık checklisti sessizce bekletir; konuşma bitince kaldığı maddeden devam eder.
-- **Mobil Checklist (`📱 Mobil Checklist`):** Üst çubuktaki düğmeden açılan QR kodu aynı Wi-Fi ağındaki telefon veya tabletle okutarak canlı checklist ve kart ekranını dokunmatik olarak kullanabilirsin.
-- **SimBrief OFP (`Ayarlar → SimBrief OFP` veya üstteki `Pilot ID` düğmesi):** Şifre veya ek program gerekmeden rakam Pilot ID veya kullanıcı adını sıfırdan girebilirsin (yayın/ekran görüntüsü gizliliği için varsayılan olarak `••••••` şeklinde gizlenir). Açılışta, yeni uçuşta, `Yeni bacak` başlatıldığında ve her 10 dakikada bir son OFP'yi kendiliğinden yeniler; blok yakıt, kalkış flapı, `V1/VR/V2` ve geçiş irtifasını (`TA/TL`) kokpit telemetrisiyle karşılaştırır.
-- **PMDG SDK kontrolü:** PMDG 737 veya 777'de veri yayını kapalıysa **Otomatik Aç** ilgili ayarı `.bak` yedeğiyle etkinleştirir. A350 hatırlatıcısı MFD checklist menüsünün açılmasını izler. 777 ECL, SDK'nın bildirdiği liste tamamlanma durumunu da kullanır.
+> [!IMPORTANT]
+> Uygulama simülatöre **hiçbir şey yazmaz** (SimConnect olayı veya DataRef yazımı yok). Yalnız okur, yalnız simülasyon içindir. Gerçek uçuşta kullanılmaz.
 
-## Başlangıç
-Ana akış **park alanında cold & dark** içindir. **Pistte** başlarsan (motorların durumu ne olursa olsun) veya
-motorlar çalışırken başlarsan kalkış öncesi checklistler kendiliğinden gelmez; ilk gelen kalkıştan sonrakidir
-(737'de After takeoff; A320'de ayrı bir After takeoff listesi olmadığından Approach). İptal edilen kalkıştan sonra da
-gelmezler. Soldaki listeden istediğini elle başlatabilirsin. Pist bilgisi yalnız MSFS'ten okunur; X-Plane'de yalnız
-motor durumuna bakılır.
+<div align="center">
+<img src="docs/images/checklist.png" alt="Checklist ekranı: soru, beklenen cevap, telemetri doğrulaması" width="860">
+<br><sub>Checklist ekranı. Madde sorulur, telemetriyle doğrulanır, pilot onayı gereken maddeler açık kalır. (Örnek veri modunda alınmış, eski bir sürüme ait ekran görüntüsü.)</sub>
+</div>
 
-## Bildirim modu ve Tandır düzeni
+## 🚀 Hızlı başlangıç
 
-**Ayarlar → Bildirim modu → Kartı göster ve taşı** seçeneğiyle örnek kartı diğer monitöre sürükle. **Bildirim ekranı** listesinden de seçim yapabilirsin. CheckerenList tercihi hemen kaydeder. Ekran geçici olarak bağlı değilse kart ana ekranda görünür ve seçili ekran geri geldiğinde ona döner.
-Canlı bildirim tıklamaları arkasına geçirir ve odak almaz. Özel tam ekran ve VR'da görünmez. **Mini paneli** başlığından sürüklediğinde kendi konumunu ayrıca saklar.
+1. `CheckerenList-0.6.9.rar` arşivini **tamamen** çıkar. (Arşiv boyutu nedeniyle depoda yoktur, sürüm olarak dağıtılır.)
+2. `CheckerenList-0.6.9\CheckerenList.exe` dosyasını çalıştır. Klasörün içeriğini birlikte tut.
+3. Uygulama imzasız olduğu için Windows "bilinmeyen yayımcı" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
+4. **Ayarlar**'dan mikrofonunu seç ve bir **bas-konuş** tuşu ata.
+5. Simülatörü aç. Uçak klasöründen tanınır ve profil kendiliğinden seçilir.
 
-**Ayarlar > Airbus checklist zamanlaması:** “Tandır düzeni”, A320 ailesinin MSFS profillerinde ikinci bir tetik takımıdır
-(`profiles/checklists/a32x.json` içindeki `timings.tandir`). Normal düzen aynen kalır. Bir uçağın okuyamadığı koşul
-düşer; geriye koşul kalmazsa liste uzun yedek süreyi bekler. T.O CONFIG ve QNH/STD Fenix, iniBuilds ve FlyByWire profillerinde tanımlıdır.
-Line up sırası önce gelirse Taxi hazır teklifi gösterilir. Taxi kendi koşuluyla veya pilotun seçimiyle açılıp
-tamamlanınca hâlâ geçerli olan Line up gelir.
+**Simülatör olmadan denemek için:** `Örnek veri` sekmesi → `fenix-yer-akisi` → **Başlat**. Teklif çıkınca **Başlat**'a bas.
 
-## Airbus A320 ailesi
-A319/A320/A321 (ceo ve neo) için eklenti fark etmeden **aynı checklist** kullanılır: Fenix, FlyByWire,
-microsoft/iniBuilds, FSLabs, ToLiss ve diğer A320 ailesi. İçerik `profiles\checklists32f.json` içindedir
-(kaynak: kullanıcının `A32F Turkish.pdf` belgesi; 11 liste, 40 madde). Her profil yalnız hangi değeri nereden
-okuduğunu söyler; okuyamadığı madde pilot onayı bekler. Kâğıtta boş bırakılan satırlarda (park freni, flap,
-TCAS…) uygulama, doğrulanmış okumada kokpitte gördüğü cevabı söyler. **Departure change** elle başlatılır.
-Belge üçüncü tarafa aittir: herkese açık dağıtımdan önce kullanım izni gerekir.
-Yüklü uçaklar: [envanter](docs/ENVANTER.md).
+Paket .NET 10 çalışma zamanını, tüm uçak profillerini, Vosk ses tanıma modelini ve 222 Eren ses kaydını içerir. Ayrı bir kurulum gerekmez.
 
-**Pencerenin çarpısı** programı saatin yanındaki tepsiye indirir; kapatmak için tepsi simgesi ▸ Çıkış ya da penceredeki **Çıkış**.
+## ✨ Özellikler
 
-## Checklistler ne zaman başlar
-Güncel tablolar: [A32X tetikleri ve akış cümleleri](docs/A32X_TETIKLER.md) · [737 tetikleri](docs/B737_TETIK_ONERISI.md).
+| | Özellik | Ne yapar |
+|---|---|---|
+| ✅ | **Otomatik checklist başlatma** | Uçuş evresi, telemetri ve bekleme süresine göre listeyi doğru anda önerir ya da başlatır |
+| 🎯 | **Telemetriyle doğrulama** | Taze (≤3 sn) ve kararlı (≥2 sn) okumayla maddeyi kendiliğinden onaylar. Emin olmadığında sormadan geçmez |
+| 🗣️ | **Sesli komut** | Bas-konuş ile "after start checklist", "checked", "set" gibi İngilizce komutlar. Çevrimdışı Vosk tanıma |
+| 🎧 | **Gerçek ses kayıtları** | Yardımcı pilot Eren'in kayıtlarıyla konuşur. Kayıt yoksa yerel Windows sesine geçer. Kokpit interkomu / Bose kulaklık efekti |
+| 📋 | **Checklist kartı** | Uçağın tüm listeleri ve cevapları kâğıt kart gibi tek sayfada, söylenebilecek sözlerle |
+| 🔬 | **Sinyal testi** | Her eklenti değişkenini canlı simde doğrulayıp güvenilir işaretlersin. Doğrulanmamış eşleme maddeyi kendiliğinden kapatmaz |
+| 📓 | **Uçuş kayıtları ve iniş karnesi** | 7 bileşenli `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi. PilotPing içe aktarma ve CSV dışa aktarma |
+| 🛫 | **SimBrief OFP** | Blok yakıt, kalkış flapı, V1/VR/V2 ve geçiş irtifasını kokpit verisiyle karşılaştırır. 10 dakikada bir yenilenir |
+| 🔁 | **Otomatik yeni bacak** | Yakıt ikmali, yeni OFP veya kemer/beacon/pushback sinyaliyle ikinci bacağı kendiliğinden kurar |
+| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC, SayIntentions vb. konuşurken checklisti sessizce bekletir |
+| 📱 | **Mobil Checklist** | QR kodu okut, telefon veya tabletten canlı checklisti dokunmatik kullan |
+| 🖥️ | **Bildirim ve mini panel** | Seçilen monitörde, odak almayan, tıklamaları geçiren bildirim kartı ve her zaman üstte mini panel |
+| 🧩 | **Özel profil düzenleyici** | Kendi uçağın ve kuralların için profil yaz ya da düzenle. Hatalı profil yüklenmez, nedeni gösterilir |
+| 🛡️ | **PMDG SDK denetimi** | 737/777 veri yayını kapalıysa tek tıkla, `.bak` yedeğiyle açar |
+| 🔒 | **Gizlilik** | Ses kaydedilmez. Veriler yerelde kalır. SimBrief ID varsayılan olarak maskelenir |
 
-## Sesle checklist başlatma
-Her modda, her aşamada: **konuşma tuşunu basılı tut, checklistin adını + “checklist” söyle, bırak.**
-`cockpit preparation checklist` · `before start checklist` · `after start checklist` · `taxi checklist` ·
-`departure change checklist` · `line up checklist` · `approach checklist` · `landing checklist` ·
-`after landing checklist` · `parking checklist` · `securing checklist`
+<div align="center">
+<img src="docs/images/sinyal-testi.png" alt="Sinyal testi ekranı" width="860">
+<br><sub>Sinyal testi. Eklenti değişkenleri canlı değerleriyle listelenir, doğruladığın eşleme saklanır. (Eski sürüme ait ekran görüntüsü.)</sub>
+</div>
 
-- Başka bir checklist açıksa o bırakılır, söylediğin başlar. Açık olanın adını söylersen ilerleme silinmez, soru tekrarlanır.
-- Tuşa basınca yardımcı pilot susar. Aynı tuşla her modda cevap ve komutlar da söylenebilir.
-- Yalnız tam ad sayılır. Mikrofon sim bağlıyken açık tutulur, ses yalnız tuş basılıyken işlenir; ses kaydedilmez.
-- Bas-konuş kapalıysa (açık mikrofon) sesli komutlar yalnız “Sesli karşılıklı” modda çalışır.
+## ✈️ Desteklenen uçaklar
 
-## Sesli cevap kuralları
-- Birden çok cevabı olan maddelerde (park freni, anti ice, flap, engine mode, TCAS, packs, auto brake) **cevabın
-  kendisi** söylenir; “checked” geçmez. Her söz tek bir cevaba bağlıdır.
-- Tek cevaplı maddelerde listedeki sözler ve “checked / confirmed” geçer.
-- Liste bitince adıyla anons edilir (“Before start checklist complete.”). Tüm maddeler atlanırsa ayrı durum
-  gösterilir ve tamamlanma bekleyen sonraki liste otomatik açılmaz.
-- Güncel liste: [Cevap listesi](docs/CEVAP_LISTESI.md) · [Word](docs/CheckerenList_A32X_Cevaplar.docx).
+Uçak, klasör adından tanınır. Boyama adı önemli değildir. Özel profili olmayan uçakta genel (yalnız pilot onaylı) checklist seçilir.
 
-## Mikrofonsuz kullanım
-Ekrandaki ✓, mini panel veya **Ayarlar**'da atadığın “Onayla” tuşuyla ilerleyebilirsin. İstersen
-**Tuş/düğmeyle onayda cevap** ayarını aç: onayladığında cevap senin kaydınla ya da bilgisayar sesiyle söylenir.
-Sesle verdiğin cevap tekrar edilmez. Okuması doğrulanmamış çok cevaplı maddede uygulama konum uydurmaz, “Checked” der.
+| Aile | Özel profil | Checklist içeriği |
+|---|---|---|
+| **Airbus A320 ailesi** | Fenix A319/A320/A321, FlyByWire A32NX, iniBuilds A320neo/A321, FSLabs A321neo, ToLiss A321 (X-Plane) | `a32x.json`: 11 liste, 40 madde |
+| **Airbus A330** | iniBuilds A330, Headwind A330neo | profil ve sinyal eşlemesi |
+| **Airbus A350** | iniBuilds A350-900/1000 | `a350.json`: MFD `C/L MENU` sıralaması |
+| **Boeing 737** | PMDG 737 NG, iFly 737 MAX | `b737.json`: 12 bölüm, 72 madde |
+| **Boeing 777** | PMDG 777 ailesi | `b777.json`: 10 normal checklist, ECL takibi |
+| **Diğer** | A340, A380X, A400M, 787-9 (HorizonSim), Laminar 737-800 vb. | genel, pilot onaylı |
 
-## Boeing 737
-PMDG 737 (600/700/800/900) ve iFly 737 MAX aynı checklisti kullanır: `profiles\checklists737.json`
-(kaynak: THY B737 NG Normal Checklist, LS.73.004 Rev 25 — üçüncü taraf belgesi, dağıtım için izin gerekir).
-12 bölüm, 72 madde. `ifly-737max` profilinde MAX kokpitine özgü iniş takımı kolu (`Up`) ve AUTO konumu olmayan motor
-başlatma anahtarları (`Continuous` / `Off`) ayrılmıştır; `pmdg-737` NG cevaplarını (`Up and off`, `Auto / Continuous`) korur.
+Hangi uçakta neyin **canlı doğrulandığı** [uyumluluk matrisinde](docs/UYUMLULUK.md), yüklü uçaklar [envanterde](docs/ENVANTER.md).
 
-**PMDG 737:** window heat, APU anahtarı, fasten belts, IRS, auto brake ve iniş takımı PMDG’nin veri yayınından okunur (yalnız okuma);
-`737_Options.ini` içinde `[SDK] EnableDataBroadcast=1` gerekir. Fasten belts AUTO konumunda okunmaz.
-[Cevap listesi](docs/CEVAP_LISTESI_B737.md) · [Word](docs/CheckerenList_B737_Cevaplar.docx) · [kayıt listesi](docs/KAYIT_LISTESI_B737.md) · [tetikler](docs/B737_TETIK_ONERISI.md) · [A32X tetikleri ve akış cümleleri](docs/A32X_TETIKLER.md)
+> [!NOTE]
+> Checklist içerikleri üçüncü taraf belgelerden hazırlanmıştır (A32F, THY B737 NG Normal Checklist). Herkese açık dağıtımdan önce kullanım izni gerekir.
 
-**v0.3.1:** doğrulanmamış bir okuma cevaptan farklı görünürse uygulama bir kez “Negative. Please check.” der; ikinci cevap kabul edilir.
+## 🎙️ Sesli kullanım
 
-**v0.3.2:** bas-konuş isteğe bağlı olarak joystick / yoke / throttle düğmesine de atanabilir (Ayarlar ▸ Joystick bas-konuş; cihaz başına ilk 32 düğme).
+**Konuşma tuşunu basılı tut, checklistin adını + "checklist" söyle, bırak.**
 
-**v0.3.3:** eklenti pushback’i artık taksi sanılmıyor (MSFS `VELOCITY BODY Z` ile geri hareket; veri yoksa pushback’ten sonra bir duruş ya da 12 kt üstü hız gerekir). Sırada bekleyen evre/süre tabanlı liste öncekinin hemen arkasından okunmuyor, anı geçen okunmuyor. Pas geçmede bayat liste siliniyor; ikinci bacakta Approach artık kilitlenmiyor. Her kararın nedeni `ucus-gunlugu.txt` dosyasına yazılıyor. Tetik anları ve işaretler değişmedi.
+```text
+cockpit preparation checklist   before start checklist       after start checklist
+taxi checklist                  departure change checklist   line up checklist
+approach checklist              landing checklist            after landing checklist
+parking checklist               securing checklist
+```
 
-**v0.3.4:** v0.3.3’te sırada bekleyen bir liste (ör. Taxi), sonraki listenin anı gelince (iniş ışığı → Line up) uyarısız siliniyordu. Artık silinmiyor: beklemesi biter, önce o, ardından sonraki okunur.
+- Başka bir checklist açıksa o bırakılır, söylediğin başlar.
+- Tuşa basınca yardımcı pilot susar. Aynı tuşla cevap ve komutlar da söylenebilir (`tekrarla`, `bekle`, `devam et`, `geri al`, `atla`).
+- Birden çok cevaplı maddelerde (park freni, flap, TCAS, auto brake…) **cevabın kendisi** söylenir, "checked" geçmez.
+- Mikrofon sim bağlıyken açık kalır ama ses yalnız tuş basılıyken işlenir ve **kaydedilmez**.
+- Şimdilik yalnız **İngilizce** cevap ve komutlar tanınır.
+- Mikrofon kullanmak istemezsen ekrandaki ✓, mini panel veya atadığın **Onayla** tuşu/joystick düğmesi yeter.
 
-**v0.3.5:** Landing artık pas geçmede ve yeniden açılışta kaybolmuyor: takım inik kalmışsa yaklaşmada Approach’tan sonra gelir; pas geçmede açık kalan yaklaşma/iniş listesi kapatılıp yeniden kurulur; yumuşak pas geçme (en alçak noktadan 500 ft tırmanış) de algılanır.
+## 🧭 Çalışma modları
 
-**v0.3.6:** uçuştan sonra yerde yeniden açılan uygulama varışı sürdürür (After landing, Parking, Securing). Süren uçuş `ucus-durumu.json` dosyasına yazılır; yalnız yerde, 20 dakika ve 5 NM içinde, aynı uçak ve profilde kullanılır.
-
-**v0.3.7:** “Bekle” artık sessiz (ATC konuşurken “Holding.” demiyor); mini panelde ⏸ / ▶ düğmesi var.
-
-**v0.3.8:** birden fazla doğru konumu olan maddeler pilotun cevabını bekler; veri yokken verilen onay işaretlenir; Line up okunmamış Taxi’den önce gelmez; A32X Parking iki motor durunca gelir; joystick’e Onayla ve Bekle; uçuş evresi tıklanarak düzeltilir / pas geçme bildirilir; havada yeniden açılışta bitmiş liste tekrarlanmaz; ilk kurulum uyarısı.
-
-**v0.3.9:** tanıyıcı emin olamadığında ne duyduğunu gösterir (kabul etmez, günlüğe yazar); flap cevaplarında “flap one …” da kabul edilir. Küçük Vosk modelinde “config” sözcüğü yoktur: “flaps …” denir.
-
-**v0.4.0:** “Checklist kartı” sekmesi: bütün listeler ve cevaplar kâğıt kart gibi, isteğe bağlı olarak söylenebilecek sözlerle; salt okunur.
-
-**v0.4.1:** penceredeki “Çıkış” düğmesi kapatmadan önce soruyor (varsayılan Hayır).
-
-**v0.4.5:** Checklist kartından etkin uçağın listesi başlatılabilir. Açık listeyi değiştirmeden önce sorulur.
-Kopma ve ses çıkışı hatasında Yalnız oku bekler. Yerel uçuş günlüğü cümle, güven puanı, onay, ret ve tetik bilgisi yazar.
-
-## Modlar
 | Mod | Ne yapar |
 |---|---|
-| Otomatik yardımcı pilot | Soruyu okur; **doğrulanmış** eşlemeden uygun değeri görürse cevabı söyleyip ilerler. Uygun değilse madde açık kalır; okunamıyorsa veya eşleme doğrulanmadıysa onay ister |
-| Sesli karşılıklı | Cevabını bekler (bas-konuş). “Set / Checked / On …”, “tekrarla, bekle, devam et, geri al, atla”. Ses modeli gerektirir (aşağıda) |
-| Manuel | Ekrandan veya klavye tuşuyla tikle |
-| Yalnız oku | Soru + cevap okunur; geçmişe “okundu” yazılır, “doğrulandı” yazılmaz |
+| **Otomatik yardımcı pilot** | Soruyu okur, doğrulanmış eşlemeden uygun değeri görürse cevabı söyleyip ilerler. Okunamıyorsa onay ister |
+| **Sesli karşılıklı** | Pilotun cevabını bekler (bas-konuş) |
+| **Manuel** | Ekrandan veya klavye tuşuyla tikle |
+| **Yalnız oku** | Soru ve cevap okunur. Geçmişe "okundu" yazılır, "doğrulandı" yazılmaz |
 
-Güvenilir telemetri “uymuyor” derken onaylarsan uygulama bir kez uyarır; ikinci onay kabul edilir ve geçmişte
-“telemetri uyuşmadı” diye işaretlenir.
+Güvenilir telemetri "uymuyor" derken onaylarsan uygulama bir kez uyarır. İkinci onay kabul edilir ve geçmişte "telemetri uyuşmadı" diye işaretlenir.
 
-## Eşlemeyi doğrulama (Sinyal testi)
-Her eklenti değişkeni başlangıçta doğrulanmamıştır. Canlı simde **Sinyal testi** sekmesinde kumandayı iki yöne
-oynat, değer doğru değişiyorsa **Doğru çalışıyor** de. Onay uçak profili + simülatör + değişken + birim için saklanır.
+## 🏗️ Mimari
 
-## Ses
-- Yerel Windows sesi (internetsiz) cümleleri bir kez üretip `%LOCALAPPDATA%\CheckerenList\tts` içine alır.
-- Senin kaydın `recordings\<ad>.wav` önceliklidir: [ses kayıt akışı](docs/SES_KAYIT.md).
-- Ses çıkışı, mikrofon, ses düzeyi, hız ve **Kulaklık / interkom efekti** Ayarlar'da ayrı seçilir; varsayılan olarak **Kokpit interkom (Bose / modern kulaklık)** açık gelir (ham WAV dosyaları değişmez, istersen **Doğal ses** veya **Klasik dar bant** seçebilirsin).
-- Yerel deneme paketi Vosk geniş İngilizce dinamik gramer modelini (`vosk-model-en-us-0.22-lgraph`, Apache 2.0) içerir;
-  `config`, `detent`, `rto` ve `chocks` doğrudan tanınır. Küçük model (`vosk-model-small-en-us-0.15`) yedek olarak desteklenir.
-  Ayarlar'dan farklı bir model klasörü seçilebilir. Açık madde ve checklist kartı, yüklü modelin sözlüğünde
-  yer alan söylenebilir karşılıkları gösterir. Özel komutta eksik kelime varsa düzenleyicide belirtilir.
-- Sesli mod için Ayarlar'da **bas-konuş tuşu ata** ve **mikrofonu seç**; seviye çubuğu konuşunca oynamalı.
-  Şimdilik yalnız İngilizce cevap ve komutlar tanınır ([ölçüm](docs/UYUMLULUK.md)).
+```mermaid
+flowchart LR
+    subgraph SIM["Simülatör (yalnız okuma)"]
+        MSFS["MSFS 2020/2024<br/>SimConnect"]
+        XP["X-Plane 12<br/>Web API"]
+        REP["Örnek veri<br/>(replay)"]
+    end
+    subgraph SIMDLL["CheckerenList.Sim"]
+        SRC["MsfsSource · XPlaneSource · ReplaySource"]
+    end
+    subgraph CORE["CheckerenList.Core"]
+        PH["Uçuş evresi"] --> TRG["Tetikleme + zamanlama"]
+        TRG --> SES["Checklist oturumu<br/>durum makinesi"]
+        PRF["profiles/*.json"] --> SES
+    end
+    subgraph APP["CheckerenList.App (WPF)"]
+        UI["Ana ekran · Mini panel · Bildirim"]
+        VOX["Vosk ses tanıma"]
+        TTS["Eren kayıtları + Windows sesi"]
+    end
+    MSFS --> SRC
+    XP --> SRC
+    REP --> SRC
+    SRC --> PH
+    SES --> UI
+    VOX --> SES
+    SES --> TTS
+```
 
-## Profiller
-`profiles\*.json`: checklist, sinyal eşlemesi, tetikleme koşulu ve kaynak bilgisi. Kendi dosyanı
-`%LOCALAPPDATA%\CheckerenList\profiles` içine koy (aynı `id` yerleşiği değiştirir). Bir madde:
+| Katman | Görev |
+|---|---|
+| `src/CheckerenList.Core` | UI ve sim bağımsız mantık: telemetri modeli, uçuş evresi, tetikleme, doğrulama, checklist durum makinesi, profil eşleme |
+| `src/CheckerenList.Sim` | `MsfsSource` (yerel x64 SimConnect), `XPlaneSource`, `ReplaySource` |
+| `src/CheckerenList.App` | WPF arayüz, ses (TTS + kayıtlar), ses tanıma, kısayollar, joystick, mobil sunucu |
+| `profiles/` | Uçağa özel, sürümlü checklist ve sinyal eşlemeleri. **Yeni uçak = yeni JSON** |
+| `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
+| `tests/` | Otomatik testler (0.6.9 için 203 test geçti, bkz. [uyumluluk](docs/UYUMLULUK.md)) |
+
+### Yanlış otomatik onaya karşı kurallar
+
+1. Madde yalnız **taze** ve **kararlı** veriyle telemetriden onaylanır.
+2. Var olmayan bir LVar 0 döndürebilir. Aynı oturumda 0'dan farklı görülmeden bu değer "okunamıyor" sayılır.
+3. `untested` eşleme maddeyi kendiliğinden kapatmaz. Sinyal testinde doğrulanınca güvenilir olur.
+4. Duraklatma, slew, kopma ve uçak değişimi sayaçları sıfırlar. Sim hızı 1x değilken telemetri maddeyi kapatmaz.
+5. Uygulama simülatöre hiçbir şey yazmaz.
+6. `verify` alanı olmayan maddeler yalnız pilot onayıyla kapanır.
+7. Onay kaynağı ayrı tutulur: `Telemetry`, `PilotVoice`, `PilotManual`, `ReadOnly`, `Skipped`.
+
+Ayrıntı: [docs/MIMARI.md](docs/MIMARI.md).
+
+## 🧩 Profil yazma
+
+`profiles\*.json` dosyaları checklisti, sinyal eşlemesini, tetikleme koşulunu ve kaynak bilgisini taşır. Kendi dosyanı `%LOCALAPPDATA%\CheckerenList\profiles` içine koy (aynı `id` yerleşiği değiştirir). Ya da **Ayarlar → Checklist profilleri → Özel profil düzenleyicisi**'ni kullan.
 
 ```json
 { "id": "beacon", "challenge": "Beacon?", "response": "On",
   "challengeAudio": "q_beacon", "responseAudio": "a_on", "accept": ["on", "açık"],
   "verify": { "signal": "fenix.beacon", "op": "eq", "value": 1 } }
 ```
+
 `verify` yoksa madde pilot onayı ister. Hatalı profil yüklenmez, nedeni alt çubukta yazar.
-PMDG ve genel profillerin metinleri özgün kısa örneklerdir. Yalnız simülasyon içindir.
 
-## Geliştirme
+## ⚙️ Ayarlar özeti
 
-.NET 10 SDK 10.0.115 veya güncel bir .NET 10 SDK gerekir.
+- **MSFS ile başlatma:** Ayarlar → Başlangıç. Yalnız `CheckerenList` kaydı yönetilir, değişiklikten önce yedek alınır.
+- **Tek motor taksi:** Varsayılan kapalı. Açılırsa Airbus After start ve Boeing Before taxi tek motorla ilerleyebilir.
+- **Tandır düzeni:** A320 ailesi için ikinci tetik takımı (`timings.tandir`).
+- **Bildirim ekranı:** Kartı sürükleyip diğer monitöre bırak. Seçim kaydedilir, ekran kopsa ana ekranda görünür.
+- **Joystick:** Bas-konuş, telsiz PTT, Onayla ve Bekle için cihaz başına 128 düğmeye kadar.
+
+## 🛠️ Geliştirme
+
+.NET 10 SDK (`global.json`: 10.0.115 veya güncel 10.0.x) gerekir.
+
 ```powershell
-dotnet run --project F:\Claude\CheckerenList\tests\CheckerenList.Tests
+# Testleri çalıştır
+dotnet run --project tests\CheckerenList.Tests
+
+# Paketi hazırla (self-contained, Windows x64)
+pwsh tools\yayinla.ps1
 ```
-```powershell
-pwsh F:\Claude\CheckerenList\tools\yayinla.ps1
+
+```text
+CheckerenList/
+├─ src/        Core · Sim · App
+├─ tests/      otomatik testler
+├─ tools/      sim araçları ve yayın betiği
+├─ profiles/   uçak profilleri ve checklist içerikleri
+├─ recordings/ Eren ses kayıtları (WAV)
+├─ assets/     simge, logo
+└─ docs/       mimari, uyumluluk, raporlar, ekran görüntüleri
 ```
-Belgeler: [mimari](docs/MIMARI.md) · [PilotPing incelemesi](docs/PROJE_INCELEMESI.md) ·
-[uyumluluk](docs/UYUMLULUK.md) · [ekip ve incelemeler](docs/EKIP.md)
+
+Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
+
+## 🗺️ Yol haritası
+
+- [ ] A330, 777 ve A350 için tam uçuş canlı doğrulaması ([uyumluluk matrisi](docs/UYUMLULUK.md))
+- [ ] Fiziksel fareyle monitör sürükleme ve MSFS yeniden başlatmanın birlikte sınanması
+- [ ] GitHub sürümleri (Releases) üzerinden yayın dağıtımı
+- [ ] Türkçe sesli komut desteği
+- [ ] Güncel sürümle yeni ekran görüntüleri
+
+## 📚 Belgeler
+
+| Belge | İçerik |
+|---|---|
+| [Mimari](docs/MIMARI.md) | Katmanlar ve kararlar |
+| [Uyumluluk matrisi](docs/UYUMLULUK.md) | Sürüm sürüm test kanıtları |
+| [İlerleme kaydı](docs/CODEX_ILERLEME.md) | Sürüm sürüm yapılanlar |
+| [Eski sürüm notları](docs/SURUM_GECMISI_ESKI_README.md) | v0.3.x – v0.6.x ayrıntılı notlar |
+| [A32X tetikleri](docs/A32X_TETIKLER.md) · [737 tetikleri](docs/B737_TETIK_ONERISI.md) | Checklist başlama koşulları |
+| [Cevap listesi A32X](docs/CEVAP_LISTESI.md) · [B737](docs/CEVAP_LISTESI_B737.md) | Söylenebilir cevaplar |
+| [Ses kayıt akışı](docs/SES_KAYIT.md) | Kendi ses kaydını ekleme |
+| [Envanter](docs/ENVANTER.md) | Yüklü uçaklar |
+
+## Teşekkür ve lisans
+
+Geliştirici: **Eren Çevik**. Ses tanıma: [Vosk](https://alphacephei.com/vosk/) (Apache 2.0). Checklist içerikleri üçüncü taraf belgelere dayanır ve dağıtım için izin gerektirir. Kod için lisans henüz belirlenmedi.
