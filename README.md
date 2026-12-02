@@ -40,7 +40,7 @@ CheckerenList, simülatörde uçarken yanında oturan bir yardımcı pilot gibi 
 
 **Simülatör olmadan denemek için:** `Örnek veri` sekmesi → `fenix-yer-akisi` → **Başlat**. Teklif çıkınca **Başlat**'a bas.
 
-Paket .NET 10 çalışma zamanını, tüm uçak profillerini, Vosk ses tanıma modelini ve 222 Eren ses kaydını içerir. Ayrı bir kurulum gerekmez.
+Paket .NET 10 çalışma zamanını, tüm uçak profillerini, Vosk ses tanıma modelini ve 222 Eren ses kaydını içerir. Ayrı bir kurulum gerekmez. Ayrıntılı kullanım: [Kılavuz (PDF)](docs/CheckerenList_Kilavuz.pdf).
 
 ## ✨ Özellikler
 
@@ -223,6 +223,8 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 
 | Belge | İçerik |
 |---|---|
+| [Kılavuz (PDF)](docs/CheckerenList_Kilavuz.pdf) | Ayrıntılı kullanım |
+| [Ses kayıt metni (PDF)](docs/CheckerenList_Ses_Kayit_Metni.pdf) | Kayıt için okunacak metin |
 | [Mimari](docs/MIMARI.md) | Katmanlar ve kararlar |
 | [Uyumluluk matrisi](docs/UYUMLULUK.md) | Sürüm sürüm test kanıtları |
 | [İlerleme kaydı](docs/CODEX_ILERLEME.md) | Sürüm sürüm yapılanlar |

@@ -1,5 +1,4 @@
-﻿# PDF'ler depoya girmez (ucuncu taraf belgeler dahil)
-*.pdf
+﻿# Ucuncu taraf kaynak belgeler (PDF dahil) yerel kalir
 docs/kaynak/
 
 # Derleme ciktilari

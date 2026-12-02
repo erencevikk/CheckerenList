@@ -29,8 +29,8 @@ Depoya **her yükleme (commit/push) öncesi** `README.md` kontrol edilir ve gere
 
 - Küçük, anlamlı commit'ler at. Mesaj Türkçe veya İngilizce olabilir, ama ne ve neden değiştiğini söylesin.
 - Şunları **commit etme** (`.gitignore` kapsar): `bin/`, `obj/`, `.build/`, `dist/`, `release/`, `models/`,
-  `docs/yedek/`, `docs/kanit/`, `docs/gonderim/`, `*.rar`, `*.zip`, `*.pdf`, `docs/kaynak/`.
-- **PDF'ler depoya girmez.** Üçüncü taraf kaynak belgeleri `docs/kaynak/` altında yerel kalır.
+  `docs/yedek/`, `docs/kanit/`, `docs/gonderim/`, `*.rar`, `*.zip`, `docs/kaynak/`.
+- Programa ait PDF'ler (`docs/CheckerenList_Kilavuz.pdf` vb.) depoda tutulur. **Üçüncü taraf kaynak PDF'leri** depoya girmez, `docs/kaynak/` altında yerel kalır.
 - Parola, token, API anahtarı, kişisel yol ve kimlik bilgisi commit edilmez.
 - Büyük ikili dosya (yeni model, video) eklemeden önce kullanıcıya sor.
 
