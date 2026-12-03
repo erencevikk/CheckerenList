@@ -27,7 +27,7 @@ public sealed class ItemRun(ChecklistItem item)
 
 /// <summary>A line to be spoken. <paramref name="AudioId"/> selects the user's recording when it exists,
 /// unless <paramref name="SystemVoice"/> asks for the computer's voice.</summary>
-public sealed record SpeechLine(string AudioId, string Text, bool SystemVoice = false);
+public sealed record SpeechLine(string AudioId, string Text, bool SystemVoice = false, bool BuiltInRecordingOnly = false);
 public enum SpeechPlayback { Played, Interrupted, Failed, Simulated }
 
 /// <summary>Whether the answer is also spoken when the pilot confirms with a key or button, and by whom.</summary>
@@ -42,7 +42,10 @@ public interface ISpeaker
 }
 
 public sealed record HistoryEntry(DateTimeOffset Time, string Profile, string Checklist, string Item, string Challenge,
-    string Status, string Reading, bool Mismatch, string Sim, bool Replay, bool NoData = false);
+    string Status, string Reading, bool Mismatch, string Sim, bool Replay, bool NoData = false)
+{
+    public string Answer { get; init; } = "";
+}
 
 /// <summary>
 /// Runs checklists in any of the modes. It only reads telemetry and talks to the pilot; it never operates
@@ -417,8 +420,9 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         if (byVoice && (speaker.Busy || quietSince is not { } quiet || now - quiet < TimeSpan.FromSeconds(0.3))) return false;
         var named = said.Length == 0 ? null : run.Item.Options.FirstOrDefault(o =>
             o.Accept.Prepend(o.Response).Any(p => VoiceCommands.Normalize(p) == VoiceCommands.Normalize(said)));
-        // By voice, a line with several answers needs the answer itself.
-        if (byVoice && run.Item.Options.Count > 0 && named is null) return false;
+        // An explicit general confirmation can attest an item without claiming a switch position.
+        if (byVoice && run.Item.Options.Count > 0 && named is null &&
+            !VoiceCommands.UniversalConfirms.Contains(VoiceCommands.Normalize(said))) return false;
         if (Contradicts(run.Item, named, now, out var evidence))
         {
             LastCheck = evidence;
@@ -598,7 +602,11 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
 
     private void Record(ItemRun run, string status, DateTimeOffset now) =>
         Recorded?.Invoke(new(now, Profile?.Id ?? "", Checklist?.Id ?? "", run.Item.Id, run.Item.Challenge, status,
-            run.Reading, run.Mismatch, last.Sim.Id(), last.Replay, run.NoData));
+            run.Reading, run.Mismatch, last.Sim.Id(), last.Replay, run.NoData)
+        {
+            Answer = run.Status is ItemStatus.Pending or ItemStatus.Skipped ? "" : run.Option?.Response ??
+                (run.Item.Options.Count == 0 ? run.Item.Response : "")
+        });
 
     private void Notify() => Changed?.Invoke();
 }

@@ -20,7 +20,7 @@ CheckerenList reads normal checklists aloud and uses simulator telemetry to foll
 
 | Requirements | Current availability |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use. A microphone is optional. | **0.6.14 is a private test build.** This page and the PDF describe that build. Check [Releases](https://github.com/erencevikk/CheckerenList/releases) for published downloads. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use. A microphone is optional. | **0.6.14 is the current private beta.** The source is in this repository. Check [Releases](https://github.com/erencevikk/CheckerenList/releases) for published downloads. |
 
 ### Your first checklist
 
@@ -41,7 +41,7 @@ CheckerenList normal checklistleri sesli okur ve telemetriyle uçuş evresini ta
 
 | Gereksinimler | İndirme durumu |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12. Mikrofon isteğe bağlıdır. | **0.6.14 kapalı test sürümüdür.** Bu sayfa ve PDF o paketi anlatır. Yayımlanan indirmeler için [Releases](https://github.com/erencevikk/CheckerenList/releases) sayfasına bak. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12. Mikrofon isteğe bağlıdır. | **Güncel kapalı beta sürümü 0.6.14.** Kaynak kod bu depoda. Yayımlanan indirmeler için [Releases](https://github.com/erencevikk/CheckerenList/releases) sayfasına bak. |
 
 ### İlk checklist
 
@@ -121,8 +121,7 @@ flowchart LR
 | [Mimari](docs/MIMARI.md) · [Katkı kuralları](AGENTS.md) | Teknik tasarım ve geliştirme kuralları |
 | [İlerleme kaydı](docs/CODEX_ILERLEME.md) · [Uyumluluk](docs/UYUMLULUK.md) | Sürüm değişiklikleri ve doğrulama kanıtları |
 
-Yerel 0.6.14 paketinde **210 Release testi** geçti.
-Bu belge güncellemesindeki GitHub uygulama kaynakları 0.6.9 sürümündedir.
+0.6.14 kaynak kodu ve Windows beta paketi aynı sürümdedir. **Release derlemesinde 210 otomatik test** geçti.
 
 - [x] Simülatörsüz ilk uçuş provası ve sessiz izleme
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu

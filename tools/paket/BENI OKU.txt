@@ -1,242 +1,33 @@
-﻿CheckerenList 0.6.9 — uçuş simülatörü için checklist okuyan yardımcı pilot (yerel sürüm)
+﻿CheckerenList 0.6.14 • Windows x64 • Yalnız uçuş simülasyonu için
 Geliştiren: Eren Çevik
 
-AÇMAK
-1. CheckerenList-0.6.9.rar arşivini tamamen çıkar.
-2. CheckerenList-0.6.9\CheckerenList.exe dosyasını çalıştır. Klasörün içeriğini birlikte tut.
-3. Uygulama imzasız olduğu için Windows "bilinmeyen yayımcı" uyarısı gösterebilir:
-   "Ek bilgi" > "Yine de çalıştır". Dosyayı kime ait olduğunu bildiğin kişiden aldıysan yap.
+ENGLISH
+1. Extract the entire RAR. Run CheckerenList.exe from its folder.
+2. In Settings, assign Confirm and Hold / Resume. For English voice controls, set a microphone and Push-to-talk.
+3. Start your sim or try Sample data → fenix-yer-akisi.
+4. Say the observed position. If recognition keeps missing it, verify it in the cockpit and say “checked”.
+   A conflict with trusted telemetry still requires a deliberate key or button confirmation.
 
-KAPATMAK
-- Pencerenin çarpısı programı saatin yanındaki tepsiye indirir; program çalışmaya devam eder.
-- Tamamen kapatmak: tepsi simgesine sağ tıkla > Çıkış, ya da penceredeki "Çıkış" düğmesi (düğme önce sorar).
-- Simge görünmüyorsa saatin yanındaki ^ okuna bak.
-- İstersen Ayarlar > "Pencerenin çarpısı" > "Programdan çık" seç.
+TÜRKÇE
+1. RAR arşivini tamamen çıkar. CheckerenList.exe dosyasını kendi klasöründen çalıştır.
+2. Ayarlar'da Onayla ve Bekle / Devam tuşlarını ata. İngilizce sesli kullanım için mikrofonu ve Bas-konuş tuşunu seç.
+3. Simülatörü aç veya Örnek veri → fenix-yer-akisi senaryosunu dene.
+4. Gördüğün konumu söyle. Ses tanıma zorlanırsa kokpitte kontrol edip “checked” de.
+   Güvenilir telemetriyle uyuşmazlıkta bilinçli onay için tuş veya düğme gerekir.
 
-İLK AYAR
-- Ayarlar'da mikrofonunu seç ve bir bas-konuş tuşu ata (telsiz tuşundan farklı olsun).
-- Telsizle konuşurken yardımcı pilotu susturmak için Ayarlar'dan "Telsiz PTT (sustur)" tuşu veya "Joystick telsiz PTT"
-  düğmesi atayabilirsin: mandal basılıyken aktif checklist sessizce Bekle'ye geçer ve mandal bırakılınca kendi kendine
-  konuşmaz; işin bitince sen devam ettirirsin.
-- Bas-konuş, Telsiz PTT, Onayla ve Bekle'yi joystick, yoke ya da throttle düğmesine de verebilirsin: WinRT üzerinden
-  cihaz başına 128 düğmeye kadar okunur.
-- Sesle cevaplar İngilizcedir.
-- "Checklist kartı" sekmesi: uçağın bütün listeleri ve cevapları tek sayfada. İşaretlersen söyleyebileceğin
-  sözler de görünür. Etkin uçak için Başlat düğmesi listeyi açar; açık listeyi değiştirmeden önce sorar. Simülatör kapalıyken de açılır.
-- Bu paket geniş Vosk modelini (vosk-model-en-us-0.22-lgraph) içerir: "config one plus F", "config two", "idle detent"
-  ve "R T O" doğrudan tanınır; "flaps two" da geçerlidir.
-- Uygulama emin olamazsa ekranda (ve mini panelde birkaç saniye) ne duyduğunu yazar; o cevap kabul edilmez.
-- Birden fazla doğru konumu olan maddelerde (flap, auto brake, park freni gibi) uygulama sorar ve bekler:
-  cevabını söyle; kokpit farklı gösteriyorsa uyarır.
-- Üstteki uçuş evresine tıklayıp pas geçmeyi bildirebilir, yeni bacak (turnaround) başlatabilir ya da yanlış evreyi düzeltebilirsin.
-- Bekle (düğme, tuş ya da "hold") sessizdir: uygulama hemen susar. Mini paneldeki ⏸ düğmesi beklerken ▶ olur;
-  devam edince "Resuming." deyip soruyu yeniden okur.
-- İlk uçuşta "Sinyal testi" sekmesinde anahtarları doğrula; doğrulanmayan maddeyi sen onaylarsın.
-- "Negative. Please check." duyarsan okunan değer cevabınla uyuşmuyor demektir: anahtara bak. Anahtar doğruysa
-  cevabını tekrar ver. Sinyal testinde doğruladığın veride ise yalnız tuşla ya da düğmeyle geçebilirsin.
-
-0.6.9'DA NE DEĞİŞTİ
-- Windows x64 paketi SimConnect.dll içerir. MSFS bağlantısı için ayrıca SDK kurmak gerekmez.
-- Ayarlar → Simülatör etkin SimConnect yolunu gösterir. Daha önce farklı bir DLL seçtiysen otomatik seçime dönerek paketli kopyayı kullanabilirsin.
-
-0.6.8'DE NE DEĞİŞTİ
-- Ayarlar → Bildirim modu → Kartı göster ve taşı ile örneği istediğin monitöre sürükle.
-  Seçim hemen kaydedilir. Monitör geçici olarak kapalıysa ana ekran kullanılır ve bağlantı geri gelince seçim tekrar uygulanır.
-- Windows x64 paketi .NET 10 LTS çalışma zamanını içerir.
-- Ses profili ad çakışmaları ve ZIP işlemleri iyileşti. Bağlı olmayan mikrofon uyarı verir.
-- Mobil Checklist yerel ağ arayüzünü kullanır. QR kodu her sunucu açılışında yenilenir.
-- Otomatik yeni bacak, kullanılabilir yer/hız verisi ister. OFP ile yeni bacakta kalkış meydanı varışla eşleşmelidir.
-- Uçuş kaydı yazılamazsa uygulama uyarı verir ve yazmayı yeniden dener.
-
-0.6.7'DE NE DEĞİŞTİ
-- Çoklu Ses Profilleri + Uygulama İçi Stüdyo Kaydedici ("Ses kayıtları" sekmesi ve Ayarlar):
-  * Varsayılan "Eren Çevik" ses paketine dokunulmadan "+ Yeni profil" ile istediğin kadar kendi ses profilini oluşturabilirsin.
-  * Audacity gibi harici programlara gerek kalmadan her cümlenin yanındaki "● Kaydet" düğmesiyle veya "🎙 Stüdyo kaydı"
-    penceresinden (Boşluk tuşuyla seri kayıt, baş/son sessizlik kırpma ve otomatik 48 kHz ses dengeleme ile) kendi sesini
-    kaydedebilir, eksik bıraktığın cümlelerde ister Eren'in sesini ister Windows sesini kullanabilirsin.
-  * Oluşturduğun ses profillerini tek tıkla "ZIP dışa aktar / ZIP içe aktar" ile arkadaşlarınla paylaşabilirsin.
-- iniBuilds / MSFS A330 (A330-200 / A330-300) ve Headwind A330-900neo Profilleri Eklendi:
-  * Standart Airbus A320/A330 11 checklist akışı, Tandır zamanlaması ve iniBuilds (L:INI_*) / Headwind (L:A32NX_*) kokpit
-    değişkenleriyle (THY boyamaları dahil) doğrudan tanınır.
-
-0.6.6'DA NE DEĞİŞTİ (MSFS 2024 Canlı Kokpit Doğrulaması Sonrası)
-- PMDG Veri Yayını Tek Tıkla "Otomatik Aç" Düğmesi + Akıllı Kalıntı Klasör Filtresi:
-  * PMDG 737 veya PMDG 777'de EnableDataBroadcast=1 kapalıysa Notepad açmana gerek kalmadan üst sarı banttaki veya Ayarlar'daki
-    "Otomatik Aç" düğmesiyle tek tıkta (.bak yedeği alınarak) [SDK] EnableDataBroadcast=1 eklenir.
-  * Canlı PMDG verisi zaten akıyorsa veya kaldırılmış eski bir paketin kalıntı WASM klasörü varsa yanlış uyarı gösterilmez.
-- PMDG 777 Preflight Otomatik Tetikleme Zamanlaması İyileştirildi:
-  * Yalnızca ADIRU + Window Heat açıldığında overhead taramasının ortasında erken girmek yerine, Seat Belts (AUTO/ON) sonrasında
-    DSP üzerinde CHKL ekranı açıldığında veya Autobrake RTO konumuna alındığında tam zamanında devreye girer.
-- iniBuilds A350 MFD C/L MENU Canlı Ekran Tespiti Düzeltildi:
-  * MSFS 2024 canlı uçuş kaydıyla doğrulanan gerçek MFD sayfa kodu (L:INI_FMC_PAGE1 == 89 ve L:INI_FMC_PAGE2 == 89) bağlandı;
-    artık Kaptan veya F/O MFD ekranında C/L MENU açık mı kapalı mı anında doğru görür.
-
-0.6.5'TE NE DEĞİŞTİ
-- PMDG 777 (200ER / 200LR / 777F / 300ER) ve iniBuilds A350 (A350-900 / A350-1000 v1.2.8) tam profilleri ve Eren'in yeni
-  22 ses kaydı eklendi (toplam 222/222 WAV tam — tüm uçaklarda sıfır robotik Windows sesi):
-  * PMDG 777: Resmi B777_Checklist.xml ve PMDG_777X_SDK.h ile birebir uyumlu 10 normal checklist + kokpit kapısı, kemer,
-    yakıt pompaları, anti-ice, acil ışıklar, flap, speedbrake, autobrake ve yakıt şalteri okumaları + 777_Options.ini kontrolü.
-  * iniBuilds A350: Güncel v1.2.8 MFD C/L MENU (Airbus 2021 SOP) 10 checklist dizilimi + INI_SLIDES_ARMED, INI_SPOILERS_ARMED,
-    INI_WXR_SYS, INI_AUTOBRAKE_ARMED, INI_COVERS_ENABLED, INI_CHOCKS_ENABLED, INI_CREW_SUPPLY, EFB ve batarya okumaları.
-- Uçak İçi Elektronik Checklist sesli hatırlatıcısı (Ayarlar'dan açılıp kapatılabilir):
-  * PMDG 777 ECL, ekran ve SDK liste tamamlanma durumlarını kullanır.
-  * iniBuilds A350, MFD C/L MENU ekranının açılmasını izler. Tekil tik ve aktif liste bilgisi uygulamaya gelmez.
-
-0.6.4'TE NE DEĞİŞTİ
-- Otomatik Yeni Bacak (Turnaround) Algılama eklendi: iniş yapıp kapıda motorları kapattıktan sonra elektriği kesmeden
-  ikinci bacağa devam ederken şu 3 kanıttan biri görülür görülmez hiçbir düğmeye basmana gerek kalmadan ikinci bacağı
-  kendiliğinden kurar (açık olan Parking / Shutdown checklistini yarıda kesmez, bitmesini bekler):
-  1) Yakıt basılması (+300 kg artış),
-  2) Kalkış meydanı indiğin meydan olan yeni bir SimBrief OFP'si üretilmesi,
-  3) Kapıda kemer veya beacon en az 25-30 sn kapalı kaldıktan sonra tekrar açılması ya da geri itme (Pushback) başlaması.
-
-0.6.3'TE NE DEĞİŞTİ
-- SimBrief OFP otomatik yenileme genişletildi: açılışta, yeni simülatör uçuşunda, "Yeni bacak" (Turnaround) düğmesine
-  basıldığında ve her 10 dakikada bir arka planda sessizce son OFP'yi kendiliğinden yeniler.
-- PilotPing kurulu olmayan kullanıcılar için sıfırdan kolay SimBrief kurulumu: üst şeritteki "Pilot ID gir" penceresinden
-  veya Ayarlar > SimBrief OFP altından rakam Pilot ID ya da kullanıcı adı doğrudan yazılıp Enter ile kaydedilebilir.
-- Yayın ve ekran görüntüsü gizliliği: SimBrief Pilot ID varsayılan olarak gizlidir (••••••); yanındaki "Göster / Gizle"
-  düğmesiyle istediğin an açıp kapatabilirsin.
-
-0.6.2'DE NE DEĞİŞTİ
-- Telefon / tablet karekod ekranının adı üst çubukta, ayarlarda ve telefon arayüzünde "📱 Mobil Checklist" olarak güncellendi.
-
-0.6.1'DE NE DEĞİŞTİ
-- Uçuş Kayıtları ve İniş & Checklist Karnesi (PilotPing uyumlu):
-  * Yeni "Uçuş kayıtları" sekmesi kalkıştan iniş ve park frenine kadar canlı uçuşlarını otomatik kaydeder.
-  * SimConnect yüksek hızlı pist temas ölçümü ve pist geometrisi eşleşmesiyle 7 bileşenli /100 TouchdownFX iniş puanı
-    (dikey hız /30, tepe G /15, touchdown bölgesi /15, merkez hattı /10, burun hizası /10, yatış /10, yunuslama /10 + rüzgâr
-    bonusu), son yaklaşma palye grafiği (AGL ft / IAS kt), GPS rota izi ve CheckerenList'e özel Checklist Karnesi (tamamlanan
-    listeler, telemetri doğrulamaları, uyuşmazlıklar) üretir.
-  * Teker koyduktan hemen sonra üstte özet iniş bandı çıkar; tek tıkla Discord / WhatsApp için metin raporu kopyalanır.
-  * "PilotPing'den içe aktar" düğmesi bilgisayarındaki mevcut PilotPing uçuş kayıtlarını salt-okunur olarak içeri alır;
-    ayrıca CSV dışa aktarma ve simülatör kapalıyken incelemek için "Örnek iniş raporu" düğmesi bulunur.
-- Yalnız onaylı Airbus A320 ailesi (Fenix, iniBuilds, FlyByWire, FSLabs, ToLiss) ve Boeing 737 ailesi (PMDG 737 NG,
-  iFly 737 MAX) checklist profilleri aktif bırakıldı; henüz onaylı checklisti olmayan geniş gövde taslakları gizlendi.
-
-0.6.0'DA NE DEĞİŞTİ
-- ATC konuşunca kendi kendine susma (Otomatik ATC Dinleme): vPilot, xPilot, TrackAudio, Altitude (PilotUI), BeyondATC,
-  SayIntentions, FSHud veya Pilot2ATC ses ürettiği anda açık checklisti sessizce beklemeye alır; ATC konuşması bitip
-  2 saniye sessizlik olunca "Resuming." diyerek kaldığı yerden kendiliğinden devam eder (Ayarlar > Telsiz / ATC otomatik
-  dinleme altından özelleştirilebilir veya ek uygulama adı yazılabilir).
-- 4 yeni uçak profili eklendi:
-  * PMDG 777 (200ER / 200LR / 777F / 300ER — resmi PMDG_777X_SDK.h veri yayını + 10 bölümlük Boeing 777 ECL akışı),
-  * FSLabs A321neo / A320 / A319 (ortak FSLabs rapor kurallarıyla: yanlış Negative uyarısız, beacon kapanışlı Parking),
-  * iniBuilds A350-900 / A350-1000 (resmi Data/PanelStates L: eşlemeleriyle),
-  * FlyByWire A380X (resmi aircraft_preset_procedures.xml ve 4 motor kurallarıyla).
-- Mobil Checklist (Telefon / Tablet): Üstteki "📱 Mobil Checklist" düğmesine basıp çıkan QR kodu aynı Wi-Fi ağındaki telefon veya
-  iPad kamerasıyla okuttuğunda (internet ve yönetici izni gerekmeden) canlı checklist, kart ve dokunmatik Onayla / Bekle /
-  Yeni bacak kumandaları cebinde açılır.
-- Şifresiz SimBrief OFP entegrasyonu: PilotPing'den otomatik alınan veya Ayarlar > SimBrief OFP altına girilen Pilot ID /
-  kullanıcı adıyla son uçuş planını çeker; yakıt ("Fuel quantity?"), kalkış flapı, V1/VR/V2 ve geçiş irtifalarını (TA/TL)
-  checklist okunurken uçaktaki gerçek değerle karşılaştırır, yakıt eksikse uyarır.
-- PMDG SDK veri yayını kontrolcüsü: PMDG 737 veya PMDG 777 seçildiğinde work klasöründeki 737_Options.ini / 777_Options.ini
-  içinde [SDK] EnableDataBroadcast=1 açık mı diye salt-okunur denetler; eksikse tek tıkla ilgili dosyayı gösterir.
-
-0.5.2'DE NE DEĞİŞTİ
-- Gerçek zamanlı Kulaklık / İnterkom Ses İşlemcisi (DSP) eklendi ve varsayılan olarak "Kokpit interkom (Bose / modern
-  kulaklık)" açık gelir: kayıtlı WAV dosyalarını ve yerel TTS seslerini hiçbir dosyayı değiştirmeden havacılık kulaklığı
-  frekans bandında (270 Hz–4 kHz), yumuşak mikrofon doygunluğu ve çok hafif VOX açılış/kapanış mikro-kliğiyle çalar.
-- Ayarlar > Yardımcı pilotun sesi > "Kulaklık / interkom efekti" menüsünden istediğin an "Doğal ses (kapalı)",
-  "Kokpit interkom (Bose / modern kulaklık)" veya "Klasik dar bant (belirgin klik ve telsiz tonu)" arasında geçiş
-  yapabilir; "Sesi dene (Parking brake -> Set)" ile soru-cevabı peş peşe canlı dinleyebilirsin.
-
-0.5.1'DE NE DEĞİŞTİ
-- iniBuilds / MSFS A320neo V2 ve A321 (a32x-inibuilds) profilinde 24 kokpit sinyali resmi panelstates ve canlı MSFS 2024
-  SimKayit ölçümüyle eklendi/düzeltildi (Seat belts, ADIRS 1-3, Batarya 1-2, Beacon, Strobe, sol/sağ Landing light, Nose
-  light, Wing light, APU bleed, Pack 1-2, Emergency exit, Engine mode, Hava radarı/PWS, TCAS, T.O CONFIG, sol altimetre STD).
-- FlyByWire A32NX (a32x-flybywire) profilinde Pack 1-2, Emergency exit yönü, sol/sağ Landing light, Nose light, Strobe,
-  Park freni kolu, Autobrake, Hava radarı/PWS, Engine mode, T.O CONFIG ve sol altimetre STD sinyalleri eklendi/düzeltildi.
-- MSFS 2024'te iFly 737 MAX 8 ile 12/12 listenin tamamı (pas geçme ve tam kapanış zinciri dâhil), iniBuilds A320neo V2 ve
-  FlyByWire A32NX ile otomatik profil geçişi, sinyaller ve Cockpit preparation tetiklemesi canlı doğrulandı.
-
-0.5.0'DA NE DEĞİŞTİ
-- Pasif Telsiz PTT susturma (klavye veya joystick): mandala bastığında açık liste sessizce Bekle'ye geçer, yeni otomatik
-  okuma ve hazır anonsu bekletilir; mandalı bıraktığında ATC cevabının üstüne konuşmamak için pilot devam komutu bekler.
-- 128 düğmeli joystick/throttle desteği: 32 düğme sınırı üzerindeki Winwing/Virpil/Honeycomb kumandaları pasif okunur.
-- Geniş ses modeli (vosk-model-en-us-0.22-lgraph): "config", "detent", "rto", "chocks" sözlüktedir; kayıtlı ses A/B
-  testinde doğru kabul 132/143 -> 138/143, yanlış onay 0/397.
-- iFly 737 MAX 8 kokpit ayrımı: PMDG 737 NG değişmeden MAX'ta Landing gear "Up", motor başlatma anahtarları AUTO olmadan
-  "Continuous" / "Off" olarak ayrıldı.
-- Yeni bacak (Turnaround) düğmesi ve kısayolu: iniş ve parktan sonra uçağı kapatmadan ikinci bacağa hazırlanırken bekleyen
-  kapanış tekliflerini temizler ve kalkış öncesi listeleri yeniden kurar.
-- Tek motor taksi seçeneği: Ayarlar > Checklist profilleri > "Tek motor taksiye izin ver" (varsayılan kapalı). Açıldığında
-  Airbus After start ve Boeing Before taxi tek çalışan motorla da ilerleyebilir.
-
-0.4.4'TE NE DEĞİŞTİ
-- Sağ üst bildirim modu (tek ekran için): Ayarlar > "Bildirim modu". Checklist varken sağ üstten gelir; okunan
-  maddeyi ve söylemen gerekeni gösterir, işi bitince kaybolur. Tıklamalar arkasına geçer. Simülatör pencereli ya da
-  kenarlıksız tam ekran olmalı; VR'da görünmez. (Sim üstünde canlı henüz denenmedi.)
-- Tandır düzeni: Ayarlar > "Airbus checklist zamanlaması". Seçmezsen hiçbir şey değişmez. Yalnız A320 ailesi, MSFS:
-  * After start: iki motor çalışıp devirleri oturunca (20 sn) ve APU bleed kapanınca.
-  * Taxi: T.O CONFIG düğmesinden sonra. Düğmesi okunamayan uçakta (bugün yalnız Fenix'te okunuyor; FSLabs'te
-    okunmuyor) "cabin report received" de, söylemezsen 10 dakika taksiden sonra gelir.
-  * Line up: strobe ya da iniş ışığı açılınca.
-  * Approach: 10.000 ft altında ve QNH ayarlıyken (QNH yalnız Fenix'te okunuyor; diğerlerinde yalnız irtifa).
-    Her durumda yerden 4.000 ft altında.
-  * Landing: takım tam inik ve flap 3 ya da FULL iken. Her durumda yerden 700 ft altında.
-  * Parking: motorlar kapalı, uçak duruyor ve park freni çekili ya da beacon kapalıyken.
-  Bu düzen testlerle sınandı; simde canlı henüz denenmedi.
-
-0.4.3'TE NE DEĞİŞTİ
-- Uçuşa pistte başlarsan (tüm uçaklarda) kalkış öncesi listeler artık kendiliğinden gelmiyor. İlk gelen kalkıştan
-  sonrakidir: 737'de After takeoff; A320'de ayrı bir After takeoff listesi olmadığı için Approach. İptal edilen
-  kalkıştan sonra da gelmez. İstediğini soldan elle açabilirsin. (Yalnız MSFS. MSFS 2024'te Fenix ile pist başında canlı denendi.)
-- İniş takımı artık doğru okunuyor. Takım aşağıdayken yanlış "Negative" uyarısı verebiliyordu.
-- Uçuş yüklenirken ve "Ready to fly" ekranında artık hiçbir liste gelmiyor.
-
-0.4.2'DE NE DEĞİŞTİ (PMDG 737)
-- Preflight ve Before start artık kendiliğinden geliyor (window heat ve APU PMDG'nin veri yayınından okunuyor).
-- Kemer ikazı, auto brake, IRS ve iniş takımı doğru okunuyor; yanlış "Negative" uyarıları giderildi.
-- Secure artık iki IRS OFF olunca geliyor.
-- Alçak irtifadan inişte Approach, Descent'ten önce okunmuyor (737'ler).
-
-PMDG 737 VE PMDG 777 İÇİN TEK AYAR
-PMDG uçakları window heat, APU, fasten belts, iniş takımı ve 777 Electronic Checklist (ECL) bilgisini yalnız kendi veri
-yayınından verir. Açmak için sim kapalıyken PMDG uçağının "work" klasöründeki 737_Options.ini / 777_Options.ini dosyasının
-sonuna şu iki satırı ekle:
-   [SDK]
-   EnableDataBroadcast=1
-(MSFS Store sürümünde klasör genellikle %LOCALAPPDATA%\Packages\...\LocalState\WASM\... altındadır.)
-Dosyada bu satırlar zaten varsa bir şey yapma. Yayın kapalıysa Preflight kendiliğinden gelmez; adıyla açılır.
-
-Ayrıntılar: CheckerenList_Kilavuz.pdf
-
-BİLMEN GEREKENLER
-- Bu bir deneme sürümüdür. MSFS 2024'te PMDG 737-800 ile 12 listenin, Fenix A320 ile otomatik listelerin (iki ayrı
-  denemede) kendiliğinden gelişi canlıda görüldü (ses ve mikrofon hariç). Bu denemelerin çoğu 0.4.2 ile yapıldı. Diğer
-  uçaklar, MSFS 2020 ve X-Plane 12 canlı olarak henüz tam doğrulanmadı.
-- Kokpitteki hiçbir kumandayı değiştirmez; simülatörden yalnız okur.
-- Yalnız simülasyon içindir; gerçek havacılıkta kullanılmaz.
-- Checklist maddeleri havayolu belgelerinden alınmıştır. Lütfen bu paketi başkalarına dağıtma.
-
-SORUN BİLDİRMEK
-Uçağın adını, simülatörü (2020 / 2024 / X-Plane), hangi listede ne olduğunu yaz.
-Bir checklist yanlış zamanda geldiyse: Ayarlar > "Uçuş günlüğünü göster", açılan klasördeki ucus-gunlugu.txt
-dosyasını gönder (hangi liste, neden, hangi değerlerle geldi yazar; hiçbir yere kendiliğinden gönderilmez).
-Varsa şu dosyayı da ekle: %LOCALAPPDATA%\CheckerenList\error.log
-(Dosyada Windows kullanıcı adın geçebilir; göndermeden önce bakabilirsin.)
-
-0.6.0 TEST DURUMU
-- 192/192 Release birim testi (0 uyarı, 0 hata) geçti.
-- MSFS 2024 canlı doğrulamaları:
-  * iFly 737 MAX 8: 12/12 listenin tamamı, GSX geri itme, pist başı açılış (RunwayStart), pas geçme (GoAround + yeniden
-    kurulum), MAX Landing gear "Up" / Engine start switches "Continuous" ve tüm sinyaller (0 uyuşmazlık) doğrulandı.
-  * iniBuilds A320neo V2 ve FlyByWire A32NX: otomatik profil geçişi, temel kokpit sinyalleri ve Cockpit preparation
-    otomatik tetiklemesi canlı doğrulandı.
-- Fiziksel telsiz istemcisiyle eşzamanlı PTT, 32+ düğmeli fiziksel kumanda, FSLabs A321neo, MSFS 2020 ve X-Plane 12
-  canlı uçuş doğrulamaları açıktır.
-
-ÖZEL PROFİL DÜZENLEYİCİSİ
-Ayarlar > Checklist profilleri > Özel profil düzenleyicisi.
-Bir uçak ve hazır düzen seç. Profile ad ver, checklisti seçip Kuralı düzenle'ye bas.
-Otomatik, hazır bildirimi, elle, sesli komutla veya sesli komutla/otomatik seçilebilir.
-Sesli başlatma için sim bağlantısı ve atanmış bas-konuş gerekir. İngilizce komutları mikrofon önizlemesinde dene.
-Kokpit koşulları, bekleme, sıra, pas geçme ve safhaya göre son kullanma ayarları listeden ayrı ayrı düzenlenir.
-Uçuş kaydında dene, örnek JSON kaydındaki ilk tetik zamanını gösterir. Pilot komutu ve pilot onayı canlandırılmaz.
-Kaydet ve etkinleştir seçili uçak profiline uygulanır. Hazır profili etkinleştir ile geri dönebilirsin.
-İsteğe bağlı yedek sürede, veri okunamazsa yalnızca hazır bildirimi gelir.
-
-BİLDİRİM EKRANI
-Ayarlar > Bildirim modu > Bildirim ekranı. Seçili ekranın sağ üstünü görmek için Örnek bildirim göster.
-Ekran bağlantısı kesilirse bildirim ana ekrana geçer. Ekran tekrar algılandığında kayıtlı seçim kullanılır.
+- Ayarlar → Mini HUD: Akıllı, Sabit ve Yalnız gerektiğinde modları, arka plan opaklığı ve önizleme.
+- Mini HUD onay kaynağını ve kabul edilmeyen sesli yanıtta beklenen cevabı kısaca gösterir.
+- Ayarlar → Prova ve sessiz izleme: ses çıkışını, mikrofonu ve Onayla tuşunu simülatörsüz dene.
+  İstersen otomatik checklist kararlarını sessizce uçuş günlüğüne yazdır.
+- Mini panel hazır listeyi veya geçerli uçuş evresinde beklenen checklisti gösterir.
+- Program sürümü ana pencerenin altında görünür.
+- MSFS'te tırmanışta 9.500 ft ve alçalışta 10.500 ft gösterge irtifasında “Ten thousand flow” kaydı çalar.
+  Varsayılan açıktır. Ayarlar → 10.000 ft akışı (MSFS) ile kapatılabilir.
+- Ayarlar → Bildirim modu → Kartı göster ve taşı ile bildirim ekranını seç.
+- Pencerenin çarpısı uygulamayı tepsiye indirir. Tam kapatmak için Çıkış’ı kullan.
+- SimConnect.dll paketle gelir. Daha önce başka bir kopya seçtiysen Ayarlar → Simülatör → Otomatik seçime dön.
+- EXE imzasızdır. Arşivin SHA-256 değerini aynı sürüm için paylaşılan değerle karşılaştır.
+- Sorun bildirimi için Ayarlar → Uçuş günlüğünü göster. ucus-gunlugu.txt program sürümünü, simülatörü,
+  uçağı, tanınan sözleri ve checklist sonuçlarını içerir.
+- Ayrıntılar: CheckerenList_Kilavuz.pdf. Destek: https://www.youtube.com/@eren_cevik
+- Checklist metinleri üçüncü taraf dokümanlarından hazırlanmıştır. Bu paket yerel test içindir.

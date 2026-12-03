@@ -1,5 +1,35 @@
 # Uyumluluk ve test matrisi
 
+## 0.6.14 · 03.12.2026
+
+210 Release testi geçti. Sentetik MSFS telemetrisi ile sessiz izlemenin Before Start kararını bir kez yazdığı, ses veya teklif üretmediği ve elle açmayı engellemediği sınandı. Geri bildirim, ilk uçuş provası ve sessiz izleme ortak bileşenlerdir. Canlı ToLiss/X-Plane ve MSFS uçuşu, fiziksel mikrofon ve joystick bu sürümde sınanmadı.
+
+GitHub kaynak sürümü `v0.6.14` etiketiyle izlenir. Beta paketi kılavuz ve arşiv doğrulamasını kapsayan görsel kılavuz sürümünü içerir.
+
+## 0.6.13 · 02.12.2026
+
+209 Release testi geçti. Akıllı modun bekleme ve fare üstü opaklığı, Sabit modun seçilen opaklığı ve Yalnız gerektiğinde modunun görünürlük kararı test edildi. Fenix senaryosunda Taxi evresi Line up tahminini korudu, Cruise evresi kaldırdı. Canlı ToLiss/MSFS uçuşu ve fiziksel joystick sınanmadı.
+
+Paketli Windows penceresinde etkin madde, Bekle, dört saniyelik tamamlanma gösterimi, gizlenme ve hazır teklif ile yeniden açılma sınandı. Akıllı ve Sabit modların arka plan opaklığı paketli WPF testinde görüldü. RAR bütünlük testi geçti.
+
+## 0.6.12 · 02.12.2026
+
+207 Release testi geçti. 10.000 ft akışı eski sürüm ayarlarıyla açık başlıyor. Yeni ayardaki kapatma tercihi korunuyor. Özel ses profili seçiliyken anonsun paketli Eren kaydını seçtiği ve ses kuyruğuna girdiği doğrulandı. Canlı irtifa geçişi bu sürümde yeniden sınanmadı.
+
+RAR bütünlük testi geçti. Arşivden çıkarılan WAV, kaynak dosya ve paket manifestiyle SHA-256 düzeyinde eşleşti.
+
+## 0.6.11 · 02.12.2026
+
+206 Release testi geçti. Hedef test, dosya boyutu nedeniyle günlük döndüğünde yeni metne uygulama, simülatör, uçak ve profil bağlamının tekrar yazıldığını ve madde sonucunun kaydedildiğini doğruladı. Paketli örnek çalıştırmada 0.6.11, MSFS 2024 örnek bağlantısı ve Fenix A320 varyantı yalıtılmış uçuş günlüğünde görüldü. RAR bütünlük testi geçti. Canlı tester 737 günlüğü henüz alınmadı.
+
+## 0.6.10 · 02.12.2026
+
+205 Release testi geçti. Seçenekli maddede “checked” pilot onayı olarak geçer. Güvenilir telemetri uyuşmazlığı sesle geçilemez. Gösterge irtifasına dayanan isteğe bağlı MSFS akışı 9.500 ft tırmanış, 10.500 ft alçalış, kesinti, duraklatma ve tekrar testlerini geçti. Canlı 737 ile irtifa anonsu ve gerçek mikrofon teyidi açık. Tester gözlemlerinin sürüm/varyantı henüz doğrulanmadı.
+
+Yerel 0.6.10 RAR bütünlük testini geçti. Arşivden çıkarılan 749 manifest dosyasının özetleri eşleşti. Arşiv SHA-256 değeri ABCA4CE6C91186001F373DAA103184CB6CE3065FFA499F680328C2063D6A937C. Git’li derlemelerde eklenen sürüm meta verisi paket denetiminde destekleniyor.
+
+Paketli Fenix örneği İngilizce olarak açıldı. Ana pencere altında 0.6.10 ve mini panelde “Expected next: After start” görüntülendi. [Ana ekran](images/checklist.png) · [Mini panel](images/mini-panel.png)
+
 ## 0.6.9 · 02.12.2026
 
 Windows x64 arşivine kurulu MSFS 2024 SDK kopyasının `SimConnect.dll` dosyası eklendi. Geçici ayarlarla açılan uygulamanın Windows işleminde DLL yolu paket klasörünü gösterdi. Arşiv bütünlük testi, çıkarılan 749 manifest dosyasının SHA-256 denetimi ve 203 otomatik test geçti. Bu sürümde doğrulama uygulama açılışı ve DLL yüklemesini kapsadı. Canlı uçuş kanıtı aşağıdaki 0.6.8 kaydında.

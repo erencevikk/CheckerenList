@@ -321,8 +321,8 @@ public partial class MainWindow
         if (!run.Readable) return L("Pilot maddesi: onayın bekleniyor.", "Pilot item: waiting for you.") + choose;
         var check = engine.LastCheck;
         if (run.Item.Options.Count > 0 && check.State == CheckState.Met)
-            return L("Birden fazla doğru konum var: cevabını söyle (ya da gördüğünü tuşla onayla). Okunan: ",
-                "More than one position can be right: say your answer (or confirm what you see with a key). Reading: ") + check.Detail;
+            return L("Konumu söyle veya kokpitte kontrol edip ‘checked’ de. Okunan: ",
+                "Say the position or verify it in the cockpit and say ‘checked’. Reading: ") + check.Detail;
         return check.State switch
         {
             CheckState.Unknown => L("Okunamıyor — onay bekleniyor. ", "Unreadable — waiting for you. ") + check.Detail,
@@ -485,16 +485,10 @@ public partial class MainWindow
         RenderCard();
         RenderExtensions();
         UpdateNotice(DateTimeOffset.UtcNow);
-        mini?.Update(
-            (latest.Replay ? L("ÖRNEK VERİ · ", "EXAMPLE · ") : "") + (engine.Active ? engine.Checklist!.Title : PhaseName(session.Phase.Phase)) + (MicrophoneWanted ? " · " + MicrophoneState() : ""),
-            item is not null ? MiniItemText(item)
-                : session.Offer is { } o ? L($"{o.Title} hazır — ✓ ile başlat", $"{o.Title} ready — ✓ to start")
-                : engine.State == RunState.AllSkipped ? AllSkippedText()
-                : engine.State == RunState.Completed ? L("Checklist tamamlandı", "Checklist complete") : "—",
-            DateTimeOffset.UtcNow < unsureUntil ? heard : ReadingLine(), (running && Settings.Mode != CopilotMode.ReadOnly) || (!engine.Active && session.Offer is not null),
-            engine.Active, engine.State == RunState.Holding);
+        RenderMini(DateTimeOffset.UtcNow);
 
-        var status = new List<string> { replay?.Status ?? loop?.Status ?? "" };
+        var status = new List<string> { $"CheckerenList v{LaunchControl.Version}", replay?.Status ?? loop?.Status ?? "" };
+        if (Settings.ObserveAutomaticTiming) status.Add(L("Sessiz izleme açık", "Silent observation active"));
         if (ExtensionStatusNote(DateTimeOffset.UtcNow) is { Length: > 0 } extNote) status.Add(extNote);
         if (latest.SimVersion.Length > 0 && !latest.Replay) status.Add(latest.SimVersion);
         if (release?.State == ReleaseCheckState.NewRelease) status.Add(UpdateText() + L(" — Ayarlar'dan aç", " — see Settings"));
@@ -502,6 +496,36 @@ public partial class MainWindow
         if (profileErrors.Count > 0) status.Add(L("Profil hatası: ", "Profile error: ") + string.Join("; ", profileErrors));
         if (bindings?.Failed.Count > 0) status.Add(L("Atanamayan tuş: ", "Key not available: ") + string.Join(", ", bindings.Failed));
         StatusText.Text = string.Join("   •   ", status.Where(s => s.Length > 0));
+    }
+
+    private void RenderMini(DateTimeOffset now)
+    {
+        if (mini is null) return;
+        var engine = session.Engine;
+        bool connected = latest.Usable(now) || latest.Connected && latest.Paused;
+        var offer = connected ? session.Offer : null;
+        var upcoming = connected ? session.UpcomingAutomaticChecklist : null;
+        string next = offer is not null ? L($"Hazır: {offer.Title}", $"Ready: {offer.Title}") :
+            upcoming is not null ? L($"Beklenen: {upcoming.Title}", $"Expected next: {upcoming.Title}") : "";
+        string reading = !connected ? L("Simülatör bağlantısı bekleniyor", "Waiting for simulator data") :
+            engine.State == RunState.Holding ? L("Beklemede · aynı maddeden devam", "On hold · resume from this item") :
+            ReadingLine();
+        if (next.Length > 0 && (offer is null || engine.Active))
+            reading = reading.Length == 0 ? next : $"{next} · {reading}";
+        string? ext = ExtensionStatusNote(now);
+        string current = engine.Current is { } run ? MiniItemText(run.Item) :
+            offer is not null ? L($"Hazır: {offer.Title} · ✓ ile başlat", $"Ready: {offer.Title} · ✓ to start") :
+            ext ?? (engine.State == RunState.AllSkipped ? AllSkippedText() :
+                engine.State == RunState.Completed ? L("Checklist tamamlandı", "Checklist complete") :
+                L("Hazır checklist yok", "No checklist ready"));
+        if (engine.State == RunState.Completed && offer is null && connected && reading.Length == 0)
+            reading = L("Hazır checklist yok", "No checklist ready");
+        string header = (latest.Replay ? L("ÖRNEK VERİ · ", "EXAMPLE · ") : "") +
+            (engine.Active ? engine.Checklist!.Title : PhaseName(session.Phase.Phase)) +
+            (MicrophoneWanted ? " · " + MicrophoneState() : "");
+        mini.Update(header, current, reading, connected ? MiniFeedback(now) : "",
+            connected && !latest.Paused && ((engine.State == RunState.Running && Settings.Mode != CopilotMode.ReadOnly) || (!engine.Active && offer is not null)),
+            engine.State, connected, offer is not null || ext is not null || engine.EclIncompleteAtFinish, now);
     }
 
     // ---------------- signal test ----------------
@@ -997,6 +1021,58 @@ public partial class MainWindow
         Row(L("Tema", "Theme"), Choice([("night", L("Gece", "Night")), ("day", L("Gündüz", "Day"))], Settings.DayTheme ? "day" : "night", v => { Settings.DayTheme = v == "day"; Theme.Apply(Settings.DayTheme); }));
         Row(L("Pencere", "Window"), Toggle(L("Ana pencere her zaman üstte", "Keep main window on top"), Settings.AlwaysOnTop, v => { Settings.AlwaysOnTop = v; Topmost = v; }));
 
+        Header("Mini HUD");
+        var hudSampleText = Text("", 13);
+        hudSampleText.Margin = new Thickness(12, 8, 12, 8);
+        var hudSample = new Border { Child = hudSampleText, MinHeight = 38, CornerRadius = new CornerRadius(5) };
+        var activeSample = new CheckBox { Content = L("Aktif checklist önizlemesi", "Preview an active checklist") };
+        var opacity = new Slider { Minimum = 20, Maximum = 100, TickFrequency = 5, IsSnapToTickEnabled = true,
+            Value = Settings.MiniHudOpacity * 100 };
+        var opacityValue = Text("", 12);
+        var opacityRow = new DockPanel();
+        opacityValue.MinWidth = 44;
+        DockPanel.SetDock(opacityValue, Dock.Right);
+        opacityRow.Children.Add(opacityValue);
+        opacityRow.Children.Add(opacity);
+        void PreviewHud()
+        {
+            bool active = activeSample.IsChecked == true;
+            var look = MiniHudAppearance.Evaluate(Settings.MiniHudMode, Settings.MiniHudOpacity, active, hover: false);
+            var surface = (SolidColorBrush)Theme.Brush("Surface");
+            hudSample.Background = new SolidColorBrush(surface.Color) { Opacity = look.Visible ? look.BackgroundOpacity : 0 };
+            hudSampleText.Text = !look.Visible ? L("Beklemede gizli", "Hidden while idle") :
+                active ? L("Before start · Parking brake?", "Before start · Parking brake?") :
+                L("Seyir · hazır checklist yok", "Cruise · no checklist ready");
+            opacityValue.Text = $"{Settings.MiniHudOpacity:P0}";
+            RenderMini(DateTimeOffset.UtcNow);
+        }
+        Row(L("Görünüm modu", "Display mode"), Choice(
+            [(nameof(MiniHudMode.Smart), L("Akıllı", "Smart")), (nameof(MiniHudMode.Fixed), L("Sabit", "Fixed")),
+                (nameof(MiniHudMode.WhenNeeded), L("Yalnız gerektiğinde", "Only when needed"))],
+            Settings.MiniHudMode.ToString(), v => { Settings.MiniHudMode = Enum.Parse<MiniHudMode>(v); PreviewHud(); }));
+        Row(L("Arka plan opaklığı", "Background opacity"), opacityRow);
+        Row(L("Onay kaynağı", "Confirmation source"), Toggle(
+            L("Madde geçince onay kaynağını kısaca göster", "Briefly show how an item was confirmed"),
+            Settings.MiniHudConfirmFeedback, v => Settings.MiniHudConfirmFeedback = v));
+        Row("", activeSample);
+        Row(L("Önizleme", "Preview"), hudSample);
+        opacity.ValueChanged += (_, _) => { Settings.MiniHudOpacity = opacity.Value / 100; store.Save(); PreviewHud(); };
+        activeSample.Click += (_, _) => PreviewHud();
+        PreviewHud();
+
+        Header(L("Prova ve sessiz izleme", "Practice and silent observation"));
+        var practiceButton = new Button { Content = L("İlk uçuş provasını aç", "Open first-flight practice") };
+        practiceButton.Click += (_, _) => StartFirstFlightPractice();
+        Row(L("Ses ve onay tuşu", "Voice and Confirm input"), practiceButton);
+        Row(L("Sessiz izleme", "Silent observation"), Toggle(
+            L("Otomatik checklist kararlarını yalnız uçuş günlüğüne yaz",
+                "Log automatic checklist decisions silently"),
+            Settings.ObserveAutomaticTiming, value =>
+            {
+                Settings.ObserveAutomaticTiming = value;
+                session.SetObserveAutomaticTiming(value);
+            }));
+
         Header(L("Bildirim modu", "Corner notification"));
         Row(L("Bildirim", "Notification"), Toggle(L("Sağ üstte bildirim göster: okunan madde ve söylemen gereken", "Show at the top right: what is read and what to say"),
             Settings.CornerNotice, v => Settings.CornerNotice = v));
@@ -1228,8 +1304,8 @@ public partial class MainWindow
             Log.Flight("--- log opened");
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{AppPaths.FlightLog}\"") { UseShellExecute = true });
         };
-        Header(L("Bir checklist yanlış zamanda mı geldi?", "Did a checklist come at the wrong moment?"));
-        SettingsPanel.Children.Add(Text(L("Uygulama her checklistin neden ve hangi değerlerle geldiğini bu bilgisayardaki ucus-gunlugu.txt dosyasına yazar. Hiçbir yere gönderilmez; sorun olursa dosyayı sen gönderirsin.", "The app writes why each checklist came into ucus-gunlugu.txt on this PC. Nothing is sent; you share the file yourself."), 12, true));
+        Header(L("Uçuş günlüğü ve hata bildirimi", "Flight log and issue reports"));
+        SettingsPanel.Children.Add(Text(L("ucus-gunlugu.txt program sürümünü, simülatörü, uçağı ve checklist sonuçlarını içerir. Sorun bildirirken dosyayı paylaşabilirsin. Dosya otomatik gönderilmez.", "ucus-gunlugu.txt includes the app version, simulator, aircraft and checklist results. You can share it when reporting an issue. The file is never sent automatically."), 12, true));
         SettingsPanel.Children.Add(flightLog);
     }
 }

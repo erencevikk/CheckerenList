@@ -263,11 +263,11 @@ public sealed class VoiceInput : IDisposable
         }
         if (result is null || string.IsNullOrWhiteSpace(result.Text)) return;
         if (result.Confidence >= MinimumConfidence && !result.Text.Contains("[unk]")) Heard?.Invoke(result);
-        else Unsure?.Invoke(result.Text, result.Confidence);
+        else Unsure?.Invoke(result);
     }
 
     /// <summary>Something was said but not accepted: too uncertain, or not among the words asked for.</summary>
-    public event Action<string, double>? Unsure;
+    public event Action<RecognizedSpeech>? Unsure;
 
     /// <summary>Set by the host while the copilot's own voice could reach the microphone.</summary>
     public volatile bool SuppressedBySpeech;

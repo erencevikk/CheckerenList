@@ -71,7 +71,8 @@ try {
 
     foreach ($needed in 'CheckerenList.exe', 'CheckerenList.dll', 'CheckerenList.runtimeconfig.json', 'SimConnect.dll', 'libvosk.dll',
         'profiles/fenix-a320.json', 'profiles/checklists/a32x.json', 'samples/fenix-yer-akisi.json',
-        'recordings/q_parking_brake.wav', 'CheckerenList_Kilavuz.pdf', 'BENI OKU.txt', 'LISANSLAR.txt') {
+        'recordings/q_parking_brake.wav', 'recordings/sys.ten_thousand_flow.wav',
+        'CheckerenList_Kilavuz.pdf', 'BENI OKU.txt', 'LISANSLAR.txt') {
         if (!(Test-Path -LiteralPath (Join-Path $stage $needed))) { throw "Pakette eksik: $needed" }
     }
     $runtime = (Get-Content -LiteralPath (Join-Path $stage 'CheckerenList.runtimeconfig.json') -Raw |
@@ -79,7 +80,9 @@ try {
     if ($runtime.Count -eq 0 -or ($runtime | Where-Object { $_.version -notlike '10.0.*' })) {
         throw 'Paket .NET 10 çalışma zamanı ile üretilmedi.'
     }
-    if ((Get-Item -LiteralPath (Join-Path $stage 'CheckerenList.exe')).VersionInfo.ProductVersion -ne $version) {
+    $productVersion = (Get-Item -LiteralPath (Join-Path $stage 'CheckerenList.exe')).VersionInfo.ProductVersion
+    # The .NET SDK appends +<commit> to an informational version in a Git checkout.
+    if (($productVersion -split '\+', 2)[0] -ne $version) {
         throw 'EXE sürümü kaynak sürümüyle eşleşmiyor.'
     }
     $files = Get-ChildItem -LiteralPath $stage -Recurse -File | Sort-Object FullName | ForEach-Object {

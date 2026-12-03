@@ -150,8 +150,36 @@ public partial class MainWindow
         autoTurnaroundNotice = "";
     }
 
+    private readonly TenThousandFlow tenThousandFlow = new();
+    private DateTimeOffset tenThousandUntil;
+    private bool tenThousandPending;
+
     private string? ExtensionStatusNote(DateTimeOffset now) =>
-        journalWriteFailed ? JournalWriteWarning : now < autoTurnaroundUntil ? autoTurnaroundNotice : null;
+        journalWriteFailed ? JournalWriteWarning : now < autoTurnaroundUntil ? autoTurnaroundNotice
+            : now < tenThousandUntil ? L("10.000 ft akışı", "Ten thousand flow") : null;
+
+    private void TickTenThousandFlow(DateTimeOffset now)
+    {
+        var crossing = tenThousandFlow.Observe(latest, now);
+        if (Settings.ObserveAutomaticTiming || !Settings.TenThousandFlowEnabled || !latest.Usable(now) || latest.SimRate != 1 ||
+            latest.Read(Sig.OnGround, now) is not <= 0.5)
+        {
+            tenThousandPending = false;
+            tenThousandUntil = default;
+            return;
+        }
+        if (crossing != TenThousandCrossing.None)
+        {
+            tenThousandUntil = now.AddSeconds(35);
+            tenThousandPending = true;
+            Log.Flight($"ten thousand flow: {crossing}");
+            rendering = true;
+        }
+        if (!tenThousandPending || now >= tenThousandUntil || session.Engine.Active || speech.Busy ||
+            session.RadioPttHeld || session.AtcAudioActive || PushDown()) return;
+        tenThousandPending = false;
+        speech.Say(TenThousandFlow.Announcement);
+    }
 
     private string? CurrentGroundAirportIcao()
     {
@@ -173,7 +201,7 @@ public partial class MainWindow
     private void PostTickExtensions(DateTimeOffset now)
     {
         var reason = autoTurnaround.Observe(
-            Settings.AutoTurnaround,
+            Settings.AutoTurnaround && !Settings.ObserveAutomaticTiming,
             session.Scheduler.Arrived,
             session.Phase.Phase,
             session.Engine.Active,
@@ -679,6 +707,10 @@ public partial class MainWindow
                 Settings.AnnounceElectronicChecklist = v;
                 session.Engine.AnnounceElectronicChecklist = v;
             }));
+        Row(L("10.000 ft akışı (MSFS)", "Ten thousand flow (MSFS)"), Toggle(
+            L("Gösterge irtifası tırmanışta 9.500 ft, alçalışta 10.500 ft geçince hatırlat",
+              "Remind at 9,500 ft indicated in climb and 10,500 ft indicated in descent"),
+            Settings.TenThousandFlowEnabled, v => Settings.TenThousandFlowEnabled = v));
 
         Header(L("Telsiz / ATC otomatik dinleme", "Automatic ATC radio listening"));
         Row(L("ATC konuşunca", "When ATC speaks"), Choice(

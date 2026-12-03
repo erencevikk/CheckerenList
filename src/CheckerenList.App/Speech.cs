@@ -97,13 +97,19 @@ public sealed class SpeechService : ISpeaker, IDisposable
     {
         if (OwnRecording(audioId) is { } own) return own;
         var s = settings();
-        if (IsCustomVoiceProfile && s.CustomProfileFallbackToDefault)
-        {
-            string builtIn = Path.Combine(AppPaths.DefaultRecordings(), audioId + ".wav");
-            if (File.Exists(builtIn) && new FileInfo(builtIn).Length > 1000) return builtIn;
-        }
-        return null;
+        return IsCustomVoiceProfile && s.CustomProfileFallbackToDefault ? BuiltInRecording(audioId) : null;
     }
+
+    private static string? BuiltInRecording(string audioId)
+    {
+        if (audioId.Length == 0 || audioId.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return null;
+        string path = Path.Combine(AppPaths.DefaultRecordings(), audioId + ".wav");
+        return File.Exists(path) && new FileInfo(path).Length > 1000 ? path : null;
+    }
+
+    internal string? ResolveRecording(SpeechLine line) => line.BuiltInRecordingOnly
+        ? BuiltInRecording(line.AudioId)
+        : line.SystemVoice ? null : Recording(line.AudioId);
 
     private void Run()
     {
@@ -126,12 +132,14 @@ public sealed class SpeechService : ISpeaker, IDisposable
             SpeechPlayback result = Muted ? SpeechPlayback.Simulated : SpeechPlayback.Played;
             try
             {
-                string? recording = line.SystemVoice ? null : Recording(line.AudioId);
+                string? recording = ResolveRecording(line);
+                if (line.BuiltInRecordingOnly && recording is null)
+                    throw new FileNotFoundException($"Bundled recording missing: {line.AudioId}.wav");
                 Speaking?.Invoke(line, recording is not null);
                 if (!Muted)
                 {
                     try { Play(recording ?? Synthesize(line), mine); }
-                    catch (Exception e) when (recording is not null)
+                    catch (Exception e) when (recording is not null && !line.BuiltInRecordingOnly)
                     {
                         // A damaged recording must not silence the item.
                         Log.Write("recording " + line.AudioId, e);

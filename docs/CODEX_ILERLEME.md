@@ -1,5 +1,69 @@
 # CheckerenList Codex ilerlemesi
 
+## 03.12.2026 · 0.6.14 kaynak ve paket eşlemesi
+
+- 0.6.10–0.6.14 arasındaki uygulama, otomatik test ve paketleme değişiklikleri sürüm kaynaklarına alındı. Windows beta paketi aynı commit'ten üretilir. Git etiketi `v0.6.14` sürüm kaynaklarını gösterir.
+
+## 03.12.2026 · 0.6.14 görsel kılavuz
+
+- README iki dilli hızlı başlangıç, İngilizce uçak tablosu, gerçek 0.6.14 arayüz görüntüleri ve sorun giderme adımlarıyla yenilendi. Depodaki kaynak sürümü ve kapalı test paketi ayrı belirtiliyor.
+- Paket kılavuzu dört sayfaya çıktı. Türkçe ve İngilizce bölümler kurulum, prova, checklist, Mini HUD ve uçuş günlüğünü gerçek ekran görüntüleriyle anlatıyor. Dört sayfa Poppler ile işlenip görsel olarak incelendi.
+- Yedi belge ve görsel dosyası GitHub ana dalına `9bf09e6` ile gönderildi. GitHub README HTML çıktısı doğrulandı. `CheckerenList-0.6.14-Gorsel-Kilavuz.rar` için arşiv bütünlüğü, manifestteki 750 dosya ve arşivden çıkarılan yeni PDF kontrol edildi.
+
+## 03.12.2026 · 0.6.14 Checklist geri bildirimi ve ilk uçuş
+
+- Mini HUD üç saniye boyunca telemetri, sesli pilot onayı veya manuel pilot onayını gösterir. Uyuşmazlık ve telemetri yokluğu da kaynağın yanında belirtilir. Kabul edilmeyen bir sesli yanıt için mevcut maddeye bağlı kısa duyulan/beklenen satırı görünür.
+- Ayarlar → Prova ve sessiz izleme, gerçek mikrofon ve ses çıkışıyla simülatörsüz prova açar. Atanan Onayla tuşu veya joystick düğmesi ayrı doğrulanır. Prova checklist veya geçmişe madde eklemez.
+- Sessiz izleme varsayılan kapalıdır. Tetik kararları `ucus-gunlugu.txt` dosyasına `shadow would start` / `shadow would offer` satırları olarak yazılır. Elle açılan checklistler çalışır. Ön koşulu bir checklistin tamamlanmasına bağlı tetikler, o koşul gerçekleşene kadar oluşmaz. Otomatik 10.000 ft ve yeni bacak duyuruları devre dışı kalır.
+- Güncelleme sorgusunun GitHub adresi depo origin'i ile eşleşiyor. Depo özel ve anonim `releases/latest` isteği 404 döndü. Uygulama artık bu durumda herkese açık bir sürüme erişilemediğini bildirir.
+- 210 Release testi geçti. Dağıtım EXE'si izole veri klasöründe Fenix örneğiyle açıldı; Ayarlar, sürüm ve sessiz izleme durumu görüldü. RAR bütünlüğü ve paketteki SimConnect.dll özeti kontrol edildi. Canlı uçuş ve fiziksel giriş aygıtları sınanmadı.
+
+## 02.12.2026 · 0.6.13 Mini HUD görünüm modları
+
+- Ayarlar → Mini HUD içinde **Akıllı**, **Sabit** ve **Yalnız gerektiğinde** modları, yüzde 20–100 arka plan opaklığı ve aktif/bekleyen önizleme eklendi. Varsayılan Akıllı modda panel boşta soluklaşır, üzerine gelince geri belirginleşir. Metin ayrı katmanda okunur kalır.
+- Yalnız gerektiğinde modu etkin/bekletilen checklisti, hazır teklifi, uyarıyı ve kısa tamamlanma sonucunu gösterir. Tekrar görünür olduğunda kayıtlı Mini HUD konumu kullanılır.
+- Beklenen checklist yalnız geçerli uçuş evresine uyan otomatik adaylardan seçilir. Seyirde geride kalan Line up artık sonraki liste olarak görünmez.
+- 209 Release testi geçti. Fiziksel joystick ve canlı ToLiss/MSFS uçuşu bu sürümde sınanmadı.
+
+## 02.12.2026 · 0.6.12 10.000 ft ses kaydı
+
+- Eren’in gönderdiği “Ten thousand flow” kaydından bir okuma alındı. Kenar sessizliği kırpıldı ve 48 kHz mono 16 bit WAV olarak pakete eklendi.
+- Tırmanışta 9.500 ft ve alçalışta 10.500 ft gösterge irtifasında aynı paket kaydı kullanılır. Bu anons Windows sesi ve özel ses profili yerine gönderilen kaydı kullanır.
+- Kayıtlı anons ilk açılış ve eski sürümden yükseltmede açık başlar. 0.6.12’de Ayarlar’dan kapatılan tercih sonraki açılışta korunur.
+- 207 Release testi geçti. İrtifa eşiklerinin ve ses dosyası seçiminin otomatik kapsamı var. Canlı simde eşik geçişi yeniden sınanmadı.
+
+## 02.12.2026 · 0.6.11 tek dosyalık tester günlüğü
+
+- Uçuş günlüğü sürüm, simülatör kimliği ve bildirdiği sürüm, uçak adı/modeli/varyantı ve etkin profil bilgilerini oturum değişince yazar. Günlük boyut sınırında döndüğünde bu bilgiler yeni dosyanın başına tekrar gelir.
+- Checklist maddesi tamamlandığında veya yeniden açıldığında sonuç, eldeki cevap, telemetri okuması, uyuşmazlık ve eksik veri durumu aynı .txt dosyasına yazılır. Tanınan söz ve güven puanı mevcut ses satırlarında yer alır. Yolun kişisel klasör kısmı yerine uçak klasörü/varyantı kaydedilir.
+- Tester’dan istenecek dosya **Ayarlar → Uçuş günlüğünü göster → ucus-gunlugu.txt**. Simülatörün sağlamadığı uçak/telemetri bilgileri boş görünür.
+
+## 02.12.2026 · GitHub devri ve 0.6.10 tester paketi
+
+- İlk Git geçmişi 4f0a308 (0.6.9). GitHub özel depo, kontrol anında main = f128cb8. README, GPL metni, proje PDF'leri, Antigravity değerlendirmesi ve asistan kuralları GitHub'da kayıtlı. Sürüm sayfasında v0.6.9 bulunmadı.
+- 0.6.10 yerel değişiklikleri. GitHub kelime logosuna açık ve koyu arka planda okunur koyu zemin, daha kısa iki dilli README ve iki sayfalık EN/TR kılavuz, İngilizce uçak tablosu, mevcut YouTube adresi. Doğrudan bağış URL'si teyit bekliyor.
+- Uygulama sürümü ana pencerenin altına eklendi. Mini panel hazır listeyi veya profil sırasından beklenen sonraki listeyi gösteriyor. Tahmin bir tetik garantisi taşımıyor.
+- Genel sesli “checked” çok seçenekli maddelerde pilot onayı olarak kabul ediliyor. Belirli bir kol konumu uydurulmuyor. Güvenilir telemetriyle açık uyuşmazlık sesle geçilemiyor.
+- Ayarlar'daki isteğe bağlı MSFS 10.000 ft akışı gösterge irtifasını okur. 9.500 ft tırmanış ve 10.500 ft alçalış kesişimlerinde iniş ışıkları ve transponder hatırlatılır. Uçuş başına her yönde tek tetik. Checklistlerin mevcut tetikleri ve simülatör kumandaları olduğu gibi kalır.
+- 205 Release testi geçti. Yeni sınamalar seçenekli maddede pilot onayı, güvenilir uyuşmazlığın engellenmesi, tırmanış/alçalış eşiği, duraklama, telemetri boşluğu ve tekrar anonsunu kapsıyor. Canlı 737 test uçuşu, fiziksel mikrofon ve canlı irtifa uyarısı açık.
+- Yereldeki 0.6.9 bağımsız denetimi ayrı sürüm baz çizgisini ve önceki AI kararlarını kaydeder.
+
+### 737 tester geri bildirimi
+
+Tester, seyir öncesinde checklistlerin kendiliğinden sıraya girdiğini ve ses tanımayı olumlu bulduğunu bildirdi. Test sürümü, uçak varyantı ve varış sonucu teyit bekliyor. Ekran görüntülerinde “pilot onayladı (ses)” ve “telemetri uyuşmadı” ayrı kayıtlar. Bilerek yanlış söylenen anti-collision cevabı ilk uyarıyı aldı. Sonraki kabulün güvenilirlik türü için günlük gerekir.
+
+| Gözlem | Kaynakta karşılığı |
+|---|---|
+| PACKS AUTO dışındayken geçti | Before taxi ve After takeoff PACKS maddelerinde telemetri kuralı bulunmuyor. “Auto” veya “checked” kabul edilirse pilot onayıdır. |
+| “Flaps 5 green light” ilk seferde geçmedi | “Flaps five green light” kabul edilen ifadeler arasında. Ham tanınan metin, güven puanı, checklist maddesi ve kokpit konumu gerekli. Ekran görüntüsü tanıma hatası ile uyuşmazlığı ayırmıyor. |
+| Engine start switch OFF kabul edilmedi | Before taxi, NG için Auto/Continuous, MAX için Continuous bekliyor. After takeoff listesinde OFF geçerli. Liste adı, varyant ve gerçek kumanda konumu gerekli. |
+| Before taxi taxi light sorusu gelmedi | Bu adla ayrı bir madde bulunmuyor. SOP’ye göre ayrı bir madde isteniyorsa hangi işletme/akışta geçmesi gerektiği teyit edilmeli. |
+| Mini panelde sıradaki liste adı | 0.6.10'a eklendi. Hazır ve beklenen ifadeleri ayrı. |
+
+Tester’a gönderilebilecek kısa metin:
+
+> Hocam, 737 notlarını ayırabilmek için program sürümünü, MSFS sürümünü ve tam uçağı (PMDG NG mi, iFly MAX mı) yazar mısın? Packs, flaps ve engine start switch anında hangi checklist açıktı, kokpitte ne seçiliydi, tam olarak ne söyledin ve ne oldu? Mümkünse Geçmiş’teki ilgili satırları veya uçuş günlüğünden o anın 30 saniyelik kesitini paylaş. Tüm dosyaya gerek yok. Varsa kişisel ad ve simbrief bilgini çıkartabilirsin. İnişten sonra Approach, Landing ve Parking’in kendiliğinden gelip gelmediğini de yazarsan çok işime yarar.
+
 ## 29.11.2026 · G1 · Bitti
 
 - Değişenler: `Engine.cs`, `CopilotSession.cs`, `Scheduler.cs`, `tests/CheckerenList.Tests/Program.cs`.

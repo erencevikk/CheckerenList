@@ -2606,6 +2606,24 @@ Test("several right positions: the app asks and waits, whatever the lever shows"
     Check(a.History.Last() is { Status: "PilotVoice", Mismatch: false, NoData: false }, "history " + a.History.Last());
 });
 
+Test("checked gives pilot-only confirmation on an unresolved option and preserves a trusted contradiction", () =>
+{
+    var options = AtItem("taxi", "flaps_setting", "a32x.flaps", 1);
+    options.V.Remove("a32x.flaps");
+    options.Go(6);
+    var item = options.Session.Engine.Current!;
+    Check(options.Session.Engine.Confirm(true, epoch.AddSeconds(options.Seconds()), "checked"), "fallback did not advance");
+    Check(item is { Option: null, Status: ItemStatus.PilotVoice, NoData: true }, "fallback claimed a verified position");
+
+    var beacon = AtItem("before_start", "beacon", "a32x.beacon", 1);
+    beacon.Session.Engine.SetMode(CopilotMode.Voice);
+    beacon.V["a32x.beacon"] = 0;
+    beacon.Go(5);
+    Check(!beacon.Session.Engine.Confirm(true, epoch.AddSeconds(beacon.Seconds()), "checked"), "missing contradiction warning");
+    beacon.Go(4);
+    Check(!beacon.Session.Engine.Confirm(true, epoch.AddSeconds(beacon.Seconds()), "checked"), "trusted contradiction overridden by voice");
+});
+
 Test("an answer that matched the cockpit is re-opened if the lever moves before the list ends", () =>
 {
     var a = AtItem("taxi", "flaps_setting", "a32x.flaps", 2);
@@ -2752,12 +2770,13 @@ Test("saying a checklist's name starts it at any moment, whole phrase only", () 
         Check(VoiceCommands.ParseChecklist(list.Title + " checklist", fenix) == list, "ambiguous " + list.Id);
 });
 
-Test("a line with several answers is only closed by naming one; each word means one answer", () =>
+Test("a line with several answers takes a named position or an explicit general confirmation", () =>
 {
     foreach (var item in fenix.Checklists.SelectMany(c => c.Items).Where(i => i.Options.Count > 0))
     {
-        foreach (var general in new[] { "checked", "confirmed", "set please" })
-            Check(VoiceCommands.Parse(general, item) != VoiceCommandKind.Confirm, item.Id + " took '" + general + "'");
+        Check(VoiceCommands.Parse("set please", item) != VoiceCommandKind.Confirm, item.Id + " took a partial phrase");
+        foreach (var general in new[] { "checked", "confirmed" })
+            Check(VoiceCommands.Parse(general, item) == VoiceCommandKind.Confirm, item.Id + " refused '" + general + "'");
         foreach (var option in item.Options)
             foreach (var word in option.Accept.Prepend(option.Response))
                 Check(VoiceCommands.Parse(word, item) == VoiceCommandKind.Confirm, item.Id + " refused " + word);
@@ -2770,6 +2789,82 @@ Test("a line with several answers is only closed by naming one; each word means 
     Check(VoiceCommands.Parse("checked", Of("fuel_quantity")) == VoiceCommandKind.Confirm, "single-answer line lost 'checked'");
     Check(VoiceCommands.Parse("cross checked", Of("baro_ref")) == VoiceCommandKind.Confirm, "baro");
     Check(VoiceCommands.Parse("resume checklist", null) == VoiceCommandKind.Resume, "resume checklist");
+});
+
+Test("flight log carries app, simulator and aircraft context across rotation and records pilot confirmation", () =>
+{
+    string oldData = CheckerenList.App.AppPaths.Data;
+    var folder = Directory.CreateTempSubdirectory("CheckerenList-flight-log-");
+    try
+    {
+        CheckerenList.App.AppPaths.Data = folder.FullName;
+        var snapshot = new Snapshot
+        {
+            Connected = true, Sim = SimKind.Msfs2024, SimVersion = "1.9.24.0",
+            Aircraft = new("PMDG 737-800", @"C:\TestFixtures\private\SimObjects\Airplanes\pmdg-aircraft-738\aircraft.cfg", Model: "737-800")
+        };
+        string context = CheckerenList.App.MainWindow.FlightLogContext("0.6.11", snapshot, fenix);
+        Check(context.Contains("app=0.6.11 source=live sim=msfs2024 simVersion=\"1.9.24.0\"") &&
+              context.Contains("aircraft=\"PMDG 737-800\"") && context.Contains("variant=\"pmdg-aircraft-738\"") &&
+              !context.Contains("private"), "tester context is incomplete or contains the install path");
+        CheckerenList.App.Log.FlightContext(context);
+        string path = CheckerenList.App.AppPaths.FlightLog;
+        CheckerenList.App.Log.FlightContext(context);
+        Check(File.ReadAllLines(path).Length == 1, "unchanged context repeated");
+        File.AppendAllText(path, new string(' ', 512 * 1024));
+        var entry = new HistoryEntry(epoch, "pmdg-737", "before_taxi", "packs", "Packs?", "PilotVoice",
+            "", false, "msfs2024", false) { Answer = "Auto" };
+        CheckerenList.App.Log.Flight(CheckerenList.App.MainWindow.FlightLogItem(entry));
+        var rows = File.ReadAllLines(path);
+        Check(rows.Length == 2 && rows[0].Contains(context) &&
+              rows[1].Contains("before_taxi/packs \"Packs?\" result=PilotVoice answer=\"Auto\" telemetry=\"\""),
+              "rotated log lost diagnostic context or item result");
+    }
+    finally { CheckerenList.App.AppPaths.Data = oldData; folder.Delete(true); }
+});
+
+Test("ten thousand flow defaults on and plays the bundled recording even with a custom voice", () =>
+{
+    string previous = CheckerenList.App.AppPaths.Data;
+    var folder = Directory.CreateTempSubdirectory("CheckerenList-TenThousand-");
+    try
+    {
+        CheckerenList.App.AppPaths.Data = folder.FullName;
+        File.WriteAllText(CheckerenList.App.AppPaths.SettingsFile, """{"AnnounceTenThousandFlow":false}""");
+        var store = new CheckerenList.App.SettingsStore();
+        Check(store.Current.TenThousandFlowEnabled, "old default should start the recorded feature on");
+        store.Current.TenThousandFlowEnabled = false;
+        store.Save();
+        Check(!new CheckerenList.App.SettingsStore().Current.TenThousandFlowEnabled, "user opt-out did not persist");
+        var announcement = TenThousandFlow.Announcement;
+        var settings = new CheckerenList.App.AppSettings { RecordingsFolder = folder.FullName };
+        var imitation = Path.Combine(folder.FullName, announcement.AudioId + ".wav");
+        var official = Path.Combine(root, "recordings", announcement.AudioId + ".wav");
+        File.Copy(official, imitation);
+        using var speech = new CheckerenList.App.SpeechService(() => settings) { Muted = true };
+        Check(announcement is { BuiltInRecordingOnly: true, Text: "Ten thousand flow." } &&
+              speech.ResolveRecording(announcement) == official, "announcement was not restricted to the supplied recording");
+        Check(speech.SayTracked(announcement).GetAwaiter().GetResult() == SpeechPlayback.Simulated, "could not queue bundled audio");
+    }
+    finally { CheckerenList.App.AppPaths.Data = previous; folder.Delete(true); }
+});
+
+Test("ten thousand flow uses indicated altitude, fresh directional crossings and one prompt per direction", () =>
+{
+    var flow = new TenThousandFlow();
+    Snapshot Sample(int seconds, double indicated, double vs, bool paused = false, bool ground = false) =>
+        Live(seconds, new() { [Sig.IndicatedAltitude] = indicated, [Sig.Altitude] = 12000,
+            [Sig.OnGround] = ground ? 1 : 0, [Sig.VerticalSpeed] = vs }) with { Paused = paused };
+    TenThousandCrossing At(int sec, double alt, double vs, bool paused = false, bool ground = false) =>
+        flow.Observe(Sample(sec, alt, vs, paused, ground), epoch.AddSeconds(sec));
+    Check(At(1, 9450, 800) == TenThousandCrossing.None, "below climb gate");
+    Check(At(2, 9500, 800) == TenThousandCrossing.Climb, "climb threshold");
+    Check(At(3, 9450, 800) == TenThousandCrossing.None && At(4, 9505, 800) == TenThousandCrossing.None, "duplicate climb");
+    Check(At(5, 10600, -800) == TenThousandCrossing.None && At(6, 10500, -800) == TenThousandCrossing.Descent, "descent threshold");
+    Check(At(7, 0, 0, ground: true) == TenThousandCrossing.None, "on ground");
+    Check(At(8, 9400, 800) == TenThousandCrossing.None && At(9, 9700, 800, paused: true) == TenThousandCrossing.None, "paused crossing");
+    Check(At(10, 9700, 800) == TenThousandCrossing.None, "inferred crossing across pause");
+    Check(At(11, 9400, 800) == TenThousandCrossing.None && At(18, 9600, 800) == TenThousandCrossing.None, "inferred crossing across telemetry gap");
 });
 
 Test("with auto brake in medium, saying 'off' is challenged; the finished list is announced by name", () =>
@@ -2786,7 +2881,6 @@ Test("with auto brake in medium, saying 'off' is challenged; the finished list i
     session.Engine.SetMode(CopilotMode.Voice);
     session.Engine.Start(only);
     for (int i = 0; i < 5; i++, t++) session.Engine.Tick(Live(t, values), epoch.AddSeconds(t));
-    Check(!session.Engine.Confirm(true, epoch.AddSeconds(t), "checked"), "'checked' accepted");
     Check(!session.Engine.Confirm(true, epoch.AddSeconds(t), "off"), "'off' accepted while medium");
     for (int i = 0; i < 3; i++, t++) session.Engine.Tick(Live(t, values), epoch.AddSeconds(t));
     Check(session.Engine.Confirm(true, epoch.AddSeconds(t), "brake medium"), "right answer refused");
@@ -4352,6 +4446,57 @@ Test("VoiceProfileManager, VoiceClipMastering, ZIP pack sharing, and SpeechServi
         CheckerenList.App.AppPaths.Data = prevData;
         if (Directory.Exists(tempData)) Directory.Delete(tempData, recursive: true);
     }
+});
+
+Test("mini HUD modes keep text readable and only-when-needed follows checklist attention", () =>
+{
+    var smartIdle = CheckerenList.App.MiniHudAppearance.Evaluate(CheckerenList.App.MiniHudMode.Smart, .9, false, false);
+    var smartHover = CheckerenList.App.MiniHudAppearance.Evaluate(CheckerenList.App.MiniHudMode.Smart, .9, false, true);
+    var fixedIdle = CheckerenList.App.MiniHudAppearance.Evaluate(CheckerenList.App.MiniHudMode.Fixed, .6, false, false);
+    var hidden = CheckerenList.App.MiniHudAppearance.Evaluate(CheckerenList.App.MiniHudMode.WhenNeeded, .9, false, true);
+    var attention = CheckerenList.App.MiniHudAppearance.Evaluate(CheckerenList.App.MiniHudMode.WhenNeeded, .9, true, false);
+    Check(smartIdle is { Visible: true, BackgroundOpacity: .28, ControlsOpacity: < 1 } &&
+          smartHover is { Visible: true, BackgroundOpacity: .9, ControlsOpacity: 1 }, "smart idle or hover");
+    Check(fixedIdle is { Visible: true, BackgroundOpacity: .6, ControlsOpacity: 1 }, "fixed goes dim");
+    Check(!hidden.Visible && attention.Visible, "only-when-needed visibility");
+});
+
+Test("mini HUD prediction keeps Line up out of cruise", () =>
+{
+    var (session, _, _, _) = NewSession();
+    int t = 0;
+    Run(session, ref t, 2, parkedValues);
+    var profile = session.Profile!;
+    var taxi = profile.Checklists.Single(c => c.Id == "taxi");
+    Check(session.SetPhase(FlightPhase.Taxi), "could not enter taxi");
+    session.Start(taxi);
+    Check(session.UpcomingAutomaticChecklist?.Id == "line_up", "taxi lost its next list");
+    Check(session.SetPhase(FlightPhase.Cruise), "could not enter cruise");
+    Check(session.UpcomingAutomaticChecklist?.Id != "line_up", "passed departure list shown during cruise");
+});
+
+Test("silent observation logs real trigger timing without offering, reading or completing a list", () =>
+{
+    var (session, speaker, _, _) = NewSession();
+    var lines = new List<string>();
+    session.Trace += lines.Add;
+    session.SetObserveAutomaticTiming(true);
+    int historyCount = 0;
+    int offered = 0;
+    session.Engine.Recorded += _ => historyCount++;
+    session.Offered += _ => offered++;
+    int t = 0;
+    Run(session, ref t, 15, parkedValues);
+    Run(session, ref t, 20, new(parkedValues) { ["a32x.beacon"] = 1 });
+    Check(lines.Count(line => line.StartsWith("shadow would start before_start |")) == 1,
+        "Before start timing missing or repeated: " + string.Join(" / ", lines.Where(line => line.Contains("shadow"))));
+    Check(offered == 0 && session.Offer is null && !session.Engine.Active && speaker.Said.Count == 0,
+        "observation offered or read a checklist");
+    Check(historyCount == 0 && !session.Scheduler.CompletedIds.Any(), "observation completed a checklist");
+    session.Start(session.Profile!.Checklists.Single(list => list.Id == "before_start"));
+    Check(session.Engine.Active, "manual start was blocked");
+    Run(session, ref t, 2, parkedValues);
+    Check(speaker.Said.Count > 0, "manual checklist could not speak");
 });
 
 Test("notification display survives restart, Windows renumbering and a temporarily absent monitor", () =>

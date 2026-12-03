@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using CheckerenList.Core;
 
 namespace CheckerenList.App;
 
@@ -18,9 +19,16 @@ public sealed class MiniWindow : Window
     private readonly TextBlock title = new() { FontSize = 12 };
     private readonly TextBlock line = new() { FontSize = 17, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxHeight = 50, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock detail = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock feedback = new() { FontSize = 12, FontWeight = FontWeights.SemiBold,
+        TextTrimming = TextTrimming.CharacterEllipsis, Visibility = Visibility.Collapsed };
     private readonly Button confirm, skip, repeat, hold;
+    private readonly Border panel;
+    private readonly StackPanel buttons;
     private readonly AppSettings settings;
     private bool dragging;
+    private bool relevant, hovering, wasConnected;
+    private RunState previousState = RunState.Stopped;
+    private DateTimeOffset attentionUntil;
 
     public MiniWindow(AppSettings settings, Action<string> command, Action save)
     {
@@ -30,14 +38,16 @@ public sealed class MiniWindow : Window
         Height = 124;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
         Topmost = true;
         ShowInTaskbar = false;
         ShowActivated = false;
         FontFamily = new FontFamily("Segoe UI");
-        SetResourceReference(BackgroundProperty, "Surface");
         SetResourceReference(ForegroundProperty, "Text");
         title.SetResourceReference(TextBlock.ForegroundProperty, "TextDim");
         detail.SetResourceReference(TextBlock.ForegroundProperty, "TextDim");
+        feedback.SetResourceReference(TextBlock.ForegroundProperty, "Text");
 
         Button Make(string text, string action)
         {
@@ -52,7 +62,7 @@ public sealed class MiniWindow : Window
         var close = Make("✕", "");
         close.Click += (_, _) => Close();
 
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         buttons.Children.Add(hold);
         buttons.Children.Add(confirm);
         buttons.Children.Add(repeat);
@@ -62,13 +72,16 @@ public sealed class MiniWindow : Window
         text.Children.Add(title);
         text.Children.Add(line);
         text.Children.Add(detail);
+        text.Children.Add(feedback);
         var dock = new DockPanel { Margin = new Thickness(12, 8, 10, 8) };
         DockPanel.SetDock(buttons, Dock.Right);
         dock.Children.Add(buttons);
         dock.Children.Add(text);
-        var border = new Border { BorderThickness = new Thickness(1), Child = dock };
-        border.SetResourceReference(Border.BorderBrushProperty, "Accent");
-        Content = border;
+        panel = new Border { BorderThickness = new Thickness(1), Child = dock };
+        panel.SetResourceReference(Border.BorderBrushProperty, "Accent");
+        Content = panel;
+        MouseEnter += (_, _) => { hovering = true; RefreshAppearance(); };
+        MouseLeave += (_, _) => { hovering = false; RefreshAppearance(); };
 
         var area = SystemParameters.WorkArea;
         Left = double.IsFinite(settings.MiniLeft) ? Math.Clamp(settings.MiniLeft, SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - Width) : area.Right - Width - 20;
@@ -118,10 +131,18 @@ public sealed class MiniWindow : Window
 
     private const string PauseSign = "❚❚", ResumeSign = "▶";
 
-    public void Update(string header, string current, string reading, bool canConfirm, bool canHold, bool holding)
+    internal void Update(string header, string current, string reading, string feedbackText, bool canConfirm, RunState state,
+        bool connected, bool offerOrWarning, DateTimeOffset now)
     {
+        bool holding = state == RunState.Holding;
+        bool active = state is RunState.Running or RunState.Holding;
+        if ((state is RunState.Completed or RunState.AllSkipped && state != previousState) || (wasConnected && !connected))
+            attentionUntil = now.AddSeconds(4);
+        previousState = state;
+        wasConnected = connected;
+        relevant = active || offerOrWarning || feedbackText.Length > 0 || now < attentionUntil;
         // Holding is silent, so this button is how the pilot sees that the copilot is waiting.
-        hold.IsEnabled = canHold;
+        hold.IsEnabled = active;
         hold.Content = holding ? ResumeSign : PauseSign;
         if (holding) hold.SetResourceReference(Control.BorderBrushProperty, "Accent");
         else hold.ClearValue(Control.BorderBrushProperty);
@@ -129,7 +150,23 @@ public sealed class MiniWindow : Window
         title.Text = header;
         line.Text = current;
         detail.Text = reading;
+        feedback.Text = feedbackText;
+        feedback.Visibility = feedbackText.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        feedback.ToolTip = feedbackText.Length > 0 ? feedbackText : null;
         confirm.IsEnabled = canConfirm;
+        skip.IsEnabled = repeat.IsEnabled = active;
+        RefreshAppearance();
+    }
+
+    private void RefreshAppearance()
+    {
+        var look = MiniHudAppearance.Evaluate(settings.MiniHudMode, settings.MiniHudOpacity, relevant, hovering);
+        var surface = (SolidColorBrush)Theme.Brush("Surface");
+        if (panel.Background is not SolidColorBrush brush || brush.Color != surface.Color || brush.Opacity != look.BackgroundOpacity)
+            panel.Background = new SolidColorBrush(surface.Color) { Opacity = look.BackgroundOpacity };
+        buttons.Opacity = look.ControlsOpacity;
+        if (!look.Visible && IsVisible && !dragging) Hide();
+        else if (look.Visible && !IsVisible) Show();
     }
 
     public void SaveScreenshot(string path)
@@ -139,7 +176,6 @@ public sealed class MiniWindow : Window
         var visual = new DrawingVisual();
         using (var d = visual.RenderOpen())
         {
-            d.DrawRectangle(Theme.Brush("Surface"), null, new Rect(0, 0, Width, Height));
             d.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
         }
         bitmap.Render(visual);

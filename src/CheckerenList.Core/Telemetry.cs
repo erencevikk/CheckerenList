@@ -36,6 +36,7 @@ public static class Sig
     public const string VerticalSpeed = "vs";          // feet per minute
     public const string Agl = "agl";                   // feet
     public const string Altitude = "alt";              // feet MSL
+    public const string IndicatedAltitude = "std.indicatedAlt"; // feet shown on the pilot's altimeter
     public const string Latitude = "lat";
     public const string Longitude = "lon";
     public const string Engine1 = "eng1Running";

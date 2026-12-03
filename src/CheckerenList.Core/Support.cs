@@ -59,12 +59,9 @@ public static class VoiceCommands
         return VoiceCommandKind.None;
     }
 
-    /// <summary>
-    /// A line with several possible answers is only confirmed by naming one of them: "checked" says nothing
-    /// about which position the switch is in. A line with one answer also takes the general confirmations.
-    /// </summary>
+    /// <summary>General confirmations are pilot attestations. Only a named option reports a specific position.</summary>
     public static IEnumerable<string> AcceptedFor(ChecklistItem item) => item.Options.Count > 0
-        ? item.Options.SelectMany(o => o.Accept.Prepend(o.Response))
+        ? item.Options.SelectMany(o => o.Accept.Prepend(o.Response)).Concat(UniversalConfirms)
         : item.Accept.Prepend(item.Response).Concat(UniversalConfirms);
 
     /// <summary>

@@ -61,7 +61,7 @@ public partial class MainWindow : Window
         speech = new SpeechService(() => Settings) { Muted = options.Muted };
         voice = new VoiceInput(() => Settings, MicrophoneGate);
         voice.Heard += result => Dispatcher.BeginInvoke(() => OnHeard(result));
-        voice.Unsure += (text, confidence) => Dispatcher.BeginInvoke(() => OnUnsure(text, confidence));
+        voice.Unsure += result => Dispatcher.BeginInvoke(() => OnUnsure(result));
         session = new CopilotSession(speech, store, Settings.Choices);
         session.Engine.SetMode(Settings.Mode);
         session.Engine.KeyAnswer = Settings.KeyAnswer;
@@ -69,7 +69,12 @@ public partial class MainWindow : Window
         session.Engine.Recorded += OnRecorded;
         session.Engine.Changed += () => rendering = true;
         session.ProfileChanged += OnProfileChanged;
-        session.Trace += line => Log.Flight($"[{session.Profile?.Id} {session.Snapshot.Sim.Id()}{(session.Snapshot.Replay ? " replay" : "")}] {line}");
+        session.Trace += line =>
+        {
+            UpdateFlightLogContext();
+            Log.Flight($"[{session.Profile?.Id} {session.Snapshot.Sim.Id()}{(session.Snapshot.Replay ? " replay" : "")}] {line}");
+        };
+        session.SetObserveAutomaticTiming(Settings.ObserveAutomaticTiming);
         Log.Flight("--- started " + LaunchControl.Version + (Settings.Timing.Length > 0 ? " timing " + Settings.Timing : ""));
         session.PhaseEventRaised += e => { if (e.Kind != PhaseEventKind.Changed) Log.Write($"phase event {e.Kind} {e.From}->{e.To}"); };
         LoadProfiles();
@@ -176,7 +181,7 @@ public partial class MainWindow : Window
     {
         ReleaseCheckState.Current => L($"Güncel sürümü kullanıyorsun (v{LaunchControl.Version}).", $"You have the latest version (v{LaunchControl.Version})."),
         ReleaseCheckState.NewRelease => L($"Yeni sürüm var: v{release.Version}", $"New version available: v{release.Version}"),
-        ReleaseCheckState.NothingPublished => L("Güncelleme denetlendi: henüz yayımlanmış sürüm yok.", "Checked: no release has been published yet."),
+        ReleaseCheckState.NothingPublished => L("GitHub'da herkese açık bir sürüme erişilemedi.", "No public release could be reached on GitHub."),
         ReleaseCheckState.Unavailable => L("Güncelleme denetlenemedi (internet veya GitHub).", "Could not check for updates."),
         _ => checkingRelease ? L("Güncelleme denetleniyor…", "Checking for updates…")
             : L($"Sürüm v{LaunchControl.Version}", $"Version {LaunchControl.Version}")
@@ -193,9 +198,12 @@ public partial class MainWindow : Window
             if (now - latest.Time >= TimeSpan.FromSeconds(0.5) || !latest.Replay) latest = replay.PollAsync(default).Result;
         }
         UpdateRadioPtt();
+        if (practice is not null) { TickFirstFlightPractice(); return; }
         TickExtensions(now);
         session.Tick(latest, now);
+        UpdateFlightLogContext();
         PostTickExtensions(now);
+        TickTenThousandFlow(now);
         if (session.Capture() is { } flight) flightStore.Save(flight);
         if (options.AutoAccept && session.Offer is { } offer && !session.Engine.Active && autoAccepted != offer.Id)
         {
@@ -214,6 +222,12 @@ public partial class MainWindow : Window
     {
         // The copilot must never hear itself: nothing is accepted while it talks and shortly after.
         bool radio = RadioDown();
+        if (practice is { } drill)
+        {
+            bool quiet = speech.SilentFor >= 350;
+            voice.SuppressedBySpeech = radio || !quiet;
+            return !radio && quiet && (drill.MouseHeld || Settings.PushToTalk && PushDown());
+        }
         bool pushed = Settings.PushToTalk && PushDown();
         // With the key held the copilot has been told to be quiet, so a short pause for the echo is enough.
         // An open microphone waits longer, which includes the output device latency.
@@ -312,10 +326,13 @@ public partial class MainWindow : Window
     /// <summary>For a few seconds the mini panel shows this instead of the cockpit reading.</summary>
     private DateTimeOffset unsureUntil;
 
-    private void OnUnsure(string text, double confidence)
+    private void OnUnsure(RecognizedSpeech result)
     {
+        var (text, about, confidence) = result;
+        if (RoutePracticeVoice(result, accepted: false)) return;
         if (timingVoicePreview is { } preview) { preview(new RecognizedSpeech(text, "", Math.Min(confidence, 0.79))); return; }
-        if (closed || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
+        if (closed || session.RadioPttHeld || RadioDown() || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
+        if (about != VoiceContext()) return;
         bool unknown = text.Contains("[unk]");
         // An open microphone hears the whole room: there, only a doubtful match is worth telling.
         if (unknown && !Settings.PushToTalk) return;
@@ -326,7 +343,8 @@ public partial class MainWindow : Window
             : L($"Emin olamadım: “{words}” gibi duydum (%{confidence * 100:0}){(unknown ? ", yanında tanımadığım söz var" : "")} — kabul edilmedi. Tekrar söyle ya da Onayla tuşuna bas.",
                 $"Not sure: it sounded like “{words}” ({confidence * 100:0}%) — not accepted. Say it again or press Confirm.");
         unsureUntil = DateTimeOffset.UtcNow.AddSeconds(8);
-        Log.Flight(FormattableString.Invariant($"voice not accepted: '{text}' {confidence:0.00} while asking {VoiceContext()}"));
+        ShowMiniVoiceFeedback(words, about);
+        Log.Flight(FormattableString.Invariant($"voice not accepted: {LogValue(text)} {confidence:0.00} while asking {VoiceContext()}"));
         rendering = true;
     }
 
@@ -336,11 +354,13 @@ public partial class MainWindow : Window
     private void OnHeard(RecognizedSpeech result)
     {
         if (session.RadioPttHeld || RadioDown()) return;
+        if (RoutePracticeVoice(result, accepted: true)) return;
         if (timingVoicePreview is { } preview) { preview(result); return; }
         var (text, about, confidence) = result;
         if (closed || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
-        Log.Flight(FormattableString.Invariant($"voice heard: {System.Text.Json.JsonSerializer.Serialize(text)} {confidence:0.00} while asking {about}"));
+        Log.Flight(FormattableString.Invariant($"voice heard: {LogValue(text)} {confidence:0.00} while asking {about}"));
         unsureUntil = default;
+        miniVoiceFeedback = default;
         if (session.TimingVoiceTarget(text) is { } timingList)
         {
             string feedback = !Settings.PushToTalk ? L("bas-konuş gerekiyor", "push-to-talk required")
@@ -376,6 +396,7 @@ public partial class MainWindow : Window
             return;
         }
         var command = VoiceCommands.Parse(text, session.Engine.Current?.Item);
+        if (command == VoiceCommandKind.None && about == VoiceContext()) ShowMiniVoiceFeedback(text, about);
         heard = $"{L("Duyulan", "Heard")}: “{text}”" + (command == VoiceCommandKind.None ? " — " + L("komut değil", "not a command") : "");
         // Starting over loses the progress, so it asks for the same certainty as opening a checklist.
         if (command == VoiceCommandKind.Restart && !result.ClearForFlow)
@@ -392,6 +413,11 @@ public partial class MainWindow : Window
 
     private void OnAction(string action)
     {
+        if (practice is { } drill)
+        {
+            if (action == "confirm") drill.ConfirmInput.Text = L("Onay tuşu algılandı ✓", "Confirm input detected ✓");
+            return;
+        }
         var command = action switch
         {
             "confirm" => VoiceCommandKind.Confirm,
@@ -427,6 +453,10 @@ public partial class MainWindow : Window
 
     private void OnRecorded(HistoryEntry entry)
     {
+        miniVoiceFeedback = default;
+        miniConfirmation = entry.Status is "Verified" or "PilotVoice" or "PilotManual" ? entry : null;
+        UpdateFlightLogContext();
+        Log.Flight(FlightLogItem(entry));
         history.Add(entry);
         try
         {
@@ -437,6 +467,37 @@ public partial class MainWindow : Window
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write("history", e); }
         RenderHistory();
     }
+
+    private (bool Connected, bool Replay, SimKind Sim, string Version, AircraftIdentity Aircraft,
+        AircraftProfile? Profile, string Session, string Flight)? loggedFlight;
+
+    private void UpdateFlightLogContext()
+    {
+        var snapshot = session.Snapshot;
+        var current = (snapshot.Connected, snapshot.Replay, snapshot.Sim, snapshot.SimVersion, snapshot.Aircraft,
+            Profile: snapshot.Connected ? session.Profile : null, snapshot.Session, snapshot.Flight);
+        if (loggedFlight == current) return;
+        loggedFlight = current;
+        Log.FlightContext(FlightLogContext(LaunchControl.Version.ToString(), snapshot, current.Profile));
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions FlightLogJson = new()
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    private static string LogValue(string value) => System.Text.Json.JsonSerializer.Serialize(value, FlightLogJson);
+
+    internal static string FlightLogContext(string version, Snapshot snapshot, AircraftProfile? profile) =>
+        $"--- context app={version} source={(snapshot.Replay ? "replay" : snapshot.Connected ? "live" : "disconnected")} " +
+        $"sim={snapshot.Sim.Id()} simVersion={LogValue(snapshot.SimVersion)} " +
+        $"aircraft={LogValue(snapshot.Aircraft.Title)} model={LogValue(snapshot.Aircraft.Model)} " +
+        $"variant={LogValue(AircraftIdentity.AircraftFolder(snapshot.Aircraft.Path))} " +
+        $"profile={LogValue(profile?.Id ?? "")} profileVersion={LogValue(profile?.Version ?? "")}";
+
+    internal static string FlightLogItem(HistoryEntry entry) =>
+        $"item {entry.Checklist}/{entry.Item} {LogValue(entry.Challenge)} result={entry.Status} " +
+        $"answer={LogValue(entry.Answer)} telemetry={LogValue(entry.Reading)} mismatch={entry.Mismatch} noData={entry.NoData}";
 
     private void OnProfileChanged()
     {
@@ -489,10 +550,17 @@ public partial class MainWindow : Window
         if (show && mini is null)
         {
             mini = new MiniWindow(Settings, OnAction, store.Save);
-            mini.Closed += (_, _) => { mini = null; if (!closed) Settings.ShowMiniPanel = false; };
-            mini.Show();
+            mini.Closed += (_, _) =>
+            {
+                mini = null;
+                if (closed) return;
+                Settings.ShowMiniPanel = false;
+                store.Save();
+            };
         }
         else if (!show) mini?.Close();
+        RenderMini(DateTimeOffset.UtcNow);
+        if (!closed) store.Save();
         rendering = true;
     }
 

@@ -46,7 +46,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
         (Sig.ForwardSpeed, "VELOCITY BODY Z", "knots"), (Sig.OnRunway, "ON ANY RUNWAY", "Bool"),
         (Sig.Strobe, "LIGHT STROBE", "Bool"), (Sig.N1First, "TURB ENG N1:1", "percent"), (Sig.N1Second, "TURB ENG N1:2", "percent"),
         (Sig.FuelKg, "FUEL TOTAL QUANTITY WEIGHT", "kilograms"), (Sig.AltimeterHpa, "KOHLSMAN SETTING MB:1", "Millibars"),
-        (CameraSignal, "CAMERA STATE", "Enum")
+        (Sig.IndicatedAltitude, "INDICATED ALTITUDE:1", "feet"), (CameraSignal, "CAMERA STATE", "Enum")
     ];
 
     private static nint library;

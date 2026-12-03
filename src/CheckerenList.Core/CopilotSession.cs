@@ -44,6 +44,15 @@ public sealed class CopilotSession
     public PhaseEngine Phase { get; } = new();
     public ChecklistScheduler Scheduler { get; }
     public CopilotEngine Engine { get; }
+    public bool ObserveAutomaticTiming { get; private set; }
+
+    public void SetObserveAutomaticTiming(bool enabled)
+    {
+        if (ObserveAutomaticTiming == enabled) return;
+        ObserveAutomaticTiming = enabled;
+        ResetPendingTiming();
+        Note(enabled ? "shadow enabled" : "shadow disabled");
+    }
     public List<AircraftProfile> Profiles { get; set; } = [];
     public AircraftProfile? Profile { get; private set; }
     public ProfileMatch Match { get; private set; } = new(null, false, false, []);
@@ -62,6 +71,22 @@ public sealed class CopilotSession
     public const double QueuedGapSeconds = 20;
     /// <summary>The oldest checklist waiting for the pilot's yes.</summary>
     public ChecklistDefinition? Offer => offers.FirstOrDefault();
+    public ChecklistDefinition? UpcomingAutomaticChecklist
+    {
+        get
+        {
+            var phase = Phase.Phase;
+            if (ObserveAutomaticTiming || !Snapshot.Connected || Snapshot.Paused || Profile is null || phase == FlightPhase.Unknown) return null;
+            var lists = Profile.Checklists;
+            for (int i = lists.Count - 1; i >= 0; i--)
+                if (ReferenceEquals(lists[i], Engine.Checklist) || Scheduler.CompletedIds.Contains(lists[i].Id))
+                    return lists.Skip(i + 1).FirstOrDefault(list => AutoStarts(list) && !Scheduler.Done(list.Id) &&
+                        Scheduler.State(list.Id) != OfferState.Passed &&
+                        list.Trigger is { } trigger && trigger.Phases.Contains(phase) && !trigger.ExpiresOn.Contains(phase) &&
+                        (!trigger.AfterFlightOnly || Scheduler.Arrived));
+            return null;
+        }
+    }
     public IReadOnlyList<ChecklistDefinition> PendingOffers => offers;
     public event Action<ChecklistDefinition>? Offered;
     public Snapshot Snapshot { get; private set; } = new();
@@ -177,7 +202,7 @@ public sealed class CopilotSession
             askUntil = now.AddSeconds(snapshot.Replay ? 0 : 10);
         }
 
-        var events = ConsiderRemembered(snapshot, now) ? [] : Phase.Update(snapshot, now).ToList();
+        var events = !ObserveAutomaticTiming && ConsiderRemembered(snapshot, now) ? [] : Phase.Update(snapshot, now).ToList();
         foreach (var e in events)
         {
             PhaseEventRaised?.Invoke(e);
@@ -204,7 +229,7 @@ public sealed class CopilotSession
         if (remembered is { } flight && Phase.Phase != FlightPhase.Unknown)
         {
             remembered = null;
-            if (events.Any(e => e is { Kind: PhaseEventKind.Changed or PhaseEventKind.MidAirStart, From: FlightPhase.Unknown }))
+            if (!ObserveAutomaticTiming && events.Any(e => e is { Kind: PhaseEventKind.Changed or PhaseEventKind.MidAirStart, From: FlightPhase.Unknown }))
                 Resume(flight, snapshot, now);
         }
 
@@ -234,15 +259,29 @@ public sealed class CopilotSession
         foreach (var list in update.Reminders)
         {
             if (offers.Contains(list)) continue;
+            if (ObserveAutomaticTiming)
+            {
+                Note($"shadow would offer {list.Id} (reminder)", list);
+                continue;
+            }
             reminders.Add(list);
             offers.Add(list);
             Note($"waiting {list.Id} (ready, pilot starts it)", list);
             Offered?.Invoke(list);
         }
+        bool shadowStartLogged = false;
         foreach (var list in update.Ready)
         {
             reminders.Remove(list);
             if (ReferenceEquals(Engine.Checklist, list) && Engine.Active) continue;
+            if (ObserveAutomaticTiming)
+            {
+                bool wouldRead = !shadowStartLogged && !RadioBusy && AutoStarts(list) && !Engine.Active &&
+                    now >= askUntil && !EarlierWaiting(list);
+                Note($"shadow would {(wouldRead ? "start" : "offer")} {list.Id}", list);
+                shadowStartLogged |= wouldRead;
+                continue;
+            }
             // With an earlier one still waiting, this one joins the queue behind it: nothing is thrown away.
             if (!RadioBusy && AutoStarts(list) && !Engine.Active && now >= askUntil && !EarlierWaiting(list))
             {
@@ -285,7 +324,7 @@ public sealed class CopilotSession
             }
         }
         // "Ready" is never read between another checklist's question and answer.
-        if (!RadioBusy && !Engine.Active && !snapshot.Paused && Offer is { } waiting && !ReferenceEquals(waiting, announcedOffer))
+        if (!ObserveAutomaticTiming && !RadioBusy && !Engine.Active && !snapshot.Paused && Offer is { } waiting && !ReferenceEquals(waiting, announcedOffer))
         {
             announcedOffer = waiting;
             speaker.Say(CopilotEngine.Phrases.Ready(waiting));
@@ -371,7 +410,7 @@ public sealed class CopilotSession
     /// <summary>What a restart would need; null unless this leg has flown.</summary>
     public FlightState? Capture()
     {
-        if (Profile is null || !Snapshot.Connected || Phase.Phase == FlightPhase.Unknown || !(Phase.HasFlown || Scheduler.Arrived))
+        if (ObserveAutomaticTiming || Profile is null || !Snapshot.Connected || Phase.Phase == FlightPhase.Unknown || !(Phase.HasFlown || Scheduler.Arrived))
             return null;
         if (!Snapshot.Signals.TryGetValue(Sig.Latitude, out var lat) || !Snapshot.Signals.TryGetValue(Sig.Longitude, out var lon))
             return null;

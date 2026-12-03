@@ -51,6 +51,10 @@ public sealed class AppSettings
     public bool KneeboardEnabled { get; set; }
     public int KneeboardPort { get; set; } = 8787;
     public bool ShowMiniPanel { get; set; }
+    public MiniHudMode MiniHudMode { get; set; }
+    public double MiniHudOpacity { get; set; } = 0.9;
+    public bool MiniHudConfirmFeedback { get; set; } = true;
+    public bool ObserveAutomaticTiming { get; set; }
     /// <summary>The corner notification (what is read and what to say), for flying with one screen.</summary>
     public bool CornerNotice { get; set; }
     public string CornerNoticeMonitor { get; set; } = "";
@@ -60,6 +64,7 @@ public sealed class AppSettings
     public bool SingleEngineTaxi { get; set; }
     public bool AutoTurnaround { get; set; } = true;
     public bool AnnounceElectronicChecklist { get; set; } = true;
+    public bool TenThousandFlowEnabled { get; set; } = true;
     public double MiniLeft { get; set; } = double.NaN;
     public double MiniTop { get; set; } = double.NaN;
     public string MiniMonitor { get; set; } = "";
@@ -124,6 +129,8 @@ public sealed class SettingsStore : ITrustStore
             RecoverNulls(Current, new AppSettings(), "");
             if (!Enum.IsDefined(Current.Intercom)) Current.Intercom = IntercomEffect.Headset;
             if (!Enum.IsDefined(Current.AtcListen)) Current.AtcListen = AtcListenMode.AutoResume;
+            if (!Enum.IsDefined(Current.MiniHudMode)) Current.MiniHudMode = MiniHudMode.Smart;
+            Current.MiniHudOpacity = MiniHudAppearance.ClampOpacity(Current.MiniHudOpacity);
             Current.KneeboardPort = Math.Clamp(Current.KneeboardPort == 0 ? 8787 : Current.KneeboardPort, 1024, 65535);
             RecoverNulls(Current.Choices, new SessionChoices(), "Choices.");
             foreach (var key in Current.Choices.TimingPresets.Where(pair => pair.Value is null).Select(pair => pair.Key).ToList())
@@ -184,18 +191,39 @@ public sealed class SettingsStore : ITrustStore
 public static class Log
 {
     private static readonly object Gate = new();
+    private static string? flightContext, flightContextPath;
 
     /// <summary>Why each checklist came when it did. Stays on this PC; the pilot sends it if something was mistimed.</summary>
-    public static void Flight(string line)
+    public static void Flight(string line) => WriteFlight(line, context: false);
+
+    internal static void FlightContext(string line) => WriteFlight(line, context: true);
+
+    private static void WriteFlight(string line, bool context)
     {
         try
         {
             lock (Gate)
             {
+                string path = AppPaths.FlightLog;
                 Directory.CreateDirectory(AppPaths.Data);
-                var info = new FileInfo(AppPaths.FlightLog);
-                if (info.Exists && info.Length > 512 * 1024) File.Move(AppPaths.FlightLog, AppPaths.FlightLog + ".eski", true);
-                File.AppendAllText(AppPaths.FlightLog, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}");
+                var info = new FileInfo(path);
+                bool fresh = !info.Exists || info.Length == 0;
+                if (!fresh && info.Length > 512 * 1024)
+                {
+                    File.Move(path, path + ".eski", true);
+                    fresh = true;
+                }
+                string Stamp(string value) => $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz} {value}{Environment.NewLine}";
+                if (context)
+                {
+                    if (!fresh && flightContextPath == path && flightContext == line) return;
+                    File.AppendAllText(path, Stamp(line));
+                    flightContext = line;
+                    flightContextPath = path;
+                    return;
+                }
+                string prefix = fresh && flightContextPath == path && flightContext is not null ? Stamp(flightContext) : "";
+                File.AppendAllText(path, prefix + Stamp(line));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

@@ -28,7 +28,7 @@ public static class ReleaseUpdates
         try
         {
             using var response = await (transport ?? Client).SendAsync(request, cancellation).ConfigureAwait(false);
-            // GitHub answers 404 both for a repository without a release and for one that does not exist yet.
+            // A missing release, a private repository and a missing repository can all return 404.
             if (response.StatusCode == HttpStatusCode.NotFound) return new(ReleaseCheckState.NothingPublished);
             if (response.StatusCode != HttpStatusCode.OK) return new(ReleaseCheckState.Unavailable);
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellation).ConfigureAwait(false));
