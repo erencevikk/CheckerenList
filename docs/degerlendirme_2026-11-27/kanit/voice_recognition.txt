@@ -1,4 +1,4 @@
-model: C:\Users\eren1\AppData\Local\CheckerenList\models\vosk-model-small-en-us-0.15
+model: %USERPROFILE%\AppData\Local\CheckerenList\models\vosk-model-small-en-us-0.15
 ok   cockpit_preparation/gear_pins              said 'Removed' -> heard 'removed' (1,00) Confirm
 ok   cockpit_preparation/fuel_quantity          said 'Checked' -> heard 'checked' (1,00) Confirm
 MISS cockpit_preparation/seat_belts             said 'On' -> heard '' (0,00) None

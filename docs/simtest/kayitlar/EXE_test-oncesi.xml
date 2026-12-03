@@ -7,7 +7,7 @@
   <Launch.Addon>
     <Name>ActiveSky utils</Name>
     <Disabled>False</Disabled>
-    <Path>C:\Users\eren1\AppData\Roaming\HiFi\AS_FS\AddonFolder\ActiveSkyUtils.exe</Path>
+    <Path>%USERPROFILE%\AppData\Roaming\HiFi\AS_FS\AddonFolder\ActiveSkyUtils.exe</Path>
   </Launch.Addon>
   <Launch.Addon>
     <Name>FenixA320</Name>
@@ -18,20 +18,20 @@
     <Disabled>False</Disabled>
     <ManualLoad>False</ManualLoad>
     <Name>iFly Plugin</Name>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\ifly-aircraft-737max8\Data\Tool\737MAX_Plugin.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\ifly-aircraft-737max8\Data\Tool\737MAX_Plugin.exe</Path>
     <CommandLine>auto</CommandLine>
     <NewConsole>False</NewConsole>
   </Launch.Addon>
   <Launch.Addon>
     <Name>UniversalAnnouncer</Name>
     <Disabled>False</Disabled>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\UniversalAnnouncer\UniversalAnnouncer.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\UniversalAnnouncer\UniversalAnnouncer.exe</Path>
   </Launch.Addon>
   <Launch.Addon>
     <Disabled>False</Disabled>
     <ManualLoad>False</ManualLoad>
     <Name>simlink-msfs2024</Name>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\hdw-externaltools-simlink\simlink.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\hdw-externaltools-simlink\simlink.exe</Path>
   </Launch.Addon>
   <Launch.Addon>
     <Name>FSL Control Center</Name>
@@ -43,19 +43,19 @@
     <Disabled>False</Disabled>
     <ManualLoad>False</ManualLoad>
     <Name>MSFS_AutoFPS</Name>
-    <Path>C:\Users\eren1\AppData\Roaming\MSFS_AutoFPS\bin\MSFS_AutoFPS.exe</Path>
+    <Path>%USERPROFILE%\AppData\Roaming\MSFS_AutoFPS\bin\MSFS_AutoFPS.exe</Path>
   </Launch.Addon>
   <Launch.Addon>
     <Name>IVAO Pilot Client</Name>
     <Disabled>False</Disabled>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\IVAO\PilotCore\pilot_core_msfs.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\IVAO\PilotCore\pilot_core_msfs.exe</Path>
     <Commandline />
   </Launch.Addon>
   <Launch.Addon>
     <Name>Ultra Turbulence Live</Name>
     <Disabled>False</Disabled>
     <ManualLoad>False</ManualLoad>
-    <Path>C:\Users\eren1\AppData\Local\Programs\UltraTurbulenceLive\UltraTurbulence Live.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Programs\UltraTurbulenceLive\UltraTurbulence Live.exe</Path>
     <NewConsole>False</NewConsole>
   </Launch.Addon>
   <Launch.Addon>
@@ -77,13 +77,13 @@
   <Launch.Addon>
     <Name>ChasePlane Bridge</Name>
     <Disabled>False</Disabled>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\p42-util-chaseplane\Modules\ChasePlane\CP MSFS Bridge.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\p42-util-chaseplane\Modules\ChasePlane\CP MSFS Bridge.exe</Path>
     <CommandLine>chaseplanemsfs24://</CommandLine>
   </Launch.Addon>
   <Launch.Addon>
     <Name>ChasePlane Manager</Name>
     <Disabled>False</Disabled>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\p42-util-chaseplane\ChasePlane for MSFS2024.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\p42-util-chaseplane\ChasePlane for MSFS2024.exe</Path>
     <CommandLine>--silent-update-latest --target-distro=store</CommandLine>
   </Launch.Addon>
   <Launch.Addon>
@@ -97,7 +97,7 @@
   <Launch.Addon>
     <Name>FSRealistic+</Name>
     <Disabled>false</Disabled>
-    <Path>C:\Users\eren1\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\rkapps-fsrealistic\service\FSRealistic-Plus.exe</Path>
+    <Path>%USERPROFILE%\AppData\Local\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\Packages\Community\rkapps-fsrealistic\service\FSRealistic-Plus.exe</Path>
   </Launch.Addon>
   <Launch.Addon>
     <Name>FlightOLED Guardian</Name>
