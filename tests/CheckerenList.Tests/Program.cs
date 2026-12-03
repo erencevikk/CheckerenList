@@ -1699,7 +1699,7 @@ Test("a stand that is not a runway changes nothing", () =>
     int t = 0;
     Run(session, ref t, 20, dark);
     dark["a32x.seatBelts"] = 1;
-    Run(session, ref t, 195, dark);
+    Run(session, ref t, 435, dark);
     Check(session.Engine.Active && session.Engine.Checklist!.Id == "cockpit_preparation", "cockpit preparation did not come");
     Check(!session.StartedWithEnginesRunning, "flagged");
 });
@@ -1736,11 +1736,11 @@ Test("every list with a moment is ticked to start by itself until the pilot unti
     int t = 0;
     Run(session, ref t, 20, dark);
     dark["a32x.seatBelts"] = 1;
-    Run(session, ref t, 195, dark);
+    Run(session, ref t, 435, dark);
     Check(session.Engine.Active && session.Engine.Checklist!.Id == "cockpit_preparation", "ticked list did not start at its moment");
 });
 
-Test("reminder: with the box unticked it only says ready three minutes after seat belts, and not once opened", () =>
+Test("reminder: with the box unticked it only says ready seven minutes after seat belts, and not once opened", () =>
 {
     foreach (var openedFirst in new[] { false, true })
     {
@@ -1755,8 +1755,8 @@ Test("reminder: with the box unticked it only says ready three minutes after sea
         dark["a32x.seatBelts"] = 1;
         Run(session, ref t, 5, dark);
         if (openedFirst) { session.FlowByVoice("departure briefing completed"); Run(session, ref t, 2, dark); session.Engine.Stop(); }
-        Run(session, ref t, 160, dark);
-        Check(!offered.Contains("cockpit_preparation"), "reminded before three minutes");
+        Run(session, ref t, 400, dark);
+        Check(!offered.Contains("cockpit_preparation"), "reminded before seven minutes");
         Run(session, ref t, 30, dark);
         Check(offered.Contains("cockpit_preparation") != openedFirst, "reminder after opening=" + openedFirst + ": " + string.Join(",", offered));
         if (!openedFirst)
@@ -3078,7 +3078,9 @@ void StartUp737(Action<int> fly, Dictionary<string, double> v, CopilotSession s,
     v["b737.windowHeat1"] = 10; fly(8);
     Check(Open(s) == "", "one window heat switch started " + Open(s));
     WindowHeat(v, 10); fly(8);
-    Check(Open(s) == "preflight", "window heat on: " + Open(s));
+    Check(Open(s) == "", "preflight right after window heat: " + Open(s));
+    fly(415);
+    Check(Open(s) == "preflight", "seven minutes after window heat: " + Open(s));
     finish(); fly(8);
     Check(Open(s) == "", "before start without the APU: " + Open(s));
     v["b737.apuSwitch"] = 10; fly(8);
@@ -3126,7 +3128,7 @@ Test("737 iFly: the approved moments from cold and dark to power down, and the n
     v["b737.apuSwitch"] = 0; WindowHeat(v, 0); fly(8);
     v["b737.apuSwitch"] = 10; fly(8);
     Check(Open(s) == "", "APU alone started " + Open(s));
-    WindowHeat(v, 10); fly(8);
+    WindowHeat(v, 10); fly(425);
     Check(Open(s) == "preflight", "second leg preflight: " + Open(s));
     finish(); fly(8);
     Check(Open(s) == "before_start", "APU already on, after preflight: " + Open(s));
@@ -3857,7 +3859,7 @@ Test("turnaround clears post-flight offers on the ground, re-arms departure with
         "turnaround left stale state");
 
     v["b737.irs1"] = 0; v["b737.irs2"] = 0;
-    fly(10);
+    fly(425);
     Check(Open(s) == "preflight" && !offered.Contains("secure") && !offered.Contains("electrical_power_down"),
         "turnaround did not start fresh preflight without post-flight lists: " + Open(s));
 });
@@ -4537,9 +4539,9 @@ Test("PMDG 1-click EnableDataBroadcast backup/write, orphan WASM filtering, and 
         if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
     }
 
-    // 4. PMDG 777 Preflight does NOT fire prematurely right after Window Heat; waits for Seat Belts + (CHKL open or Autobrake RTO)
+    // 4. PMDG 777 Preflight comes seven minutes after ADIRU, window heat and seat belts are all on; CHKL is not needed
     var b777 = load.Profiles.Single(p => p.Id == "pmdg-777");
-    var ac777 = new AircraftIdentity("PMDG 777-300ER", @"SimObjects\Airplanes\PMDG 777-300ER\aircraft.cfg");
+    var ac777 = new AircraftIdentity("PMDG 777-300ER", @"SimObjects\Airplanes\PMDG 777-300ERircraft.cfg");
     var (_, _, trustStore) = NewVerifier();
     var spk = new FakeSpeaker();
     var sess = new CopilotSession(spk, trustStore, new SessionChoices()) { Profiles = [b777] };
@@ -4551,17 +4553,16 @@ Test("PMDG 1-click EnableDataBroadcast backup/write, orphan WASM filtering, and 
     };
     for (int s = 0; s < 15; s++)
         sess.Tick(Live(s, vals) with { Aircraft = ac777 }, epoch.AddSeconds(s));
-    Check(!sess.Engine.Active, "777 Preflight started too early right after Window Heat");
+    Check(!sess.Engine.Active, "777 Preflight started without seat belts");
 
-    vals["b777.seatBelts"] = 2;
-    for (int s = 15; s < 25; s++)
+    vals["b777.seatBelts"] = 1; // AUTO
+    for (int s = 15; s < 15 + 410; s++)
         sess.Tick(Live(s, vals) with { Aircraft = ac777 }, epoch.AddSeconds(s));
-    Check(!sess.Engine.Active, "777 Preflight started before CHKL or Autobrake RTO");
+    Check(!sess.Engine.Active, "777 Preflight started before seven minutes");
 
-    vals["b777.eclOpen"] = 1; // Pilot presses CHKL on DSP!
-    for (int s = 25; s <= 33; s++)
+    for (int s = 15 + 410; s <= 15 + 425; s++)
         sess.Tick(Live(s, vals) with { Aircraft = ac777 }, epoch.AddSeconds(s));
-    Check(sess.Engine.Active && sess.Engine.Checklist?.Id == "preflight", "777 Preflight did not start when CHKL opened after overhead scan");
+    Check(sess.Engine.Active && sess.Engine.Checklist?.Id == "preflight", "777 Preflight did not start seven minutes after the overhead scan");
 
     // 5. iniBuilds A350 C/L MENU uses live-verified L:INI_FMC_PAGE1/2 == 89 with MapDefault = 0
     var a350 = load.Profiles.Single(p => p.Id == "inibuilds-a350");

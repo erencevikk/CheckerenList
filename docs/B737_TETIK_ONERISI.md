@@ -4,7 +4,7 @@
 
 | # | Liste | Başlama anı |
 |---:|---|---|
-| 1 | Preflight | Parkta window heat ON yapılınca (iFly’da dört anahtarın dördü de) |
+| 1 | Preflight | Parkta dört window heat ON yapıldıktan 7 dakika sonra (03.12.2026; önceden 3 sn) |
 | 2 | Before start | Preflight tamamlandıktan sonra, parkta, motorlar kapalıyken APU ON/START yapılınca. APU önceden açıldıysa Preflight biter bitmez |
 | 3 | Before taxi | İki motor çalışıyor ve uçak duruyorken flap indirilince |
 | 4 | Before takeoff | Taksi başlayınca |

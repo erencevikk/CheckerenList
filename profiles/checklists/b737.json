@@ -24,7 +24,7 @@
         "phases": [
           "Parked"
         ],
-        "holdSeconds": 3,
+        "holdSeconds": 420,
         "expiresOn": [
           "Taxi",
           "Takeoff",

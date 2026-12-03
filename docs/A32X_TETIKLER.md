@@ -4,7 +4,7 @@
 
 | Liste | Başlatan | Yedek / hatırlatma |
 |---|---|---|
-| Cockpit preparation | **Cümle:** “departure briefing completed” | Seat belts ON'dan 3 dakika sonra yalnız “ready” |
+| Cockpit preparation | **Cümle:** “departure briefing completed” | Seat belts ON'dan 7 dakika sonra (03.12.2026 öncesi 3 dk) yalnız “ready” |
 | Before start | **Otomatik:** beacon açılınca | — |
 | After start | **Otomatik:** APU bleed OFF (iki motor çalışıyorken) | Cümle: “hand signal received” |
 | Taxi | **Cümle:** “cabin report received” | Taksi başladıktan 1 dakika sonra “ready” |

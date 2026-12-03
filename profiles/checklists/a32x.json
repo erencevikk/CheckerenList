@@ -30,7 +30,7 @@
         "phases": [
           "Parked"
         ],
-        "holdSeconds": 180,
+        "holdSeconds": 420,
         "expiresOn": [
           "Takeoff",
           "Climb",

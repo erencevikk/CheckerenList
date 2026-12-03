@@ -287,7 +287,8 @@ ekrandaki Onayla ile geçildi.
 | Konu | Durum |
 |---|---|
 | Veri yayını (yeni bağlantıda, hiçbir anahtara dokunmadan) | CANLI GEÇTİ |
-| Window heat 1-4; Preflight dördüncüden sonra | CANLI GEÇTİ |
+| Window heat 1-4; Preflight dördüncüden sonra | CANLI GEÇTİ (03.12.2026'dan beri 7 dk sonra; bu süre canlı sınanmadı) |
+| PMDG 777 Preflight: ADIRU + window heat + seat belts'ten 7 dk sonra (CHKL/RTO koşulu kaldırıldı, 03.12.2026) | CANLI BEKLİYOR (yalnız otomatik test) |
 | APU anahtarı; Preflight tamamlanınca Before start | CANLI GEÇTİ |
 | Fasten belts ON okuması, “Passenger signs” tek onayla | CANLI GEÇTİ |
 | İniş takımı üç yeşil (yerde, güç varken) | CANLI GEÇTİ |

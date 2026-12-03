@@ -1,5 +1,11 @@
 # CheckerenList Codex ilerlemesi
 
+## 03.12.2026 · 0.6.18 ilk checklist 7 dakika bekler
+
+- Eren'in canlı PMDG 737 uçuşunda Preflight, dördüncü window heat açıldıktan 3 sn sonra geldi (günlükte 23:20:09 dört anahtar 1, 23:20:12 okuma başladı). Seat belts bu listeyi tetiklemiyor; window heat akışın erken bir adımı olduğu için liste erken geliyordu. PMDG_NG3_Data bayt yerleri (window heat 230–233, fasten belts 219) kurulu SDK başlığına karşı yeniden hesaplandı, doğru.
+- Eren'in kararıyla bekleme süreleri: PMDG/iFly 737 Preflight window heat'ten 7 dk sonra (3 sn idi), A32X Cockpit preparation seat belts'ten 7 dk sonra (3 dk idi), A350 Cockpit preparation seat belts'ten 7 dk sonra (2 dk idi). PMDG 777 Preflight artık ADIRU, dört window heat ve seat belts (AUTO/ON) sağlandıktan 7 dk sonra geliyor (4 sn idi); 0.6.6'da eklenen "CHKL açık veya autobrake RTO" koşulu kaldırıldı. Koşul 3 sn'den uzun bozulursa süre baştan başlar. Cümleyle veya adıyla açma eskisi gibi hemen çalışır.
+- 216/216 Release testi geçti (sekiz test yeni süreye göre güncellendi, 737 testine "window heat'ten hemen sonra gelmez" denetimi eklendi, 777 testi CHKL'siz 7 dk beklemeye çevrildi). Canlı simde sınanmadı. 0.6.18 paketi bu değişikliği ve 0.6.17 paketinden sonra kaynağa giren eski SimBrief OFP düzeltmesini içerir.
+
 ## 03.12.2026 · 0.6.17 Yanıt doğrulama, pist çıkışı ve ECL
 
 - Sayılı yanıtlar alanlarına ayrılıyor. V hızlarının sırası ve makul sayı aralıkları denetleniyor. Pound/kg ve inHg/hPa dönüşümleri ile okunabilen değerler karşılaştırılıyor. Söylenen değer geçmişte pilot yanıtı olarak görünür.

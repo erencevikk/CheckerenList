@@ -35,7 +35,7 @@ Aşağıdaki “Fenix okuyor mu” sütunu Fenix profilini esas alır. ⚠ işar
 
 ## Cockpit preparation (Kokpit hazırlığı)
 
-Başlama: “departure briefing completed” deyince. Söylemezsen seat belts ON'dan 3 dakika sonra “ready” der
+Başlama: “departure briefing completed” deyince. Söylemezsen seat belts ON'dan 7 dakika sonra “ready” der
 
 | # | Uygulama sorar | Uygulama cevabı | Kabul edilen sözler | Fenix okuyor mu |
 |---:|---|---|---|---|

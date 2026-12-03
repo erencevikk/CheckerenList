@@ -57,7 +57,7 @@
       "eclManualItems": true,
       "trigger": {
         "phases": ["Parked"],
-        "holdSeconds": 120,
+        "holdSeconds": 420,
         "expiresOn": ["Taxi", "Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing", "AfterLanding"],
         "autoStart": true,
         "onChange": true,

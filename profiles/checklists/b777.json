@@ -48,7 +48,7 @@
       "eclCompleteSignal": "b777.eclComplete0",
       "trigger": {
         "phases": ["Parked"],
-        "holdSeconds": 4,
+        "holdSeconds": 420,
         "expiresOn": ["Taxi", "Takeoff", "Climb", "Cruise", "Descent", "Approach", "Landing", "AfterLanding"],
         "autoStart": true,
         "when": {
@@ -58,13 +58,7 @@
             { "signal": "b777.windowHeat2", "op": "eq", "value": 1 },
             { "signal": "b777.windowHeat3", "op": "eq", "value": 1 },
             { "signal": "b777.windowHeat4", "op": "eq", "value": 1 },
-            { "signal": "b777.seatBelts", "op": "ge", "value": 1 },
-            {
-              "any": [
-                { "signal": "b777.eclOpen", "op": "eq", "value": 1 },
-                { "signal": "b777.autobrake", "op": "eq", "value": 0 }
-              ]
-            }
+            { "signal": "b777.seatBelts", "op": "ge", "value": 1 }
           ]
         }
       },

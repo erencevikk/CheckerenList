@@ -27,7 +27,7 @@ PMDG veri yayını etkin ve veri güncelse, MCP’de seçili IAS, heading ve alt
 
 ## Preflight (Uçuş öncesi)
 
-Başlama: Parkta window heat ON yapılınca
+Başlama: Parkta dört window heat ON yapıldıktan 7 dakika sonra
 
 | # | Uygulama sorar | Uygulama cevabı | Kabul edilen sözler | Uygulama okuyor mu |
 |---:|---|---|---|---|
