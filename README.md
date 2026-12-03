@@ -37,6 +37,9 @@
 3. **Try it with the simulator closed.** Open **Settings → Practice and silent observation → Open first-flight practice** to test the sound, say **checked**, and try your Confirm input. For a longer demo, open **Example data**, select **fenix-yer-akisi** and start it.
 4. **Fly.** Start the simulator. The aircraft is recognised from its folder and the profile is selected automatically.
 
+> [!NOTE]
+> From a cold and dark start, the first checklist waits **7 minutes** so it does not interrupt your cockpit flow: 737 and 777 Preflight after the window heat switches (777: plus ADIRU and seat belts), Airbus Cockpit preparation after the seat belts. Ready earlier? Open it by name, e.g. say "preflight checklist".
+
 ![Before Start checklist with the current challenge, accepted responses and Confirm button](docs/images/checklist.png)
 
 *The main checklist window using Fenix example data. The app version is in the footer.*
@@ -71,6 +74,9 @@
 2. **Ayarlar**'da **Onayla** ve **Bekle / Devam** tuşlarını ata (klavye veya joystick). Sesli kullanım için mikrofonu ve **Bas-konuş** tuşunu seç. Sesli cevaplar İngilizcedir.
 3. **Simülatör kapalıyken dene.** **Ayarlar → Prova ve sessiz izleme → İlk uçuş provasını aç** yoluyla sesi, **checked** yanıtını ve Onayla tuşunu dene. Daha uzun bir deneme için **Örnek veri** sekmesinde **fenix-yer-akisi** senaryosunu başlat.
 4. **Uç.** Simülatörü aç. Uçak klasör adından tanınır, profil kendiliğinden seçilir.
+
+> [!NOTE]
+> Cold and dark başlangıçta ilk checklist, kokpit akışını bölmemek için **7 dakika** bekler: 737 ve 777'de Preflight window heat anahtarlarından sonra (777'de ADIRU ve seat belts de açık olmalı), Airbus'ta Cockpit preparation seat belts'ten sonra. Daha önce hazırsan listeyi adıyla aç, ör. "preflight checklist".
 
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
@@ -139,6 +145,7 @@ Hangi uçakta neyin **canlı doğrulandığı** [uyumluluk matrisinde](docs/UYUM
 **Bas-konuş tuşunu basılı tut, checklistin adını + "checklist" söyle, bırak.**
 
 ```text
+preflight checklist (737/777)
 cockpit preparation checklist   before start checklist       after start checklist
 taxi checklist                  departure change checklist   line up checklist
 approach checklist              landing checklist            after landing checklist
@@ -167,6 +174,7 @@ Güvenilir telemetri "uymuyor" derken onaylarsan uygulama bir kez uyarır. İkin
 
 | Durum | Davranış |
 | --- | --- |
+| **İlk checklist (cold and dark)** | Koşul sağlandıktan 7 dakika sonra açılır. **737 Preflight:** dört window heat ON. **777 Preflight:** ADIRU + dört window heat + seat belts AUTO/ON. **A320 ailesi, A330, A350 Cockpit preparation:** seat belts ON. Koşul 3 saniyeden uzun bozulursa süre baştan başlar. Adıyla veya Airbus'ta "departure briefing completed" cümlesiyle hemen açılır. |
 | **After Landing** | Pist üstünde başlayıp pist dışında iki saniye boyunca güncel kalan veri listeyi açar. Güvenilir pist verisi yoksa yerdeyken teker koyduktan 90 saniye sonra açılır. |
 | **Pistte başlangıç** | Uçuşa pistte başlarsan yer checklistleri kendiliğinden açılmaz. Gerekirse listeden elle başlatırsın. |
 | **İkinci ekranda bildirim** | **Ayarlar → Bildirim modu → Kartı göster ve taşı** ile kartı diğer monitöre sürükle. Seçim kaydedilir, ekran kopsa ana ekranda görünür. |
@@ -285,13 +293,15 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] Simülatörsüz ilk uçuş provası ve sessiz izleme
 - [x] 737, 777 ve Airbus için sayılı yanıtlar
 - [x] GitHub Releases üzerinden ilk herkese açık sürüm (0.6.17)
+- [x] İlk checklist için 7 dakikalık bekleme (0.6.18)
+- [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu
 - [ ] A330, 777 ve A350 için tam uçuş canlı doğrulaması ([uyumluluk matrisi](docs/UYUMLULUK.md))
 - [ ] Fiziksel joystick, mikrofon ve ikinci ekran kontrolü
 - [ ] Türkçe sesli komut desteği
 - [ ] Kod imzalı EXE
 
-0.6.18 kaynak kodu ve Windows paketi aynı sürümdedir. 0.6.18, eski SimBrief OFP düzeltmesini ve ilk checklist'in 7 dakika beklemesini (737 Preflight window heat'ten, 777 Preflight ADIRU + window heat + seat belts'ten, Airbus Cockpit preparation seat belts'ten sonra) getirir. Sürüm sürüm değişiklikler [ilerleme kaydında](docs/CODEX_ILERLEME.md).
+0.6.18 kaynak kodu ve Windows paketi aynı sürümdedir. 0.6.18 ile gelenler: ilk checklist için 7 dakikalık bekleme ve eski SimBrief OFP'nin yeni bacak başlatmaması. Sürüm sürüm değişiklikler [ilerleme kaydında](docs/CODEX_ILERLEME.md).
 
 ## 📚 Belgeler
 
