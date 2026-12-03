@@ -60,6 +60,7 @@ public static class Sig
     public const string N1Second = "std.n1b";
     public const string FuelKg = "std.fuelKg";          // total fuel weight in kg
     public const string AltimeterHpa = "std.qnhHpa";    // captain altimeter setting in hPa/mbar
+    public const string SecondAltimeterHpa = "std.qnh2Hpa"; // second MSFS altimeter, independent where the aircraft exposes it
 }
 
 public readonly record struct SignalSample(double Value, DateTimeOffset Updated)

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "id": "pmdg-737",
-  "version": "1.1",
+  "version": "1.2",
   "name": "PMDG 737 (600/700/800/900)",
   "developer": "PMDG",
   "variant": "737 NG",
   "license": "Checklist metni kullanıcının belgesinden; eşlemeler MIT.",
-  "notes": "Window heat, APU anahtarı, fasten belts, IRS, auto brake ve iniş takımı PMDG'nin veri yayınından okunur: PMDG'nin work klasöründeki 737_Options.ini dosyasında [SDK] bölümünde EnableDataBroadcast=1 yazılı olmalı (uygulama bu dosyaya dokunmaz). Yayın yoksa bu bilgiler okunmaz ve pilot onayında kalır. Diğer değerler standart SimVar'dır.",
+  "notes": "Window heat, APU anahtarı, fasten belts, IRS, auto brake, iniş takımı, MCP değerleri ve FMC hızları PMDG'nin veri yayınından okunur: PMDG'nin work klasöründeki 737_Options.ini dosyasında [SDK] bölümünde EnableDataBroadcast=1 yazılı olmalı (uygulama bu dosyaya dokunmaz). Yayın yoksa bu bilgiler okunmaz ve pilot onayında kalır. Diğer değerler standart SimVar'dır.",
   "match": [
     {
       "sims": [
@@ -30,6 +30,78 @@
     }
   ],
   "signals": {
+    "b737.mcpSpeed": {
+      "label": "MCP IAS (kt)",
+      "msfs": {
+        "var": "PMDG:mcpSpeed",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.mcpHeading": {
+      "label": "MCP heading (deg)",
+      "msfs": {
+        "var": "PMDG:mcpHeading",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.mcpAltitude": {
+      "label": "MCP altitude (ft)",
+      "msfs": {
+        "var": "PMDG:mcpAltitude",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.fmcV1": {
+      "label": "FMC V1 (kt)",
+      "msfs": {
+        "var": "PMDG:fmcV1",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.fmcVr": {
+      "label": "FMC VR (kt)",
+      "msfs": {
+        "var": "PMDG:fmcVr",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.fmcV2": {
+      "label": "FMC V2 (kt)",
+      "msfs": {
+        "var": "PMDG:fmcV2",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.fmcLandingFlaps": {
+      "label": "FMC landing flaps",
+      "msfs": {
+        "var": "PMDG:fmcLandingFlaps",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
+    "b737.fmcLandingVref": {
+      "label": "FMC VREF (kt)",
+      "msfs": {
+        "var": "PMDG:fmcLandingVref",
+        "unit": "number"
+      },
+      "evidence": "PMDG_NG3_Data SDK alanı. Yalnız ekranda gösterilir. Canlı doğrulama bekliyor.",
+      "verifiedOn": []
+    },
     "b737.windowHeat1": {
       "label": "Window heat 1 (PMDG)",
       "msfs": {

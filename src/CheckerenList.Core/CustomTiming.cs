@@ -50,7 +50,9 @@ public sealed class ChecklistTimingRule
         AfterFlightOnly = AfterFlightOnly,
         ReadFirst = [.. ReadFirst],
         // Profiles saved before the separate touchdown delay had only the checkbox.
-        AfterTouchdownSeconds = AfterTouchdownSeconds > 0 ? AfterTouchdownSeconds : AfterTouchdown ? double.Epsilon : 0,
+        AfterTouchdownSeconds = baseline?.WaitForRunwayExit == true ? baseline.AfterTouchdownSeconds :
+            AfterTouchdownSeconds > 0 ? AfterTouchdownSeconds : AfterTouchdown ? double.Epsilon : 0,
+        WaitForRunwayExit = baseline?.WaitForRunwayExit == true,
         RearmOnGoAround = RearmOnGoAround,
         FlowPhrases = [.. baseline?.FlowPhrases ?? []],
         FlowPhases = [.. baseline?.FlowPhases ?? []],

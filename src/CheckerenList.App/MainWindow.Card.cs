@@ -236,7 +236,13 @@ public partial class MainWindow
             return available.Length > 0 ? string.Join("  ·  ", available) : L("Onayla düğmesini kullan", "Use Confirm");
         }
         if (item.Options.Count > 0)
-            return item.Options.Select(o => $"{o.Response} → {Say(o.Accept.Prepend(o.Response))}");
-        return [L("Söyle · ", "Say · ") + Say(VoiceCommands.AcceptedFor(item))];
+        {
+            foreach (var option in item.Options)
+                yield return $"{option.Response} → {Say(option.Accept.Prepend(option.Response))}";
+            yield break;
+        }
+        yield return L("Söyle · ", "Say · ") + Say(VoiceCommands.AcceptedFor(item));
+        if (NumericReadbacks.Example(item.Readback) is { } example)
+            yield return L("Örnek · ", "Example · ") + example;
     }
 }

@@ -1,5 +1,29 @@
 # CheckerenList Codex ilerlemesi
 
+## 03.12.2026 · 0.6.17 Yanıt doğrulama, pist çıkışı ve ECL
+
+- Sayılı yanıtlar alanlarına ayrılıyor. V hızlarının sırası ve makul sayı aralıkları denetleniyor. Pound/kg ve inHg/hPa dönüşümleri ile okunabilen değerler karşılaştırılıyor. Söylenen değer geçmişte pilot yanıtı olarak görünür.
+- 777, etiketsiz sıralı kalkış hızları ve iki ayrı altimetre yanıtını kabul ediyor. İkinci MSFS altimetre eşlemesi Sinyal testi üzerinden doğrulandığında kokpit karşılaştırmasına katılıyor. ECL için görüş alanı ve tamamlama verisiyle desteklenen hatırlatmalar kullanılıyor.
+- 737 pound yakıt ve derate/assumed temperature yanıtları, Airbus pist/kavşak ve açıkça belirtilen CAT III NO DH yanıtları eklendi. Bildirilen pist veya iki açık giriş noktası değişirse kalkış verisinin yeniden kontrolü isteniyor. A350’de CONF 3 ile FULL ayrı seçenek.
+- FlyByWire Taxi ve Landing listelerinde Cabin ready, Parking listesinde Yellow electric pump eklendi. Radar yanıtı radar ve PWS konumunu birlikte söyler. Yeni ses satırları paket kaydı yoksa Windows sesiyle okunur.
+- After Landing otomatik açılışı güncel pist üstü gözlemini izleyen iki saniyelik kararlı pist dışı veriyi bekliyor. Görülebilen pist üstü konumunda 90 saniye dolsa da açılmıyor. Güvenilir pist verisi yoksa teker koyduktan 90 saniye sonra yerde açılıyor.
+- Otomatik yeni bacak, kalkış meydanı varış meydanı olsa bile eski (en çok 20 dk önceki varıştan önce üretilmiş) ya da üretim zamanı bilinmeyen SimBrief OFP ile başlamıyor. Aynı meydana dönen plan da yeni bacak sayılmıyor. Bu durumda yakıt ikmali, kalkış hazırlığı veya elle başlatma yolu kalıyor. 0.6.9 denetimindeki "eski OFP yeni bacak başlattı" bulgusu için regresyon testi eklendi. Test düzeltme geri alınınca kırılıyor. Bu düzeltme RAR paketlendikten sonra kaynağa girdi, paketli 0.6.17 içinde yok. Canlı SimBrief ile sınanmadı.
+- 216 Release testi, 16 yeni sentetik ses denemesi ve 49 önceki ses regresyonu geçti. Windows x64 RAR bütünlük kontrolünü geçti. Çıkarılan 750 dosyanın özetleri manifestle eşleşti ve uygulama sentetik FlyByWire verisiyle 0.6.17 olarak açıldı. Paket yerel bağımlılık önbelleğiyle üretildi. NuGet güvenlik denetimi bu koşuda çalıştırılmadı.
+
+## 03.12.2026 · 0.6.16 Boeing 777 ve Airbus sesli yanıtları
+
+- PMDG 777’ye sayılı uçuş aletleri, MCP, kalkış hızları, trim, VREF/minimums ve altimetre yanıtları eklendi. RTO için açık söyleyiş ve flap değerleri için tekrar seçenekleri eklendi.
+- A320 ailesi, A330, ToLiss A321 ve A350’de yakıt miktarı, baro, kalkış hızları ve FLEX/TOGA, pitch trim, pist/SID, FCU irtifası ve minimums yanıtları eklendi. A350 pist durumu, frenleme raporu, RTO ve BTV söyleyişleri genişletildi. [Yanıt örnekleri](CEVAP_LISTESI.md)
+- Yeni sayılı yanıtlar pilot onayı olarak işlenir. Kokpitten okunabilen yakıt ve QNH ekranda gösterilir. 777 ve A350 elektronik checklist pilot kutucukları kokpitte elle işaretlenir.
+- 213 Release testi, 29 yeni sentetik ses örneği ve 20 önceki 737 ses örneği geçti. Windows x64 arşivi bütünlük testini geçti. Çıkarılan 750 dosya manifesto ile eşleşti ve uygulama sentetik PMDG 777 verisiyle Preflight listesini açtı. Canlı uçuş ve fiziksel mikrofon sınanmadı. Paket yerel bağımlılık önbelleğiyle üretildi. NuGet güvenlik denetimi bu koşuda çalıştırılmadı.
+
+## 03.12.2026 · 0.6.15 Boeing 737 sayılı yanıtları
+
+- PMDG 737 NG ve iFly 737 MAX, 737 checklistinde sayılı alet, yakıt, MCP, V hızı, trim, basınçlandırma, iniş verisi ve altimetre yanıtlarını kabul ediyor. Flap için üç tekrarlı konum ve green light, autobrake için RTO'nun açık söylenişi ve alçalışta tek sayı eklendi. [Yanıt örnekleri](CEVAP_LISTESI_B737.md)
+- PMDG 737 veri yayınından MCP IAS/heading/altitude, FMC V1/VR/V2 ve iniş flapı/VREF okunduğunda ilgili maddede gösterilir. Bu alanlar otomatik onay koşulu olarak kullanılmaz.
+- 212 Release testi ve uygulamanın ses girişinden geçirilen 20 sentetik kayıt kontrolü geçti. Canlı PMDG/iFly uçuşu ve fiziksel mikrofon sınanmadı.
+- Yerel Windows x64 RAR bütünlük testini geçti. Çıkarılan 750 dosya boyut ve SHA-256 ile manifestle eşleşti. Arşivden çıkarılan uygulama Fenix örnek verisiyle 0.6.15 olarak açıldı. Paket, önbellekteki bağımlılıklarla üretildi. Bu koşuda NuGet güvenlik denetimi çalıştırılmadı.
+
 ## 03.12.2026 · 0.6.14 kaynak ve paket eşlemesi
 
 - 0.6.10–0.6.14 arasındaki uygulama, otomatik test ve paketleme değişiklikleri sürüm kaynaklarına alındı. Windows beta paketi aynı commit'ten üretilir. Git etiketi `v0.6.14` sürüm kaynaklarını gösterir.

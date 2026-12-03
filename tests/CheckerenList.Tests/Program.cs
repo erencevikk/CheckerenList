@@ -742,9 +742,9 @@ Test("saved timing rules retain the shutdown, lineup, parking and touchdown gate
         "parking lost the off-to-on brake movement or waited for After landing completion");
 
     var afterLanding = Saved("a32x-generic", "after_landing");
-    Check(!Ready(afterLanding, 59, FlightPhase.AfterLanding, parkedValues, epoch), "touchdown delay shortened");
-    Check(!Ready(afterLanding, 60, FlightPhase.AfterLanding, parkedValues, epoch), "hold ran before touchdown delay");
-    Check(Ready(afterLanding, 61, FlightPhase.AfterLanding, parkedValues, epoch), "touchdown and hold did not run in order");
+    Check(!Ready(afterLanding, 89, FlightPhase.AfterLanding, parkedValues, epoch), "touchdown delay shortened");
+    Check(!Ready(afterLanding, 90, FlightPhase.AfterLanding, parkedValues, epoch), "hold ran before touchdown delay");
+    Check(Ready(afterLanding, 91, FlightPhase.AfterLanding, parkedValues, epoch), "touchdown and hold did not run in order");
 });
 
 Test("explicit voice phrase or phase still governs non-voice start modes", () =>
@@ -768,6 +768,35 @@ Test("explicit voice phrase or phase still governs non-voice start modes", () =>
         "explicit phase did not block a parked start");
     session.SetPhase(FlightPhase.Taxi);
     Check(session.TimingByVoice(taxi, snapshot.Time) == FlowResult.Started, "explicit phase did not permit Taxi");
+});
+
+Test("After Landing uses a stable on-to-off runway reading or the 90-second fallback", () =>
+{
+    foreach (var profile in load.Profiles.Where(p => p.Checklists.Any(l => l.Id == "after_landing")))
+    {
+        var (verifier, _, _) = NewVerifier();
+        var scheduler = new ChecklistScheduler(verifier);
+        var list = profile.Checklists.Single(l => l.Id == "after_landing");
+        Check(list.Trigger is { WaitForRunwayExit: true, AfterTouchdownSeconds: 90 }, $"{profile.Id}: arrival policy");
+        scheduler.SetProfile(profile);
+        bool Ready(int t, int? runway, int wheels = 1, int age = 0)
+        {
+            Dictionary<string, double> data = new() { [Sig.OnGround] = wheels };
+            if (runway.HasValue) data[Sig.OnRunway] = runway.Value;
+            return scheduler.Process(Live(t, data, age: age), FlightPhase.AfterLanding, [], epoch.AddSeconds(t), epoch)
+                .Ready.Contains(list);
+        }
+        Check(!Ready(0, 1) && !Ready(91, 1), "time alone started while still on a runway");
+        Check(!Ready(92, 0) && !Ready(93, 0, age: 1), "one off-runway packet was counted twice");
+        Check(Ready(94, 0), "stable runway exit did not start");
+        scheduler.Reset();
+        Check(!Ready(89, null) && Ready(90, null), "unavailable runway signal did not use 90 seconds");
+        scheduler.Reset();
+        Check(!Ready(2, 0) && !Ready(89, 0) && Ready(90, 0), "unproven zero was treated as a vacated runway");
+        scheduler.Reset();
+        Check(!Ready(3, 1) && !Ready(4, 0, wheels: 0), "bounce was treated as runway exit");
+        Check(!Ready(30, 0) && Ready(32, 0), "early stable exit waited for the fallback");
+    }
 });
 
 Test("delay-only custom timing keeps inherited flow phrases, phases and arrival guard", () =>
@@ -1211,7 +1240,7 @@ Test("cold and dark to secured: every checklist starts on the pilot's own trigge
     Check(At("after_start") >= 48, "after start before APU bleed off: " + timeline);
     Check(At("line_up") >= 135, "line up before the landing lights: " + timeline);
     Check(At("landing") >= 940, "landing before gear down: " + timeline);
-    Check(At("after_landing") >= touchdown + 60, "after landing " + (At("after_landing") - touchdown) + " s after touchdown");
+    Check(At("after_landing") >= touchdown + 90, "after landing " + (At("after_landing") - touchdown) + " s after touchdown");
     Check(At("parking") >= 1232, "parking before the brake was set: " + timeline);
     Check(At("securing") > At("parking"), "securing before parking: " + timeline);
     Console.WriteLine("      " + timeline + $" (touchdown@{touchdown})");
@@ -1249,12 +1278,16 @@ Test("the A32X checklist matches the paper: 11 lists, 40 lines", () =>
     Check(string.Join(",", fenix.Checklists.Select(c => c.Id + ":" + c.Items.Count)) ==
         "cockpit_preparation:5,before_start:4,after_start:4,taxi:5,departure_change:4,line_up:3,approach:5,landing:1,after_landing:1,parking:4,securing:4",
         string.Join(",", fenix.Checklists.Select(c => c.Id + ":" + c.Items.Count)));
-    foreach (var id in new[] { "a32x-flybywire", "a32x-inibuilds", "a32x-generic", "toliss-a321-xp12" })
+    foreach (var id in new[] { "a32x-inibuilds", "a32x-generic", "toliss-a321-xp12" })
     {
         var other = load.Profiles.First(p => p.Id == id);
         Check(other.Checklists.SelectMany(c => c.Items).Select(i => i.Id + i.Challenge).SequenceEqual(
               fenix.Checklists.SelectMany(c => c.Items).Select(i => i.Id + i.Challenge)), id + " differs");
     }
+    var flyByWire = load.Profiles.Single(p => p.Id == "a32x-flybywire");
+    foreach (var (listId, itemId) in new[] { ("taxi", "cabin_ready"), ("landing", "cabin_ready"), ("parking", "yellow_electric_pump") })
+        Check(flyByWire.Checklists.Single(list => list.Id == listId).Items.Last().Id == itemId, $"{listId}/{itemId}");
+    Check(flyByWire.Checklists.Sum(list => list.Items.Count) == 43, "unexpected FlyByWire checklist changes");
 });
 
 Test("what an aircraft cannot read stays with the pilot, and its hand-only lists never fire by phase", () =>
@@ -2545,7 +2578,7 @@ Test("the pilot can report a go-around the app has not noticed, and correct a wr
     int t = 0;
     Run(ground, ref t, 20, v);
     Check(ground.Phase.Phase == FlightPhase.Taxi && ground.SetPhase(FlightPhase.AfterLanding), "could not correct");
-    Run(ground, ref t, 70, v);
+    Run(ground, ref t, 100, v);
     Check(ground.Phase.Phase == FlightPhase.AfterLanding && ground.Scheduler.Done("after_landing"), "arrival did not follow: " + ground.Phase.Phase);
 });
 
@@ -3066,8 +3099,8 @@ void LandAndShutDown737(Action<int> fly, Dictionary<string, double> v, CopilotSe
     v[Sig.OnGround] = 1; v[Sig.Agl] = 0; v[Sig.VerticalSpeed] = 0; v[Sig.GroundSpeed] = 120; fly(3);
     v[Sig.GroundSpeed] = 20; fly(40);
     Check(Open(s) == "", "after landing too early: " + Open(s));
-    fly(25);
-    Check(Open(s) == "after_landing", "a minute after touchdown: " + s.Phase.Phase + " " + Open(s));
+    fly(52);
+    Check(Open(s) == "after_landing", "90-second fallback: " + s.Phase.Phase + " " + Open(s));
     finish();
     v["b737.flaps"] = 0; v["b737.signs"] = 0; v[Sig.GroundSpeed] = 0; v["b737.parkBrake"] = 1;
     v[Sig.Engine1] = 0; v[Sig.Engine2] = 0; fly(55);
@@ -3551,7 +3584,187 @@ Test("the PMDG 737 profile takes heats, APU, belts and gear from PMDG", () =>
         var variable = pmdg.Signals[name].Msfs!.Var;
         Check(variable.StartsWith(PmdgNg3.Prefix) && PmdgNg3.TryRead(variable, block, out _), name + " -> " + variable);
     }
-    Check(pmdg.Signals.Values.Where(s => s.Msfs!.Var.StartsWith(PmdgNg3.Prefix)).Select(s => s.Msfs!.Var).Distinct().Count() == 10, "two signals share one PMDG value");
+    var sdkVariables = pmdg.Signals.Values.Select(signal => signal.Msfs!.Var).Where(variable => variable.StartsWith(PmdgNg3.Prefix)).ToArray();
+    Check(sdkVariables.Distinct().Count() == sdkVariables.Length, "two signals share one PMDG value");
+});
+
+Test("PMDG 737 MCP and FMC readbacks respect power, blank IAS, Mach and unset speeds", () =>
+{
+    var profile = load.Profiles.Single(p => p.Id == "pmdg-737");
+    var block = new byte[PmdgNg3.Size];
+    block[654] = 6;
+    bool Read(string name, out double value) => PmdgNg3.TryRead(profile.Signals["b737." + name].Msfs!.Var, block, out value);
+    Check(!Read("mcpHeading", out _) && !Read("mcpAltitude", out _) && !Read("fmcV1", out _), "unavailable value reported");
+    block[457] = 1;
+    BitConverter.GetBytes(145f).CopyTo(block, 420);
+    BitConverter.GetBytes((ushort)270).CopyTo(block, 428);
+    BitConverter.GetBytes((ushort)5000).CopyTo(block, 430);
+    byte[] fmc = [135, 140, 145, 30, 142];
+    fmc.CopyTo(block, 621);
+    var values = new (string Name, int Value)[]
+    {
+        ("mcpSpeed", 145), ("mcpHeading", 270), ("mcpAltitude", 5000),
+        ("fmcV1", 135), ("fmcVr", 140), ("fmcV2", 145), ("fmcLandingFlaps", 30), ("fmcLandingVref", 142)
+    };
+    foreach (var (name, expected) in values)
+        Check(Read(name, out double value) && value == expected, name);
+    block[424] = 1;
+    Check(!Read("mcpSpeed", out _), "blank IAS reported");
+    block[424] = 0;
+    BitConverter.GetBytes(0.78f).CopyTo(block, 420);
+    Check(!Read("mcpSpeed", out _), "Mach reported as knots");
+});
+
+Test("737 readbacks accept complete numeric phrases and select the correct flap or brake option", () =>
+{
+    var cases = new (string Item, string Reply, string Wrong)[]
+    {
+        ("flight_instruments", "heading two seven zero, altimeter one zero one three", "heading two seven zero"),
+        ("fuel", "fuel six thousand kilograms, pumps on", "six thousand kilograms pumps off"),
+        ("mcp", "V2 one forty five, heading 270, altitude five thousand", "v2 145 heading 270"),
+        ("takeoff_speeds", "V1 135, V Rotate 140, V2 145", "v1 135 vr 140"),
+        ("stab_trim", "5.2 units", "five point units"),
+        ("pressurization_descent", "landing altitude five hundred", "landing altitude off"),
+        ("landing_data", "VREF 30/145, minimum 200", "vref 30 145 minimums"),
+        ("altimeters", "29.92 inches", "contact approach one zero one three"),
+        ("autobrake_rto", "reject takeoff", "one"),
+        ("autobrake_landing", "two", "four"),
+        ("takeoff_flaps", "five slash five slash five green light", "five five ten green light"),
+        ("landing_flaps", "30/30/30 green light", "five five five green light"),
+    };
+    foreach (var profile in load.Profiles.Where(p => p.Id is "pmdg-737" or "ifly-737max"))
+    {
+        ChecklistItem Item(string id) => profile.Checklists.SelectMany(list => list.Items).Single(item => item.Id == id);
+        foreach (var (id, reply, wrong) in cases)
+        {
+            var item = Item(id);
+            Check(VoiceCommands.Parse(reply, item) == VoiceCommandKind.Confirm, $"{profile.Id}: {reply}");
+            Check(VoiceCommands.Parse(wrong, item) == VoiceCommandKind.None, $"{profile.Id}: {wrong}");
+            if (NumericReadbacks.Example(item.Readback) is { } example)
+                Check(VoiceCommands.Parse(example, item) == VoiceCommandKind.Confirm, $"example: {example}");
+        }
+        Check(VoiceCommands.Parse("v one one three five v r one four zero v two one four five", Item("takeoff_speeds"))
+            == VoiceCommandKind.Confirm, "letter-by-letter VR");
+        foreach (var (id, reply, response) in new[]
+        {
+            ("autobrake_landing", "two", "Auto brake two"), ("takeoff_flaps", "five five five green light", "Flaps five"),
+            ("landing_flaps", "30/30/30 green light", "Flaps thirty")
+        })
+        {
+            var option = Item(id).Options.Single(o => o.Accept.Any(p => VoiceCommands.Normalize(p) == VoiceCommands.Normalize(reply)));
+            Check(option.Response == response, $"{reply}: {option.Response}");
+        }
+    }
+});
+
+Test("777 and Airbus readbacks accept their own callouts and reject incomplete or wrong ones", () =>
+{
+    var boeing = new (string Id, string Reply, string Wrong)[]
+    {
+        ("flight_instruments", "heading two seven zero altimeter 1013", "heading two seven zero"),
+        ("mcp", "v two 145 heading 270 altitude five thousand", "v two 145 heading 270"),
+        ("takeoff_speeds", "v1 135 v r 140 v2 145", "v1 135 v r 140"),
+        ("trim", "stabilizer green band, rudder zero, aileron zero", "stabilizer green band rudder two"),
+        ("landing_data", "v ref 25/145 minimums 200", "v ref 25/145"),
+        ("altimeters", "29.92 inches both set", "cleared altitude 3000"),
+        ("autobrake_rto", "rejected takeoff", "one"),
+        ("autobrake_ldg", "four", "five"),
+        ("flaps_to", "five five five green light", "five five twenty green light"),
+        ("flaps_ldg", "30/30/30 green light", "five five five green light"),
+    };
+    var airbus = new (string Id, string Reply, string Wrong)[]
+    {
+        ("fuel_quantity", "six thousand kilograms checked and balanced", "six thousand"),
+        ("baro_ref", "qnh one zero one three both set", "heading one zero one three"),
+        ("baro_ref_app", "twenty nine point nine two", "contact tower one zero one three"),
+        ("to_speeds", "v1 135 v rotate 140 v2 145 flex 52", "v1 135 v rotate 140 v2 145"),
+        ("to_speeds_change", "v1 135 v r 140 v2 145 toga", "v1 135 v r 140 toga"),
+        ("pitch_trim", "t h s up zero point five", "trim up point"),
+        ("rwy_sid", "runway 27L sid TETSI1A", "runway 27L"),
+        ("fcu_alt", "flight level one zero zero", "heading one zero zero"),
+        ("to_runway", "runway zero nine right checked", "runway thirty seven"),
+        ("minimum", "radio minimums two hundred feet", "minimum heading two hundred"),
+        ("flaps_setting", "configuration one plus f", "flaps forty"),
+        ("packs", "both off", "left off right on"),
+    };
+    foreach (var profile in load.Profiles.Where(p => p.ChecklistsFrom is "b777.json" or "a32x.json" or "a350.json"))
+    {
+        ChecklistItem Item(string id) => profile.Checklists.SelectMany(list => list.Items).Single(item => item.Id == id);
+        foreach (var (id, reply, wrong) in profile.Id == "pmdg-777" ? boeing : airbus)
+        {
+            var item = Item(id);
+            Check(VoiceCommands.Parse(reply, item) == VoiceCommandKind.Confirm, $"{profile.Id}: {reply}");
+            Check(VoiceCommands.Parse(wrong, item) == VoiceCommandKind.None, $"{profile.Id}: {wrong}");
+            if (NumericReadbacks.Example(item.Readback) is { } example)
+                Check(VoiceCommands.Parse(example, item) == VoiceCommandKind.Confirm, $"example: {example}");
+        }
+        if (profile.Id == "inibuilds-a350")
+        {
+            Check(VoiceCommands.Parse("rejected takeoff", Item("autobrake_to")) == VoiceCommandKind.Confirm, "A350 RTO");
+            Check(VoiceCommands.Parse("brake to vacate", Item("auto_brake")) == VoiceCommandKind.Confirm, "A350 BTV");
+            Check(VoiceCommands.Parse("configuration one", Item("flaps_setting")) == VoiceCommandKind.Confirm, "A350 CONF 1");
+            Check(VoiceCommands.Parse("runway condition code five", Item("rwy_cond")) == VoiceCommandKind.Confirm, "A350 runway condition");
+            Check(VoiceCommands.Parse("runway condition code seven", Item("rwy_cond")) == VoiceCommandKind.None, "invalid runway condition");
+        }
+    }
+});
+
+Test("readbacks normalise units and reject implausible values and reversed V speeds", () =>
+{
+    static bool Accept(NumericReadback form, string text) => NumericReadbacks.Matches(form, text);
+    Check(!Accept(NumericReadback.FlightInstruments, "heading 999 altimeter 9999"), "implausible instruments");
+    Check(!Accept(NumericReadback.TakeoffSpeeds, "v1 145 vr 138 v2 143"), "out-of-order speeds");
+    Check(!Accept(NumericReadback.Minimums, "minimums 999999") && !Accept(NumericReadback.Minimums, "no dh"), "invalid minimum");
+    Check(Accept(NumericReadback.Minimums, "cat three no d h"), "annotated no-DH readback");
+    Check(Accept(NumericReadback.LandingData, "v ref 30 145 cat three no dh"), "no-DH landing data");
+    Check(Accept(NumericReadback.TakeoffSpeedsWithBareValues, "one three five one four zero one four five") &&
+        Accept(NumericReadback.TakeoffSpeedsWithBareValues, "135,140,145"), "ordered bare 777 speeds");
+    Check(Accept(NumericReadback.TakeoffThrust, "TO-2 assumed temperature forty"), "Boeing thrust data");
+    Check(Accept(NumericReadback.TakeoffSpeedsAndThrust, "flex 52 v1 135 vr 140 v2 145"), "Airbus thrust first");
+    var fuel = NumericReadbacks.Parse(NumericReadback.Fuel, "thirteen thousand five hundred pounds pumps on");
+    Check(fuel is not null && Math.Abs(fuel.Values["fuel"] - 6123.5) < 0.1, "pounds to kg");
+    var runway = NumericReadbacks.Parse(NumericReadback.TakeoffRunway, "runway 27 left intersection bravo two");
+    Check(runway is { Runway: "27l", Entry: "b2" }, "normalised runway and entry");
+});
+
+Test("readback comparison handles pilot altimeters, selected A350 flap and departure changes", () =>
+{
+    var (verifier, _, _) = NewVerifier();
+    var engine = new CopilotEngine(new FakeSpeaker(), verifier);
+    engine.SetMode(CopilotMode.Voice);
+    int t = 0;
+    void Start(string profileId, string listId, string itemId, Dictionary<string, double> readings)
+    {
+        var profile = load.Profiles.Single(p => p.Id == profileId);
+        engine.SetProfile(profile);
+        var item = profile.Checklists.Single(list => list.Id == listId).Items.Single(item => item.Id == itemId);
+        engine.Observe(Live(t, readings) with { Replay = true }, epoch.AddSeconds(t));
+        engine.Start(new ChecklistDefinition { Id = listId, Title = "Readback", Items = [item] });
+        engine.Tick(Live(t + 1, readings) with { Replay = true }, epoch.AddSeconds(t + 1));
+        engine.Tick(Live(t + 2, readings) with { Replay = true }, epoch.AddSeconds(t + 2));
+        t += 3;
+    }
+    bool Say(string text) => engine.Confirm(true, epoch.AddSeconds(t), text);
+
+    Start("pmdg-777", "approach", "altimeters", new() { [Sig.AltimeterHpa] = 1013, [Sig.SecondAltimeterHpa] = 1013 });
+    Check(!Say("captain 1013 hpa first officer 1014 hpa") && engine.Message == "altimeter-disagreement", "altimeter disagreement");
+    Check(!Say("checked"), "a generic reply bypassed the altimeter disagreement");
+    Check(Say("captain 1013 hpa first officer 1013 hpa") && engine.Items[0].Status == ItemStatus.PilotVoice, "matching pair");
+
+    Start("pmdg-737", "before_start", "takeoff_speeds", new() { ["b737.fmcV1"] = 135, ["b737.fmcVr"] = 140, ["b737.fmcV2"] = 145 });
+    Check(!Say("v1 138 vr 140 v2 145") && engine.Message == "mismatch", "FMC comparison");
+    Check(Say("v1 135 vr 140 v2 145"), "matching FMC speeds rejected");
+
+    Start("inibuilds-a350", "landing", "flaps_ldg", new() { ["a350.flaps"] = 3 });
+    Check(!Say("full") && engine.Message == "mismatch", "CONF 3 accepted as FULL");
+    Check(Say("config three") && engine.Items[0].Option?.Response == "Config three", "CONF 3 rejected");
+
+    Start("fenix-a320", "line_up", "to_runway", []);
+    Check(Say("runway 27 left full length"), "first runway rejected");
+    Start("fenix-a320", "line_up", "to_runway", []);
+    Check(!Say("runway 27 left intersection bravo two") && engine.Message == "runway-data-review", "changed intersection did not ask for review");
+    Check(!Say("checked"), "generic voice acknowledgement skipped the specific runway review");
+    Check(Say("runway 27 left intersection bravo two takeoff data rechecked"), "explicit review declined");
 });
 
 Test("speech model selection prefers 0.22-lgraph over legacy small model while keeping explicit folder choice", () =>
@@ -4154,6 +4367,17 @@ Test("AutoTurnaroundDetector detects refueling, new SimBrief OFP, and departure 
     Check(det.Observe(true, true, FlightPhase.Parked, false, false, [], Live(28, new Dictionary<string, double> { [Sig.FuelKg] = 2200 }), leg2Plan, "LTFJ", epoch.AddSeconds(28)) == TurnaroundReason.None, "missing ground state or speed allowed new leg");
     Check(det.Observe(true, true, FlightPhase.Parked, false, false, [], GateSnap(30, 2200), leg2Plan, "LTFJ", epoch.AddSeconds(30)) == TurnaroundReason.SimBriefNewLeg, "matching new SimBrief OFP did not trigger");
 
+    // 3b. After the baseline, an old OFP (4 days) or one without a generation time from the arrival airport never starts a leg
+    det.Reset();
+    det.Observe(true, true, FlightPhase.Parked, false, false, [], GateSnap(0, 2200), leg1Plan, "LTFJ", epoch);
+    var oldPlan = new SimBriefPlan { RequestId = "099", Origin = "LTFJ", Destination = "LTAI", GeneratedUtc = epoch.AddDays(-4) };
+    Check(det.Observe(true, true, FlightPhase.Parked, false, false, [], GateSnap(30, 2200), oldPlan, "LTFJ", epoch.AddSeconds(30)) == TurnaroundReason.None, "four-day-old OFP started a new leg");
+    var undatedPlan = new SimBriefPlan { RequestId = "098", Origin = "LTFJ", Destination = "LTAI" };
+    Check(det.Observe(true, true, FlightPhase.Parked, false, false, [], GateSnap(35, 2200), undatedPlan, "LTFJ", epoch.AddSeconds(35)) == TurnaroundReason.None, "OFP without generation time started a new leg");
+    var backHomePlan = new SimBriefPlan { RequestId = "097", Origin = "LTFJ", Destination = "LTFJ", GeneratedUtc = epoch.AddSeconds(38) };
+    Check(det.Observe(true, true, FlightPhase.Parked, false, false, [], GateSnap(38, 2200), backHomePlan, "LTFJ", epoch.AddSeconds(38)) == TurnaroundReason.None, "OFP ending at the arrival airport started a new leg");
+    Check(det.Observe(true, true, FlightPhase.Parked, false, false, [], GateSnap(40, 2200), leg2Plan, "LTFJ", epoch.AddSeconds(40)) == TurnaroundReason.SimBriefNewLeg, "fresh OFP after an old one did not trigger");
+
     // 4. SeatBelts/Beacon OFF -> ON triggers DeparturePrep AND preserveSeenOff lets Before start fire immediately
     det.Reset();
     var (sess, spk, trust, _) = NewSession();
@@ -4171,7 +4395,7 @@ Test("AutoTurnaroundDetector detects refueling, new SimBrief OFP, and departure 
     Check(sess.Engine.Checklist?.Id == "before_start" || sess.Offer?.Id == "before_start", "preserveSeenOff did not keep beacon transition for Before start");
 });
 
-Test("PMDG 777 and iniBuilds A350 Electronic Checklist prompts handle closed, wrong-page, open-tick, and incomplete completion states", () =>
+Test("PMDG 777 and iniBuilds A350 ECL prompts use observed visibility and completion", () =>
 {
     // 1. Pmdg777X binary decoder offsets for EFIS_Display (536..541), ECL_ChecklistComplete (588..597), door, fuel pumps, anti-ice, emer lights
     var block = new byte[Pmdg777X.Size];
@@ -4187,7 +4411,7 @@ Test("PMDG 777 and iniBuilds A350 Electronic Checklist prompts handle closed, wr
     block[483] = 1;
     Check(Pmdg777X.TryRead("PMDG777:cockpitDoorClosed", block, out double doorOpen) && doorOpen == 0, "open door wrong");
 
-    // 2. PMDG 777 ECL voice flow: closed -> Open; wrong page -> Select active page; right page -> Tick items; incomplete at finish -> Complete ECL
+    // 2. PMDG 777 ECL voice flow: closed -> Open; open -> Tick items; incomplete at finish -> Complete ECL.
     var pmdg777 = load.Profiles.Single(p => p.Id == "pmdg-777");
     var beforeStart777 = pmdg777.Checklists.Single(c => c.Id == "before_start");
     var approach777 = pmdg777.Checklists.Single(c => c.Id == "approach");
@@ -4225,11 +4449,12 @@ Test("PMDG 777 and iniBuilds A350 Electronic Checklist prompts handle closed, wr
     Check(sess.Engine.Confirm(byVoice: false, epoch.AddSeconds(4)), "confirm approach altimeters failed");
     Check(spk.Lines.Any(l => l.AudioId == "sys.ecl_complete") && sess.Engine.EclIncompleteAtFinish, "expected sys.ecl_complete when ECL left incomplete");
 
-    // 2b. CHKL open on earlier incomplete page (preflightDone == 0 when starting before_start) -> says "Select the active page..."
+    // 2b. A prior incomplete list does not reveal which page is visible.
     sess.Tick(Snap777(6, eclOpen: 1, preflightDone: 0, beforeStartDone: 0), epoch.AddSeconds(6));
     spk.Lines.Clear();
     sess.Start(beforeStart777);
-    Check(spk.Lines.Any(l => l.AudioId == "sys.ecl_wrong_page"), "expected sys.ecl_wrong_page when earlier ECL list incomplete");
+    Check(spk.Lines.Any(l => l.AudioId == "sys.ecl_tick") && spk.Lines.All(l => l.AudioId != "sys.ecl_wrong_page"),
+        "an incomplete earlier checklist was treated as a known visible page");
 
     // 2c. CHKL open on active page (all earlier complete, approachDone == 0) -> says "Tick items...", and when pilot completes ECL before finish -> silent!
     var allPrevDone = Snap777(9, 1, 1, 1, 0).Signals.ToDictionary(kv => kv.Key, kv => kv.Value.Value);
@@ -4261,10 +4486,11 @@ Test("PMDG 777 and iniBuilds A350 Electronic Checklist prompts handle closed, wr
     Check(spk.Lines.Any(l => l.AudioId == "sys.ecl_open"), "A350 should ask to open C/L MENU when closed");
 
     var allLines = RecordingList.Build(load.Profiles);
-    Check(allLines.Count == 222, $"expected 222 total unique recording lines (200 existing + 22 new), got {allLines.Count}");
+    Check(allLines.All(l => l.FileName != "sys.ecl_wrong_page.wav"), "retired ECL recording still requested");
     var recDir = Path.Combine(root, "recordings");
     var missingWavs = allLines.Where(l => !File.Exists(Path.Combine(recDir, l.FileName))).Select(l => l.FileName).ToList();
-    Check(missingWavs.Count == 0, "missing WAV recordings: " + string.Join(", ", missingWavs));
+    string[] usesSpeechSynthesis = ["a_full.wav", "a_radar_on_pws_auto.wav", "q_yellow_electric_pump.wav"];
+    Check(missingWavs.All(usesSpeechSynthesis.Contains), "unexpected missing WAV recordings: " + string.Join(", ", missingWavs));
 });
 
 Test("PMDG 1-click EnableDataBroadcast backup/write, orphan WASM filtering, and 777 preflight trigger timing", () =>
@@ -4373,7 +4599,10 @@ Test("iniBuilds A330 and Headwind A330-900neo profiles match cleanly with normal
     Check(copy.Checklists.Single(c => c.Id == "taxi").Trigger!.CustomTiming == false &&
           copy.Checklists.Single(c => c.Id == "after_start").Trigger!.HoldSeconds == 20, "Tandir timing did not apply to A330");
 
-    Check(RecordingList.Build(load.Profiles).Count == 222, "A330 profiles must reuse existing 222 recordings without missing audio");
+    var airbusAudio = RecordingList.Build(load.Profiles, "fenix-a320").Select(line => line.AudioId).ToHashSet();
+    foreach (var id in new[] { ini330.Id, hw330.Id })
+        Check(airbusAudio.SetEquals(RecordingList.Build(load.Profiles, id).Select(line => line.AudioId)),
+            $"{id} must reuse the shared Airbus recordings");
 });
 
 Test("VoiceProfileManager, VoiceClipMastering, ZIP pack sharing, and SpeechService fallback leave built-in recordings untouched", () =>

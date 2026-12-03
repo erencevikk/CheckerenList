@@ -55,7 +55,8 @@ public static class VoiceCommands
             return VoiceCommandKind.Confirm;
         foreach (var (kind, phrases) in Phrases)
             if (phrases.Any(p => Normalize(p) == said)) return kind;
-        if (current is not null && AcceptedFor(current).Any(p => Normalize(p) == said)) return VoiceCommandKind.Confirm;
+        if (current is not null && (AcceptedFor(current).Any(p => Normalize(p) == said)
+            || NumericReadbacks.Matches(current.Readback, utterance))) return VoiceCommandKind.Confirm;
         return VoiceCommandKind.None;
     }
 
@@ -106,6 +107,7 @@ public static class VoiceCommands
     public static IEnumerable<string> Vocabulary(ChecklistItem? current, AircraftProfile? profile = null,
         IEnumerable<ChecklistDefinition>? flows = null, bool contextualDecoys = true) =>
         Phrases.Values.SelectMany(x => x).Concat(current is null ? [] : AcceptedFor(current))
+            .Concat(NumericReadbacks.Vocabulary(current?.Readback ?? NumericReadback.None))
             .Concat(contextualDecoys ? DecoysFor(current) : Decoys)
             .Concat(profile?.Checklists.SelectMany(NamesFor) ?? [])
             .Concat(flows?.SelectMany(c => c.Trigger!.FlowPhrases) ?? [])

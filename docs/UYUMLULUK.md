@@ -1,5 +1,25 @@
 # Uyumluluk ve test matrisi
 
+## 0.6.17 · 03.12.2026
+
+216 Release testi geçti. Testler sayısal aralıklar ve birim dönüşümü, 777 iki altimetre yanıtı, FMC karşılaştırması, pist/kavşak değişimi, A350 CONF 3/FULL ayrımı, FlyByWire listeleri ve 777 ECL hatırlatmalarını kapsıyor. After Landing için kararlı pist çıkışı, tekrarlanan tek paket, pistte 90 saniyeyi aşma, inişte sekme ve 90 saniyelik veri yokluğu senaryoları sentetik olarak sınandı. Canlı pist sensörü, 777 ikinci altimetre eşlemesi ve fiziksel mikrofon bu sürümde sınanmadı.
+
+Paketten sonra kaynağa eklenen eski OFP düzeltmesi (dört günlük, tarihsiz ve aynı meydana dönen plan yeni bacak başlatmaz) aynı 216 testle sınandı. Paketli 0.6.17 bu düzeltmeyi içermiyor. Canlı SimBrief turnaround sınanmadı.
+
+16 yeni sentetik ses denemesi ve önceki 49 ses örneği geçti. RAR bütünlük kontrolü, 750 dosyanın SHA-256 denetimi ve çıkarılan uygulamanın FlyByWire profiliyle açılışı tamamlandı.
+
+## 0.6.16 · 03.12.2026
+
+PMDG 777 ve Airbus profillerinin yeni sayılı ve kısa yanıtları otomatik testlerde sınandı. Paketli İngilizce ses modeli ve uygulamanın ses girişinden geçirilen 29 sentetik örneğin 25 geçerli yanıtı kabul edildi. Karışık flap değerleri, eksik thrust, geçersiz pist ve geçersiz pist durumu kodu reddedildi. Canlı 777/Airbus uçuşu ve fiziksel mikrofon sınanmadı.
+
+213 Release testi ve mevcut 737 için 20 sentetik ses regresyonu geçti. RAR bütünlüğü ve çıkarılan 750 dosyanın SHA-256 değerleri doğrulandı. Arşivden çıkarılan 0.6.16, sentetik PMDG 777 örneğinde doğru profili seçip Preflight listesini açtı.
+
+## 0.6.15 · 03.12.2026
+
+212 Release testi geçti. PMDG 737 NG ve iFly 737 MAX için sayılı yanıtlar, eksik ve zıt yanıtların reddi ile flap ve autobrake seçenekleri sınandı. Paketli İngilizce modelden geçirilen 20 sentetik ses kaydında 17 geçerli yanıt tanındı ve 3 geçersiz örnek reddedildi. Yeni MCP/FMC alanları sentetik PMDG veri bloğunda sınandı. Canlı PMDG/iFly uçuşu, değerlerin kokpit ekranıyla karşılaştırılması ve fiziksel mikrofon açık.
+
+Windows x64 arşivi WinRAR bütünlük testini geçti. Çıkarılan 750 manifest dosyasının boyutu ve SHA-256 değeri eşleşti. Arşivdeki uygulama Fenix örnek verisiyle açıldı ve 0.6.15 sürümünü gösterdi.
+
 ## 0.6.14 · 03.12.2026
 
 210 Release testi geçti. Sentetik MSFS telemetrisi ile sessiz izlemenin Before Start kararını bir kez yazdığı, ses veya teklif üretmediği ve elle açmayı engellemediği sınandı. Geri bildirim, ilk uçuş provası ve sessiz izleme ortak bileşenlerdir. Canlı ToLiss/X-Plane ve MSFS uçuşu, fiziksel mikrofon ve joystick bu sürümde sınanmadı.

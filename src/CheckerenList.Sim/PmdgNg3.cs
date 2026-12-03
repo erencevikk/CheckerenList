@@ -16,6 +16,8 @@ public static class PmdgNg3
 
     private const int IrsMode = 11, Autobrake = 487, FastenBelts = 219, WindowHeat = 230, ApuSelector = 379,
         GearTransit = 500, GearLocked = 503, GearLever = 506, AircraftModel = 654;
+    private const int McpSpeed = 420, McpSpeedBlank = 424, McpHeading = 428, McpAltitude = 430, McpPowered = 457,
+        FmcV1 = 621, FmcVr = 622, FmcV2 = 623, FmcLandingFlaps = 624, FmcLandingVref = 625;
 
     /// <summary>A block PMDG has not written yet is all zeroes, which would read as "everything off".</summary>
     public static bool Written(byte[] block) => block.Length >= Size && BitConverter.ToUInt16(block, AircraftModel) != 0;
@@ -36,6 +38,21 @@ public static class PmdgNg3
             case "irs2": value = block[IrsMode + 1] * 10; return true;
             case "autobrake": value = block[Autobrake] * 10; return true; // 0 RTO, 10 OFF, 20..40 = 1..3, 50 MAX
             case "apuSelector": value = block[ApuSelector]; return true; // 0 OFF, 1 ON, 2 START
+            case "mcpSpeed":
+                if (block[McpPowered] != 1 || block[McpSpeedBlank] != 0) return false;
+                value = BitConverter.ToSingle(block, McpSpeed);
+                return value is >= 10 and <= 500; // Below 10 the SDK reports Mach, not knots.
+            case "mcpHeading":
+                value = BitConverter.ToUInt16(block, McpHeading);
+                return block[McpPowered] == 1 && value <= 360;
+            case "mcpAltitude":
+                value = BitConverter.ToUInt16(block, McpAltitude);
+                return block[McpPowered] == 1 && value <= 50000;
+            case "fmcV1": value = block[FmcV1]; return value > 0;
+            case "fmcVr": value = block[FmcVr]; return value > 0;
+            case "fmcV2": value = block[FmcV2]; return value > 0;
+            case "fmcLandingFlaps": value = block[FmcLandingFlaps]; return value > 0;
+            case "fmcLandingVref": value = block[FmcLandingVref]; return value > 0;
             case "fastenBelts": // 0 OFF, 1 AUTO, 2 ON. In AUTO the switch does not say whether the signs are lit.
                 if (block[FastenBelts] == 1) return false;
                 value = block[FastenBelts] == 2 ? 1 : 0;

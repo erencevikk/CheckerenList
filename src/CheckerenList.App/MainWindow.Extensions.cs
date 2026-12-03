@@ -700,8 +700,8 @@ public partial class MainWindow
               "After landing and parking, automatically start the next leg on refueling (+300 kg), new SimBrief OFP, or departure prep"),
             Settings.AutoTurnaround, v => Settings.AutoTurnaround = v));
         Row(L("Elektronik checklist (777 / A350)", "Electronic checklist (777 / A350)"), Toggle(
-            L("PMDG 777 ECL ve iniBuilds A350 C/L MENU ekranı kapalıysa, yanlış sayfadaysa veya liste bittiğinde eksik kalmışsa sesli hatırlat",
-              "Speak reminders when PMDG 777 ECL or iniBuilds A350 C/L MENU is closed, on an earlier page, or left incomplete"),
+            L("PMDG 777 ECL ve iniBuilds A350 C/L MENU için ekran ve tamamlanma durumuna göre sesli hatırlat",
+              "Speak reminders based on the PMDG 777 ECL and iniBuilds A350 C/L MENU display and completion status"),
             Settings.AnnounceElectronicChecklist, v =>
             {
                 Settings.AnnounceElectronicChecklist = v;

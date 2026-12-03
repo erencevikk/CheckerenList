@@ -12,6 +12,7 @@ public sealed class ItemRun(ChecklistItem item)
     public ItemStatus Status { get; set; } = ItemStatus.Pending;
     public DateTimeOffset? At { get; set; }
     public string Reading { get; set; } = "";
+    public string SpokenReadback { get; set; } = "";
     /// <summary>The pilot confirmed although trusted telemetry disagreed.</summary>
     public bool Mismatch { get; set; }
     /// <summary>The item has a cockpit rule, but there was no data to check it with when the pilot confirmed.</summary>
@@ -58,6 +59,9 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
     private bool announced, askedConfirm, mismatchWarned;
     private bool liveRun, readOnlyFrozen;
     private bool eclSeenOpenDuringRun;
+    private bool pendingNumericConflict;
+    private (string Runway, string Entry) departurePoint = ("", "");
+    private NumericReadbacks.Report? pendingDepartureChange;
     private Task<SpeechPlayback>? readQuestion, readAnswer;
     private string session = "";
     private readonly List<ItemRun> items = [];
@@ -78,6 +82,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
     public KeyAnswerVoice KeyAnswer { get; set; } = KeyAnswerVoice.Off;
     public CheckResult LastCheck { get; private set; } = CheckResult.Unreadable("");
     public string Advisory { get; private set; } = "";
+    public string ConfirmationDetail { get; private set; } = "";
     public string Message { get; private set; } = "";
     public bool Active => State is RunState.Running or RunState.Holding;
     public ItemRun? Current => Active && Index >= 0 && Index < items.Count ? items[Index] : null;
@@ -102,12 +107,11 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         public static readonly SpeechLine Reopened = new("sys.item_changed", "One item has changed.");
         public static readonly SpeechLine EclOpen = new("sys.ecl_open", "Open the aircraft electronic checklist.");
         public static readonly SpeechLine EclTick = new("sys.ecl_tick", "Tick items on the electronic checklist.");
-        public static readonly SpeechLine EclWrongPage = new("sys.ecl_wrong_page", "Select the active page on the electronic checklist.");
         public static readonly SpeechLine EclComplete = new("sys.ecl_complete", "Complete the aircraft electronic checklist.");
         public static IEnumerable<SpeechLine> All =>
             [Confirm, NotMet, CompleteSkipped, ReadComplete, Holding, Resuming, Skipped, Reopened];
         public static IEnumerable<SpeechLine> EclAll =>
-            [EclOpen, EclTick, EclWrongPage, EclComplete];
+            [EclOpen, EclTick, EclComplete];
         public static SpeechLine Ready(ChecklistDefinition list) => new(AudioId(list) + ".ready", list.Title + " checklist ready.");
         public static SpeechLine Complete(ChecklistDefinition list) => new(AudioId(list) + ".complete", list.Title + " checklist complete.");
         public static SpeechLine Title(ChecklistDefinition list) => new(AudioId(list), list.Title + " checklist.");
@@ -179,6 +183,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         if (ReferenceEquals(profile, Profile)) return;
         Stop();
         Profile = profile;
+        ResetDepartureReadback();
         Checklist = null;
         items.Clear();
         Notify();
@@ -210,17 +215,6 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         if (!AnyEclOpen(ecl, last, lastTick))
             return Phrases.EclOpen;
 
-        int pos = ecl.Order.IndexOf(list.Id);
-        if (pos > 0)
-        {
-            for (int i = 0; i < pos; i++)
-            {
-                var prev = Profile.Checklists.FirstOrDefault(c => c.Id == ecl.Order[i]);
-                if (prev is { EclCompleteSignal.Length: > 0 } &&
-                    ReadEclSignal(last, prev.EclCompleteSignal, lastTick) is < 0.5)
-                    return Phrases.EclWrongPage;
-            }
-        }
         return Phrases.EclTick;
     }
 
@@ -236,6 +230,8 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
     public void Start(ChecklistDefinition list)
     {
         speaker.Stop();
+        pendingDepartureChange = null;
+        pendingNumericConflict = false;
         ReopenedCompletion = false;
         EclIncompleteAtFinish = false;
         liveRun = last.Connected && !last.Replay;
@@ -266,6 +262,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
     internal void Clear()
     {
         Stop();
+        ResetDepartureReadback();
         Checklist = null;
         items.Clear();
         Index = 0;
@@ -274,6 +271,13 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         eclSeenOpenDuringRun = false;
         Message = "";
         Notify();
+    }
+
+    internal void ResetDepartureReadback()
+    {
+        departurePoint = ("", "");
+        pendingDepartureChange = null;
+        pendingNumericConflict = false;
     }
 
     /// <summary>Changing the mode keeps the position and every completed item.</summary>
@@ -292,6 +296,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         gate.Reset();
         LastCheck = CheckResult.Unreadable("");
         Advisory = "";
+        ConfirmationDetail = "";
         metOption = null;
         readQuestion = readAnswer = null;
     }
@@ -423,13 +428,32 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         // An explicit general confirmation can attest an item without claiming a switch position.
         if (byVoice && run.Item.Options.Count > 0 && named is null &&
             !VoiceCommands.UniversalConfirms.Contains(VoiceCommands.Normalize(said))) return false;
-        if (Contradicts(run.Item, named, now, out var evidence))
+        var readback = byVoice ? NumericReadbacks.Parse(run.Item.Readback, said) : null;
+        if (byVoice && run.Item.Readback != NumericReadback.None && readback is null &&
+            !VoiceCommands.AcceptedFor(run.Item).Any(phrase => VoiceCommands.Normalize(phrase) == VoiceCommands.Normalize(said))) return false;
+        if (byVoice && readback is null && (pendingDepartureChange is not null || pendingNumericConflict)) return false;
+        if (readback is { Runway.Length: > 0 } departure && DepartureChanged(departure) && !departure.PerformanceReviewed)
+        {
+            if (pendingDepartureChange is null) speaker.Say(Phrases.Confirm);
+            pendingDepartureChange = departure;
+            Message = "runway-data-review";
+            Notify();
+            return false;
+        }
+
+        var numericEvidence = readback is null ? default : CompareReadback(run.Item, readback, now);
+        bool numericMismatch = numericEvidence.State == CheckState.NotMet;
+        bool contradicts = Contradicts(run.Item, named, now, out var evidence);
+        if (numericMismatch && (!contradicts || numericEvidence.Trusted)) evidence = numericEvidence;
+        if (byVoice) pendingNumericConflict = numericMismatch && numericEvidence.Trusted;
+        if (contradicts || numericMismatch)
         {
             LastCheck = evidence;
+            ConfirmationDetail = evidence.Detail;
+            Message = readback?.AltimetersDisagree == true ? "altimeter-disagreement" : "mismatch";
             if (!mismatchWarned)
             {
                 mismatchWarned = true;
-                Message = "mismatch";
                 NegativeIssued?.Invoke(run.Item, named, last);
                 speaker.Say(Phrases.NotMet);
                 Notify();
@@ -441,7 +465,23 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
             run.Mismatch = true; // second, deliberate confirmation: accepted and flagged in the history
         }
         else if (run.Readable) LastCheck = evidence;
-        run.NoData = NothingToCheck(run.Item);
+        if (readback is not null)
+        {
+            run.SpokenReadback = said;
+            run.Reading = numericEvidence.Detail ?? "";
+        }
+        if (!byVoice && pendingNumericConflict)
+        {
+            run.Mismatch = true;
+            run.Reading = ConfirmationDetail;
+        }
+        if ((readback ?? (!byVoice ? pendingDepartureChange : null)) is { Runway.Length: > 0 } accepted)
+            departurePoint = (accepted.Runway, accepted.Entry.Length > 0 || accepted.Runway != departurePoint.Runway
+                ? accepted.Entry : departurePoint.Entry);
+        pendingDepartureChange = null;
+        pendingNumericConflict = false;
+        run.NoData = NothingToCheck(run.Item) || (readback is not null && numericEvidence.State == CheckState.Unknown &&
+            run.Item.ReadbackChecks.Keys.Any(readback.Values.ContainsKey));
         run.Option = named;
         // Only a confirmed reading may stand for the pilot's answer; otherwise no position is claimed.
         var seen = Check(run.Item, last, now, out var shown);
@@ -458,6 +498,42 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         return true;
     }
 
+    private bool DepartureChanged(NumericReadbacks.Report report) =>
+        departurePoint.Runway.Length > 0 && (departurePoint.Runway != report.Runway ||
+            departurePoint.Entry.Length > 0 && report.Entry.Length > 0 && departurePoint.Entry != report.Entry);
+
+    private CheckResult CompareReadback(ChecklistItem item, NumericReadbacks.Report report, DateTimeOffset now)
+    {
+        if (report.AltimetersDisagree)
+            return new(CheckState.NotMet, true, FormattableString.Invariant(
+                $"CAPT {report.Values["captain"]:0.##} hPa / F/O {report.Values["firstOfficer"]:0.##} hPa"));
+        if (Profile is null) return CheckResult.Unreadable("");
+        List<string> readings = [];
+        CheckResult? mismatch = null;
+        foreach (var (field, signal) in item.ReadbackChecks)
+        {
+            if (!report.Values.TryGetValue(field, out double spoken) ||
+                last.Read(signal, now) is not { } measured || !NumericReadbacks.IsPlausible(field, measured)) continue;
+            if (field == "heading" && Math.Abs(spoken - measured) > 180)
+                spoken += spoken < measured ? 360 : -360;
+            var tolerance = field switch
+            {
+                "fuel" => Math.Max(50, measured * 0.01),
+                "pressure" or "captain" or "firstOfficer" => 1.0,
+                "heading" => 1.0,
+                _ => 0.5
+            };
+            var compared = verifier.Evaluate(Profile, new Condition { Signal = signal, Op = "eq", Value = spoken, Tolerance = tolerance }, last, now);
+            if (compared.State == CheckState.Unknown || field == "firstOfficer" && !compared.Trusted) continue;
+            string label = item.ReadbackValues.GetValueOrDefault(signal, field);
+            string detail = FormattableString.Invariant($"{label}: {spoken:0.##} / {measured:0.##}");
+            readings.Add(detail);
+            if (compared.State == CheckState.NotMet && (mismatch is null || compared.Trusted))
+                mismatch = compared with { Detail = detail };
+        }
+        return mismatch ?? new(readings.Count > 0 ? CheckState.Met : CheckState.Unknown, false, string.Join(" · ", readings));
+    }
+
     private bool NothingToCheck(ChecklistItem item)
     {
         if (Profile is null || lastTick is not { } at) return false;
@@ -468,6 +544,8 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
     public void Skip(DateTimeOffset now)
     {
         if (State != RunState.Running || Current is not { } run) return;
+        pendingDepartureChange = null;
+        pendingNumericConflict = false;
         speaker.Stop();
         speaker.Say(Phrases.Skipped);
         Complete(run, ItemStatus.Skipped, now);
@@ -482,6 +560,8 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         for (int i = Math.Min(Index, items.Count) - 1; i >= 0; i--)
             if (items[i].Done) { target = i; break; }
         if (target < 0) return;
+        pendingDepartureChange = null;
+        pendingNumericConflict = false;
         var run = items[target];
         Record(run, "Undone", now);
         Reopen(run);
@@ -543,6 +623,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         run.Status = ItemStatus.Pending;
         run.At = null;
         run.Reading = "";
+        run.SpokenReadback = "";
         run.Mismatch = false;
         run.NoData = false;
         run.CockpitAgreed = false;
@@ -554,7 +635,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         completedAt = now;
         run.Status = status;
         run.At = now;
-        run.Reading = run.Readable ? LastCheck.Detail : "";
+        if (run.Reading.Length == 0 && run.Readable) run.Reading = LastCheck.Detail;
         Message = "";
         if (undoneItem == run.Item.Id) undoneItem = "";
         Record(run, status.ToString(), now);
@@ -604,7 +685,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         Recorded?.Invoke(new(now, Profile?.Id ?? "", Checklist?.Id ?? "", run.Item.Id, run.Item.Challenge, status,
             run.Reading, run.Mismatch, last.Sim.Id(), last.Replay, run.NoData)
         {
-            Answer = run.Status is ItemStatus.Pending or ItemStatus.Skipped ? "" : run.Option?.Response ??
+            Answer = run.Status is ItemStatus.Pending or ItemStatus.Skipped ? "" : run.SpokenReadback.Length > 0 ? run.SpokenReadback : run.Option?.Response ??
                 (run.Item.Options.Count == 0 ? run.Item.Response : "")
         });
 

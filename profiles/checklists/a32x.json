@@ -76,11 +76,16 @@
         {
           "id": "fuel_quantity",
           "challenge": "Fuel quantity?",
+          "readback": "FuelQuantity",
+          "readbackValues": {"std.fuelKg": "Fuel (kg)"},
+          "readbackChecks": {"fuel": "std.fuelKg"},
           "response": "Checked",
           "challengeAudio": "q_fuel_quantity",
           "responseAudio": "a_checked",
           "accept": [
-            "checked balanced"
+            "checked balanced",
+            "balanced",
+            "fuel checked balanced"
           ],
           "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (kg/lb)"
         },
@@ -134,6 +139,9 @@
         {
           "id": "baro_ref",
           "challenge": "Baro ref?",
+          "readback": "Altimeters",
+          "readbackValues": {"std.qnhHpa": "QNH (hPa)"},
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_baro_ref",
           "responseAudio": "a_checked",
@@ -143,7 +151,10 @@
             "cross checked",
             "standard",
             "standard cross checked",
-            "q n h set"
+            "q n h set",
+            "qnh set",
+            "standard set",
+            "std set"
           ],
           "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
         }
@@ -220,6 +231,7 @@
         {
           "id": "to_speeds",
           "challenge": "Takeoff speeds and thrust?",
+          "readback": "TakeoffSpeedsAndThrust",
           "response": "Checked",
           "challengeAudio": "q_takeoff_speeds_and_thrust",
           "responseAudio": "a_checked",
@@ -405,11 +417,12 @@
           "response": "Checked",
           "challengeAudio": "q_ecam_status",
           "responseAudio": "a_checked",
-          "accept": []
+          "accept": ["normal", "status checked"]
         },
         {
           "id": "pitch_trim",
           "challenge": "Pitch trim?",
+          "readback": "PitchTrim",
           "response": "Checked",
           "challengeAudio": "q_pitch_trim",
           "responseAudio": "a_checked",
@@ -426,7 +439,10 @@
           "responseAudio": "a_neutral",
           "accept": [
             "neutral",
-            "zero"
+            "zero",
+            "rudder zero",
+            "rudder trim zero",
+            "rudder neutral"
           ]
         }
       ]
@@ -507,7 +523,7 @@
           "response": "Checked",
           "challengeAudio": "q_flight_controls",
           "responseAudio": "a_checked",
-          "accept": [],
+          "accept": ["controls checked"],
           "note": "(BOTH: iki pilot)"
         },
         {
@@ -521,11 +537,22 @@
             {
               "response": "Config one plus F",
               "responseAudio": "a_config_one_plus_f",
-              "accept": ["flap one", "flap one plus f", 
+              "accept": [
+                "flap one",
+                "flap one plus f",
                 "flaps one",
                 "flaps one plus f",
                 "one plus f",
-                "conf one"
+                "conf one",
+                "configuration one plus f",
+                "configuration one plus foxtrot",
+                "config one plus foxtrot",
+                "conf one plus f",
+                "conf one plus foxtrot",
+                "one plus foxtrot",
+                "config 1 plus f",
+                "1 plus f",
+                "1+F"
               ],
               "when": {
                 "signal": "a32x.flaps",
@@ -536,9 +563,15 @@
             {
               "response": "Config two",
               "responseAudio": "a_config_two",
-              "accept": ["flap two", 
+              "accept": [
+                "flap two",
                 "flaps two",
-                "conf two"
+                "conf two",
+                "configuration two",
+                "two",
+                "2",
+                "config 2",
+                "flaps 2"
               ],
               "when": {
                 "signal": "a32x.flaps",
@@ -549,9 +582,15 @@
             {
               "response": "Config three",
               "responseAudio": "a_config_three",
-              "accept": ["flap three", 
+              "accept": [
+                "flap three",
                 "flaps three",
-                "conf three"
+                "conf three",
+                "configuration three",
+                "three",
+                "3",
+                "config 3",
+                "flaps 3"
               ],
               "when": {
                 "signal": "a32x.flaps",
@@ -650,6 +689,7 @@
         {
           "id": "rwy_sid",
           "challenge": "Runway and SID?",
+          "readback": "RunwayAndSid",
           "response": "Checked",
           "challengeAudio": "q_runway_and_sid",
           "responseAudio": "a_checked",
@@ -669,11 +709,22 @@
             {
               "response": "Config one plus F",
               "responseAudio": "a_config_one_plus_f",
-              "accept": ["flap one", "flap one plus f", 
+              "accept": [
+                "flap one",
+                "flap one plus f",
                 "flaps one",
                 "flaps one plus f",
                 "one plus f",
-                "conf one"
+                "conf one",
+                "configuration one plus f",
+                "configuration one plus foxtrot",
+                "config one plus foxtrot",
+                "conf one plus f",
+                "conf one plus foxtrot",
+                "one plus foxtrot",
+                "config 1 plus f",
+                "1 plus f",
+                "1+F"
               ],
               "when": {
                 "signal": "a32x.flaps",
@@ -684,9 +735,15 @@
             {
               "response": "Config two",
               "responseAudio": "a_config_two",
-              "accept": ["flap two", 
+              "accept": [
+                "flap two",
                 "flaps two",
-                "conf two"
+                "conf two",
+                "configuration two",
+                "two",
+                "2",
+                "config 2",
+                "flaps 2"
               ],
               "when": {
                 "signal": "a32x.flaps",
@@ -697,9 +754,15 @@
             {
               "response": "Config three",
               "responseAudio": "a_config_three",
-              "accept": ["flap three", 
+              "accept": [
+                "flap three",
                 "flaps three",
-                "conf three"
+                "conf three",
+                "configuration three",
+                "three",
+                "3",
+                "config 3",
+                "flaps 3"
               ],
               "when": {
                 "signal": "a32x.flaps",
@@ -713,6 +776,7 @@
         {
           "id": "to_speeds_change",
           "challenge": "Takeoff speeds and thrust?",
+          "readback": "TakeoffSpeedsAndThrust",
           "response": "Checked",
           "challengeAudio": "q_takeoff_speeds_and_thrust",
           "responseAudio": "a_checked",
@@ -724,11 +788,14 @@
         {
           "id": "fcu_alt",
           "challenge": "FCU altitude?",
+          "readback": "SelectedAltitude",
           "response": "Checked",
           "challengeAudio": "q_fcu_altitude",
           "responseAudio": "a_checked",
           "accept": [
-            "set"
+            "set",
+            "altitude set",
+            "fcu altitude set"
           ],
           "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. "
         }
@@ -833,6 +900,7 @@
         {
           "id": "to_runway",
           "challenge": "Takeoff runway?",
+          "readback": "TakeoffRunway",
           "response": "Checked",
           "challengeAudio": "q_takeoff_runway",
           "responseAudio": "a_checked",
@@ -1016,6 +1084,9 @@
         {
           "id": "baro_ref_app",
           "challenge": "Baro ref?",
+          "readback": "Altimeters",
+          "readbackValues": {"std.qnhHpa": "QNH (hPa)"},
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_baro_ref",
           "responseAudio": "a_checked",
@@ -1025,7 +1096,10 @@
             "cross checked",
             "standard",
             "standard cross checked",
-            "q n h set"
+            "q n h set",
+            "qnh set",
+            "standard set",
+            "std set"
           ],
           "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. (BOTH: iki pilot)"
         },
@@ -1049,11 +1123,14 @@
         {
           "id": "minimum",
           "challenge": "Minimum?",
+          "readback": "Minimums",
           "response": "Checked",
           "challengeAudio": "q_minimum",
           "responseAudio": "a_checked",
           "accept": [
-            "set"
+            "set",
+            "minimum set",
+            "minimums set"
           ],
           "note": "Değer kâğıtta boş: pilot kendi değerini kontrol edip onaylar. "
         },
@@ -1070,7 +1147,8 @@
               "responseAudio": "a_auto_brake_off",
               "accept": [
                 "off",
-                "manual braking"
+                "manual braking",
+                "autobrake off"
               ],
               "when": {
                 "signal": "a32x.autoBrake",
@@ -1083,7 +1161,9 @@
               "responseAudio": "a_low",
               "accept": [
                 "auto brake low",
-                "brake low"
+                "brake low",
+                "low braking",
+                "autobrake low"
               ],
               "when": {
                 "signal": "a32x.autoBrake",
@@ -1096,7 +1176,9 @@
               "responseAudio": "a_medium",
               "accept": [
                 "auto brake medium",
-                "brake medium"
+                "brake medium",
+                "medium braking",
+                "autobrake medium"
               ],
               "when": {
                 "signal": "a32x.autoBrake",
@@ -1107,7 +1189,7 @@
             {
               "response": "Max",
               "responseAudio": "a_max",
-              "accept": [],
+              "accept": ["maximum", "max braking", "auto brake max", "autobrake max"],
               "when": {
                 "signal": "a32x.autoBrake",
                 "op": "eq",
@@ -1264,7 +1346,9 @@
           "responseAudio": "a_landing_no_blue",
           "accept": [
             "no blue",
-            "landing memo no blue"
+            "landing memo no blue",
+            "landing no blue",
+            "l d g no blue"
           ],
           "guard": {
             "all": [
@@ -1303,7 +1387,8 @@
         "afterFlightOnly": false,
         "whenOptional": false,
         "onChange": false,
-        "afterTouchdownSeconds": 60,
+        "waitForRunwayExit": true,
+        "afterTouchdownSeconds": 90,
         "flowPhrases": [
           "after landing flow completed",
           "after landing flow complete"

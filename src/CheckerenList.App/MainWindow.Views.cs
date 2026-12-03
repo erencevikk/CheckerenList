@@ -286,6 +286,19 @@ public partial class MainWindow
     {
         string reading = ReadingLineCore();
         var engine = session.Engine;
+        if (engine.Current is { } current && current.Item.ReadbackValues.Count > 0 && session.Snapshot.Connected)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var values = current.Item.ReadbackValues
+                .Select(field => (field.Value, Reading: field.Key == Sig.SecondAltimeterHpa &&
+                    (session.Profile is not { } profile || !session.Verifier.IsTrusted(profile, session.Snapshot, field.Key))
+                        ? null : session.Snapshot.Read(field.Key, now)))
+                .Where(field => field.Reading.HasValue)
+                .Select(field => $"{field.Value} {field.Reading:0.##}")
+                .ToArray();
+            if (values.Length > 0)
+                reading = string.Join("\n", new[] { reading, L("Kokpit · ", "Cockpit · ") + string.Join(" · ", values) }.Where(line => line.Length > 0));
+        }
         if (CurrentSimBriefHint() is { } sbHint)
             reading = reading.Length > 0 ? reading + "\n" + sbHint.Text : sbHint.Text;
         if (engine.Current is null || engine.Advisory.Length == 0) return reading;
@@ -312,9 +325,15 @@ public partial class MainWindow
                 "Playback interrupted. Use Repeat to read this item.");
         if (engine.Message == "confirm-paused")
             return L("Simülatör duraklatıldığı için madde onaylanmadı.", "Item not confirmed while the simulator is paused.");
+        if (engine.Message == "runway-data-review")
+            return L("Pist veya giriş noktası değişti. Kalkış verisini yeniden kontrol et. Yeni pist yanıtına “takeoff data rechecked” ekle veya Onayla’ya bas.",
+                "Runway or entry changed. Recheck takeoff data, then add “takeoff data rechecked” to the new runway reply or press Confirm.");
+        if (engine.Message == "altimeter-disagreement")
+            return L("Söylenen altimetreler farklı: " + engine.ConfirmationDetail + ". Değerleri ve birimleri kontrol et.",
+                "Spoken altimeter settings differ: " + engine.ConfirmationDetail + ". Check both values and units.");
         if (engine.Message == "mismatch")
-            return L("Telemetri farklı gösteriyor: " + engine.LastCheck.Detail + ". Yine de geçmek için düğme veya tuşla bir kez daha onayla (sesle geçilmez).",
-                "Telemetry disagrees: " + engine.LastCheck.Detail + ". Confirm again with a button or key to override (not by voice).");
+            return L("Telemetri farklı gösteriyor: " + engine.ConfirmationDetail + ". Yine de geçmek için düğme veya tuşla bir kez daha onayla (sesle geçilmez).",
+                "Telemetry disagrees: " + engine.ConfirmationDetail + ". Confirm again with a button or key to override (not by voice).");
         if (latest.Paused) return L("Simülatör duraklatıldı.", "Simulator paused.");
         string choose = run.Item.Options.Count > 0
             ? L(" Sesle cevaplarken seçeneği söyle (“checked” yetmez).", " By voice, say the answer itself (not just “checked”).") : "";
@@ -433,10 +452,10 @@ public partial class MainWindow
             var phrases = item.Options.Count > 0
                 ? item.Options.Select(option => voice.SayablePhrases(option.Accept.Prepend(option.Response)).FirstOrDefault()).OfType<string>()
                 : voice.SayablePhrases(VoiceCommands.AcceptedFor(item)).Take(3);
-            string examples = string.Join(" / ", phrases);
+            string examples = string.Join(" / ", phrases.Append(NumericReadbacks.Example(item.Readback)).OfType<string>());
             if (examples.Length > 0) ReadingText.Text += "\n" + L("Söyle · ", "Say · ") + examples;
         }
-        ReadingText.Foreground = Theme.Brush(engine.Message == "mismatch" ? "Danger"
+        ReadingText.Foreground = Theme.Brush(engine.Message is "mismatch" or "runway-data-review" or "altimeter-disagreement" ? "Danger"
             : (engine.Current is not null && engine.Advisory.Length > 0) || CurrentSimBriefHint()?.Warn == true ? "Warn"
             : engine.LastCheck is { State: CheckState.Met, Trusted: true } ? "Ok"
             : engine.LastCheck.State == CheckState.NotMet && engine.Current?.Readable == true ? "Warn" : "Text");

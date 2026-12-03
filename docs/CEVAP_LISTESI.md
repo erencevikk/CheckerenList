@@ -1,8 +1,37 @@
-# A32X checklist: sorular ve kabul edilen cevaplar
+# Checklist soruları ve sesli yanıtlar
 
-Uygulamanın kullandığı dosyadan üretildi. "Okuyor" sütunu Fenix profiline göredir.
+## 0.6.17 ile eklenen yanıtlar
 
-Birden çok cevabı olan maddelerde cevabın kendisi söylenmelidir; `checked` orada geçmez. ⚠ = yapay seslerden en az biri bu sözü anlatamadı.
+- PMDG 777 kalkış hızları, `one three five, one four zero, one four five` gibi sırasıyla etiketsiz de okunabilir. Altimetreler için `captain one zero one three h p a, first officer one zero one three h p a` de. Söylenen iki değer farklıysa madde açık kalır.
+- Airbus kalkış yanıtında FLEX veya TOGA hızların önünde de söylenebilir. Pist ve kavşağı birlikte söylemek için `runway two seven left, intersection Bravo Two` de. Önceden bildirilmiş pist veya giriş değiştiğinde kalkış verisini tekrar kontrol et ve yanıtın sonuna `takeoff data rechecked` ekle.
+- İlgili CAT III yaklaşmasında `CAT three, no D H` yanıtı pilot onayıdır. A350’de `CONF three` ile `FULL` ayrı flap seçenekleridir.
+- FlyByWire A32NX Taxi ve Landing listelerine `Cabin ready`, Parking listesine `Yellow electric pump off` eklendi. Taxi radar yanıtı `Radar on and predictive windshear auto` oldu.
+
+After Landing, pist çıkışı güncel veriden doğrulanırsa açılır. Bu veri yoksa teker koyduktan 90 saniye sonra yerde açılır.
+
+## 0.6.16 ile eklenen yanıtlar
+
+| Profil | Soru | İngilizce yanıt örneği |
+| --- | --- | --- |
+| PMDG 777 | Flight instruments? | `heading two seven zero, altimeter one zero one three` |
+| PMDG 777 | MCP? | `V2 one four five, heading two seven zero, altitude five thousand` |
+| PMDG 777 | Takeoff speeds? | `V1 one three five, V rotate one four zero, V2 one four five` |
+| PMDG 777 | Trim? | `five point two units` veya `stabilizer green band, rudder zero, aileron zero` |
+| PMDG 777 | Landing data? | `V ref twenty five slash one four five, radio minimums two hundred` |
+| PMDG 777 | Altimeters? | `twenty nine point nine two both set` |
+| PMDG 777 | Flaps? / Autobrake? | `thirty thirty thirty green light`, `rejected takeoff` veya alçalışta seçime göre `one`–`four` |
+| A320 ailesi, A330, A350 | Fuel quantity? / Baro ref? | `seven thousand five hundred kilograms checked` / `one zero one three both set` |
+| A320 ailesi, A330, A350 | Takeoff speeds and thrust? | `V1 one three five, V rotate one four zero, V2 one four five, flex fifty two`. FLEX yerine seçiliyse `TOGA` da geçer. |
+| A320 ailesi, A330, A350 | Pitch trim? / FCU altitude? | `zero point five percent nose up` / `altitude five thousand feet` |
+| A320 ailesi, A330, A350 | Runway and SID? / Takeoff runway? | `runway two seven left, SID tango echo tango sierra india one alpha` / `runway two seven left` |
+| A320 ailesi, A330, A350 | Minimum? | `radio minimums two hundred feet` veya `decision altitude five hundred` |
+| iniBuilds A350 | Runway condition? / Auto brake? | `runway condition code five`, `braking action good to medium` / `brake to vacate` veya `B T V contaminated` |
+
+`Checked` ve `confirmed` genel pilot onayıdır. Güvenilir telemetriyle uyuşmazlık varsa sesli onay maddeyi kapatmaz. Sayılı çağrılar pilot onayı olarak işlenir. 777’de CHKL, A350’de C/L MENU pilot kutucukları kokpitte elle işaretlenir.
+
+## A32X checklist sırası
+
+Aşağıdaki “Fenix okuyor mu” sütunu Fenix profilini esas alır. ⚠ işareti önceki sentetik ses denemesinde en az bir tanıma hatasını gösterir.
 
 ## Cockpit preparation (Kokpit hazırlığı)
 

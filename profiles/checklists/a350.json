@@ -78,10 +78,13 @@
         {
           "id": "fuel_quantity",
           "challenge": "Fuel quantity?",
+          "readback": "FuelQuantity",
+          "readbackValues": {"std.fuelKg": "Fuel (kg)"},
+          "readbackChecks": {"fuel": "std.fuelKg"},
           "response": "Checked",
           "challengeAudio": "q_fuel_quantity",
           "responseAudio": "a_checked",
-          "accept": ["checked", "checked balanced"],
+          "accept": ["checked", "checked balanced", "balanced", "fuel checked balanced"],
           "note": "MFD C/L MENU: ____ KG CHECKED (pilot kutucuğu)."
         },
         {
@@ -111,10 +114,13 @@
         {
           "id": "baro_ref",
           "challenge": "Baro ref?",
+          "readback": "Altimeters",
+          "readbackValues": {"std.qnhHpa": "QNH (hPa)"},
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_baro_ref",
           "responseAudio": "a_checked",
-          "accept": ["set", "set and cross checked", "cross checked", "q n h set"],
+          "accept": ["set", "set and cross checked", "cross checked", "q n h set", "qnh set", "standard set", "std set"],
           "note": "MFD C/L MENU: BARO REF ____ (BOTH) SET (pilot kutucuğu)."
         }
       ]
@@ -159,6 +165,7 @@
         {
           "id": "to_speeds",
           "challenge": "Takeoff speeds and thrust?",
+          "readback": "TakeoffSpeedsAndThrust",
           "response": "Checked",
           "challengeAudio": "q_takeoff_speeds_and_thrust",
           "responseAudio": "a_checked",
@@ -244,12 +251,13 @@
           "response": "Checked",
           "challengeAudio": "q_flight_controls",
           "responseAudio": "a_checked",
-          "accept": [],
+          "accept": ["controls checked"],
           "note": "MFD C/L MENU: FLIGHT CONTROLS CHECK (BOTH) (pilot kutucuğu)."
         },
         {
           "id": "pitch_trim",
           "challenge": "Pitch trim?",
+          "readback": "PitchTrim",
           "response": "Checked",
           "challengeAudio": "q_pitch_trim",
           "responseAudio": "a_checked",
@@ -261,7 +269,7 @@
           "response": "Neutral",
           "challengeAudio": "q_rudder_trim",
           "responseAudio": "a_neutral",
-          "accept": ["neutral", "zero"]
+          "accept": ["neutral", "zero", "rudder zero", "rudder trim zero", "rudder neutral"]
         },
         {
           "id": "ground_clearance",
@@ -304,24 +312,24 @@
             {
               "response": "Config one",
               "responseAudio": "a_config_one",
-              "accept": ["conf one", "flap one", "flaps one"],
+              "accept": ["conf one", "flap one", "flaps one", "configuration one", "one", "1", "config 1", "flaps 1"],
               "when": { "signal": "a350.flaps", "op": "eq", "value": 1 }
             },
             {
               "response": "Config one plus F",
               "responseAudio": "a_config_one_plus_f",
-              "accept": ["conf one plus f", "one plus f"]
+              "accept": ["conf one plus f", "one plus f", "configuration one plus f", "configuration one plus foxtrot", "config one plus foxtrot", "conf one plus foxtrot", "one plus foxtrot", "config 1 plus f", "1 plus f", "1+F"]
             },
             {
               "response": "Config two",
               "responseAudio": "a_config_two",
-              "accept": ["conf two", "flap two", "flaps two"],
+              "accept": ["conf two", "flap two", "flaps two", "configuration two", "two", "2", "config 2", "flaps 2"],
               "when": { "signal": "a350.flaps", "op": "eq", "value": 2 }
             },
             {
               "response": "Config three",
               "responseAudio": "a_config_three",
-              "accept": ["conf three", "flap three", "flaps three"],
+              "accept": ["conf three", "flap three", "flaps three", "configuration three", "three", "3", "config 3", "flaps 3"],
               "when": { "signal": "a350.flaps", "op": "eq", "value": 3 }
             }
           ],
@@ -342,7 +350,7 @@
           "response": "Armed",
           "challengeAudio": "q_ground_spoilers",
           "responseAudio": "a_armed",
-          "accept": ["armed", "arm"],
+          "accept": ["armed", "arm", "spoilers armed", "ground spoilers armed"],
           "verify": { "signal": "a350.spoilersArmed", "op": "eq", "value": 1 }
         },
         {
@@ -351,7 +359,7 @@
           "response": "R T O",
           "challengeAudio": "q_autobrake",
           "responseAudio": "a_r_t_o",
-          "accept": ["rto", "r t o"],
+          "accept": ["rto", "r t o", "reject takeoff", "reject take off", "rejected takeoff", "rejected take off"],
           "verify": { "signal": "a350.autobrakeArmed", "op": "eq", "value": 1 }
         },
         {
@@ -380,6 +388,7 @@
         {
           "id": "rwy_sid",
           "challenge": "Runway and SID?",
+          "readback": "RunwayAndSid",
           "response": "Checked",
           "challengeAudio": "q_runway_and_sid",
           "responseAudio": "a_checked",
@@ -396,24 +405,24 @@
             {
               "response": "Config one",
               "responseAudio": "a_config_one",
-              "accept": ["conf one", "flap one", "flaps one"],
+              "accept": ["conf one", "flap one", "flaps one", "configuration one", "one", "1", "config 1", "flaps 1"],
               "when": { "signal": "a350.flaps", "op": "eq", "value": 1 }
             },
             {
               "response": "Config one plus F",
               "responseAudio": "a_config_one_plus_f",
-              "accept": ["conf one plus f", "one plus f"]
+              "accept": ["conf one plus f", "one plus f", "configuration one plus f", "configuration one plus foxtrot", "config one plus foxtrot", "conf one plus foxtrot", "one plus foxtrot", "config 1 plus f", "1 plus f", "1+F"]
             },
             {
               "response": "Config two",
               "responseAudio": "a_config_two",
-              "accept": ["conf two", "flap two", "flaps two"],
+              "accept": ["conf two", "flap two", "flaps two", "configuration two", "two", "2", "config 2", "flaps 2"],
               "when": { "signal": "a350.flaps", "op": "eq", "value": 2 }
             },
             {
               "response": "Config three",
               "responseAudio": "a_config_three",
-              "accept": ["conf three", "flap three", "flaps three"],
+              "accept": ["conf three", "flap three", "flaps three", "configuration three", "three", "3", "config 3", "flaps 3"],
               "when": { "signal": "a350.flaps", "op": "eq", "value": 3 }
             }
           ]
@@ -421,6 +430,7 @@
         {
           "id": "to_speeds_change",
           "challenge": "Takeoff speeds and thrust?",
+          "readback": "TakeoffSpeedsAndThrust",
           "response": "Checked",
           "challengeAudio": "q_takeoff_speeds_and_thrust",
           "responseAudio": "a_checked",
@@ -429,10 +439,11 @@
         {
           "id": "fcu_alt",
           "challenge": "FCU altitude?",
+          "readback": "SelectedAltitude",
           "response": "Checked",
           "challengeAudio": "q_fcu_altitude",
           "responseAudio": "a_checked",
-          "accept": ["set"]
+          "accept": ["set", "altitude set", "fcu altitude set"]
         }
       ]
     },
@@ -471,6 +482,7 @@
         {
           "id": "to_runway",
           "challenge": "Takeoff runway?",
+          "readback": "TakeoffRunway",
           "response": "Checked",
           "challengeAudio": "q_takeoff_runway",
           "responseAudio": "a_checked",
@@ -531,10 +543,13 @@
         {
           "id": "baro_ref_app",
           "challenge": "Baro ref?",
+          "readback": "Altimeters",
+          "readbackValues": {"std.qnhHpa": "QNH (hPa)"},
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_baro_ref",
           "responseAudio": "a_checked",
-          "accept": ["set", "set and cross checked", "cross checked", "q n h set"],
+          "accept": ["set", "set and cross checked", "cross checked", "q n h set", "qnh set", "standard set", "std set"],
           "note": "MFD C/L MENU: BARO REF ____ (BOTH) SET (pilot kutucuğu)."
         },
         {
@@ -549,19 +564,24 @@
         {
           "id": "minimum",
           "challenge": "Minimum?",
+          "readback": "Minimums",
           "response": "Checked",
           "challengeAudio": "q_minimum",
           "responseAudio": "a_checked",
-          "accept": ["set"],
+          "accept": ["set", "minimum set", "minimums set"],
           "note": "MFD C/L MENU: MINIMUM ____ SET (pilot kutucuğu)."
         },
         {
           "id": "rwy_cond",
           "challenge": "Runway condition?",
+          "readback": "RunwayCondition",
           "response": "Set",
           "challengeAudio": "q_runway_condition",
           "responseAudio": "a_set",
-          "accept": ["set", "checked", "dry", "wet"],
+          "accept": ["set", "checked", "dry", "wet", "runway dry", "dry runway", "runway wet", "wet runway",
+            "good", "good to medium", "medium", "medium to poor", "poor", "less than poor",
+            "braking action good", "braking action good to medium", "braking action medium",
+            "braking action medium to poor", "braking action poor", "braking action less than poor"],
           "note": "MFD C/L MENU: RWY COND ____ SET (ROW / ROP / BTV matrisi)."
         },
         {
@@ -575,19 +595,20 @@
             {
               "response": "Auto brake off",
               "responseAudio": "a_auto_brake_off",
-              "accept": ["off", "manual braking"],
+              "accept": ["off", "manual braking", "autobrake off"],
               "when": { "signal": "a350.autobrakeArmed", "op": "eq", "value": 0 }
             },
             {
               "response": "Medium",
               "responseAudio": "a_medium",
-              "accept": ["brake medium", "auto brake medium"],
+              "accept": ["brake medium", "auto brake medium", "medium braking", "autobrake medium"],
               "when": { "signal": "a350.autobrakeArmed", "op": "eq", "value": 1 }
             },
             {
               "response": "B T V",
               "responseAudio": "a_b_t_v",
-              "accept": ["btv", "brake to vacate"]
+              "accept": ["btv", "brake to vacate", "autobrake b t v", "auto brake b t v",
+                "b t v contam", "b t v contaminated", "brake to vacate contaminated"]
             }
           ]
         }
@@ -632,7 +653,7 @@
           "response": "Down",
           "challengeAudio": "q_landing_gear",
           "responseAudio": "a_down",
-          "accept": ["down", "gear down"],
+          "accept": ["down", "gear down", "down three green"],
           "verify": {
             "all": [
               { "signal": "a350.gearLever", "op": "eq", "value": 1 },
@@ -646,7 +667,7 @@
           "response": "Armed",
           "challengeAudio": "q_ground_spoilers",
           "responseAudio": "a_armed",
-          "accept": ["armed", "arm"],
+          "accept": ["armed", "arm", "spoilers armed", "ground spoilers armed"],
           "verify": { "signal": "a350.spoilersArmed", "op": "eq", "value": 1 }
         },
         {
@@ -655,8 +676,38 @@
           "response": "Set",
           "challengeAudio": "q_flaps_landing",
           "responseAudio": "a_set",
-          "accept": ["set", "landing", "full", "config three"],
-          "verify": { "signal": "a350.flaps", "op": "ge", "value": 3 }
+          "accept": [],
+          "options": [
+            {
+              "response": "Config three",
+              "responseAudio": "a_config_three",
+              "accept": [
+                "conf three",
+                "config 3",
+                "configuration three",
+                "flaps three"
+              ],
+              "when": {
+                "signal": "a350.flaps",
+                "op": "eq",
+                "value": 3
+              }
+            },
+            {
+              "response": "Full",
+              "responseAudio": "a_full",
+              "accept": [
+                "config full",
+                "configuration full",
+                "flaps full"
+              ],
+              "when": {
+                "signal": "a350.flaps",
+                "op": "eq",
+                "value": 4
+              }
+            }
+          ]
         }
       ]
     },

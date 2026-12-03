@@ -22,6 +22,18 @@
     }
   ],
   "signals": {
+    "std.qnhHpa": {
+      "label": "Altimeter 1 (hPa)",
+      "msfs": { "var": "KOHLSMAN SETTING MB:1", "unit": "Millibars" },
+      "evidence": "MSFS indexed altimeter; verify against the cockpit before trusting it.",
+      "verifiedOn": []
+    },
+    "std.qnh2Hpa": {
+      "label": "Altimeter 2 (hPa)",
+      "msfs": { "var": "KOHLSMAN SETTING MB:2", "unit": "Millibars" },
+      "evidence": "MSFS second altimeter; verify the independent reading against the F/O cockpit display.",
+      "verifiedOn": []
+    },
     "b777.adiru": {
       "label": "ADIRU anahtarı (PMDG 777)",
       "msfs": { "var": "PMDG777:adiru", "unit": "number" },

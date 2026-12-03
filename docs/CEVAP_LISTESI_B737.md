@@ -1,8 +1,29 @@
 # B737 checklist: sorular ve kabul edilen cevaplar
 
+0.6.17, `thirteen thousand five hundred pounds, pumps on` gibi pound yanıtlarını ve brifing gözden geçirmesinde `TO two, assumed temperature forty` gibi kalkış itişi yanıtlarını kabul eder. Okunabilen değerler aynı birime çevrilerek karşılaştırılır. Sayılı yanıt pilot onayı olarak kaydedilir.
+
 Uygulamanın kullandığı dosyadan üretildi. "Okuyor" sütunu iFly ve PMDG profillerini ayrı gösterir.
 
-Birden çok cevabı olan maddelerde cevabın kendisi söylenmelidir; `checked` orada geçmez. ⚠ = yapay seslerden en az biri bu sözü anlatamadı.
+`Checked` ve `confirmed` seçenekli maddelerde de genel pilot onayıdır. Konumu bildirmek için gördüğün seçeneğin adını söyle. Güvenilir veriyle uyuşmazlıkta sesli onay maddeyi kapatmaz. ⚠ işareti önceki sentetik ses denemesinde en az bir tanıma hatasını gösterir.
+
+## 0.6.15 ile eklenen yanıtlar
+
+| Checklist | Soru | İngilizce yanıt örneği |
+| --- | --- | --- |
+| Preflight | Flight instruments? | `heading two seven zero, altimeter one zero one three` |
+| Before start | Fuel? | `six thousand kilograms, pumps on` |
+| Before start | MCP? | `V2 one four five, heading two seven zero, altitude five thousand` |
+| Before start | Takeoff speeds? | `V1 one three five, V rotate one four zero, V2 one four five`. `V R` da kullanılabilir. |
+| Before taxi | Autobrake? | `reject takeoff` veya `rejected takeoff` |
+| Before takeoff | Flaps? | `five five five green light` veya `five slash five slash five green light` |
+| Before takeoff | Stabilizer trim? | `five point two units` |
+| Descent | Pressurization? | `landing altitude set` veya `landing altitude five hundred` |
+| Descent | Autobrake? | Seçili konuma göre `one`, `two` veya `three` |
+| Descent | Landing data? | `V ref thirty slash one four five, minimums two hundred`. `Minimum` da kullanılabilir. |
+| Approach | Altimeters? | `one zero one three` veya `twenty nine point nine two` |
+| Landing | Flaps? | `thirty thirty thirty green light` veya `thirty slash thirty slash thirty green light` |
+
+PMDG veri yayını etkin ve veri güncelse, MCP’de seçili IAS, heading ve altitude ile FMC’nin V1/VR/V2 ve iniş flapı/VREF değerleri ilgili maddede ekrana gelir. Sayılı yanıt pilot onayı olarak işlenir.
 
 ## Preflight (Uçuş öncesi)
 
@@ -111,7 +132,7 @@ Başlama: İniş takımı indirilince
 
 ## After landing (İniş sonrası)
 
-Başlama: Teker koyduktan 1 dakika sonra
+Başlama pist çıkışı güncel veriden doğrulandığında olur. Güvenilir pist verisi yoksa, uçak yerdeyken temastan 90 saniye sonra açılır.
 
 | # | Uygulama sorar | Uygulama cevabı | Kabul edilen sözler | Uygulama okuyor mu |
 |---:|---|---|---|---|

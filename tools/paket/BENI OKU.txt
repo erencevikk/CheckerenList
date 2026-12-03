@@ -1,4 +1,4 @@
-﻿CheckerenList 0.6.14 • Windows x64 • Yalnız uçuş simülasyonu için
+﻿CheckerenList 0.6.17 • Windows x64 • Yalnız uçuş simülasyonu için
 Geliştiren: Eren Çevik
 
 ENGLISH
@@ -7,6 +7,8 @@ ENGLISH
 3. Start your sim or try Sample data → fenix-yer-akisi.
 4. Say the observed position. If recognition keeps missing it, verify it in the cockpit and say “checked”.
    A conflict with trusted telemetry still requires a deliberate key or button confirmation.
+5. For 737 flaps, say "five five five green light". For trim, say "five point two units".
+6. The 777 and Airbus profiles accept numeric readbacks. The active item shows an example.
 
 TÜRKÇE
 1. RAR arşivini tamamen çıkar. CheckerenList.exe dosyasını kendi klasöründen çalıştır.
@@ -14,6 +16,9 @@ TÜRKÇE
 3. Simülatörü aç veya Örnek veri → fenix-yer-akisi senaryosunu dene.
 4. Gördüğün konumu söyle. Ses tanıma zorlanırsa kokpitte kontrol edip “checked” de.
    Güvenilir telemetriyle uyuşmazlıkta bilinçli onay için tuş veya düğme gerekir.
+5. 737 flap yanıtı için “five five five green light”, trim için “five point two units” de.
+6. 777 ve Airbus profilleri sayılı yanıtları kabul eder. Örnek söyleyiş etkin maddede görünür.
+7. After Landing, pistten çıkış saptandığında açılır. Güvenilir pist verisi yoksa temastan 90 saniye sonra açılır.
 
 - Ayarlar → Mini HUD: Akıllı, Sabit ve Yalnız gerektiğinde modları, arka plan opaklığı ve önizleme.
 - Mini HUD onay kaynağını ve kabul edilmeyen sesli yanıtta beklenen cevabı kısaca gösterir.

@@ -81,6 +81,9 @@
         {
           "id": "flight_instruments",
           "challenge": "Flight instruments?",
+          "readback": "FlightInstruments",
+          "readbackValues": {"std.qnhHpa": "QNH (hPa)"},
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_flight_instruments",
           "responseAudio": "a_checked",
@@ -163,6 +166,7 @@
         {
           "id": "mcp",
           "challenge": "MCP?",
+          "readback": "Mcp",
           "response": "Checked",
           "challengeAudio": "q_mcp",
           "responseAudio": "a_checked",
@@ -172,6 +176,7 @@
         {
           "id": "takeoff_speeds",
           "challenge": "Takeoff speeds?",
+          "readback": "TakeoffSpeedsWithBareValues",
           "response": "Checked",
           "challengeAudio": "q_takeoff_speeds",
           "responseAudio": "a_checked",
@@ -190,10 +195,11 @@
         {
           "id": "trim",
           "challenge": "Trim?",
+          "readback": "Trim",
           "response": "Set",
           "challengeAudio": "q_trim",
           "responseAudio": "a_set",
-          "accept": ["set", "free and zero", "zero"],
+          "accept": ["set", "free and zero", "zero", "green band", "in the green", "stabilizer in the green", "stabilizer green band", "rudder and aileron zero"],
           "note": "Stabilizer trim yeşil bantta, rudder ve aileron 0 — ECL'de pilot kutucuğudur."
         },
         {
@@ -282,7 +288,7 @@
           "response": "R T O",
           "challengeAudio": "q_autobrake",
           "responseAudio": "a_r_t_o",
-          "accept": ["rto", "r t o"],
+          "accept": ["rto", "r t o", "reject takeoff", "reject take off", "rejected takeoff", "rejected take off"],
           "verify": { "signal": "b777.autobrake", "op": "eq", "value": 0 }
         },
         {
@@ -332,19 +338,19 @@
             {
               "response": "Flaps five",
               "responseAudio": "a_flaps_five",
-              "accept": ["flap five", "five"],
+              "accept": ["flap five", "five", "5", "flaps 5", "five green light", "flaps five green light", "five five five green light", "five slash five slash five green light", "5/5/5 green light"],
               "when": { "signal": "b777.flaps", "op": "eq", "value": 2 }
             },
             {
               "response": "Flaps fifteen",
               "responseAudio": "a_flaps_fifteen",
-              "accept": ["flap fifteen", "fifteen"],
+              "accept": ["flap fifteen", "fifteen", "15", "flaps 15", "fifteen green light", "flaps fifteen green light", "fifteen fifteen fifteen green light", "fifteen slash fifteen slash fifteen green light", "15/15/15 green light"],
               "when": { "signal": "b777.flaps", "op": "eq", "value": 3 }
             },
             {
               "response": "Flaps twenty",
               "responseAudio": "a_flaps_twenty",
-              "accept": ["flap twenty", "twenty"],
+              "accept": ["flap twenty", "twenty", "20", "flaps 20", "twenty green light", "flaps twenty green light", "twenty twenty twenty green light", "twenty slash twenty slash twenty green light", "20/20/20 green light"],
               "when": { "signal": "b777.flaps", "op": "eq", "value": 4 }
             }
           ]
@@ -433,43 +439,43 @@
             {
               "response": "Auto brake off",
               "responseAudio": "a_auto_brake_off",
-              "accept": ["off"],
+              "accept": ["off", "autobrake off", "manual braking"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 1 }
             },
             {
               "response": "Disarm",
               "responseAudio": "a_disarm",
-              "accept": ["disarmed"],
+              "accept": ["disarmed", "auto brake disarm"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 2 }
             },
             {
               "response": "Auto brake one",
               "responseAudio": "a_auto_brake_one",
-              "accept": ["one"],
+              "accept": ["one", "1", "autobrake one"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 3 }
             },
             {
               "response": "Auto brake two",
               "responseAudio": "a_auto_brake_two",
-              "accept": ["two"],
+              "accept": ["two", "2", "autobrake two"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 4 }
             },
             {
               "response": "Auto brake three",
               "responseAudio": "a_auto_brake_three",
-              "accept": ["three"],
+              "accept": ["three", "3", "autobrake three"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 5 }
             },
             {
               "response": "Auto brake four",
               "responseAudio": "a_auto_brake_four",
-              "accept": ["four"],
+              "accept": ["four", "4", "autobrake four"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 6 }
             },
             {
               "response": "Max",
               "responseAudio": "a_max",
-              "accept": ["max auto"],
+              "accept": ["max auto", "auto brake max", "autobrake max", "maximum"],
               "when": { "signal": "b777.autobrake", "op": "eq", "value": 7 }
             }
           ]
@@ -477,6 +483,7 @@
         {
           "id": "landing_data",
           "challenge": "Landing data?",
+          "readback": "LandingData",
           "response": "Checked",
           "challengeAudio": "q_landing_data",
           "responseAudio": "a_checked",
@@ -514,10 +521,13 @@
         {
           "id": "altimeters",
           "challenge": "Altimeters?",
+          "readback": "Altimeters",
+          "readbackValues": {"std.qnhHpa": "Altimeter 1 (hPa)", "std.qnh2Hpa": "Altimeter 2 (hPa)"},
+          "readbackChecks": {"pressure": "std.qnhHpa", "captain": "std.qnhHpa", "firstOfficer": "std.qnh2Hpa"},
           "response": "Checked",
           "challengeAudio": "q_altimeters",
           "responseAudio": "a_checked",
-          "accept": ["set", "set and cross checked", "q n h set"],
+          "accept": ["set", "set and cross checked", "q n h set", "standard", "standard set", "standard cross checked", "qnh set"],
           "note": "ECL'de pilot kutucuğudur."
         }
       ]
@@ -551,7 +561,7 @@
           "response": "Armed",
           "challengeAudio": "q_speed_brake",
           "responseAudio": "a_armed",
-          "accept": ["armed"],
+          "accept": ["armed", "speedbrake armed", "speed brake armed"],
           "verify": { "signal": "b777.speedbrakeArmed", "op": "eq", "value": 1 }
         },
         {
@@ -560,7 +570,7 @@
           "response": "Down",
           "challengeAudio": "q_landing_gear",
           "responseAudio": "a_down",
-          "accept": ["down", "gear down"],
+          "accept": ["down", "gear down", "down three green", "gear down three green"],
           "verify": {
             "all": [
               { "signal": "b777.gearLever", "op": "eq", "value": 1 },
@@ -579,19 +589,19 @@
             {
               "response": "Flaps twenty",
               "responseAudio": "a_flaps_twenty",
-              "accept": ["flap twenty", "twenty"],
+              "accept": ["flap twenty", "twenty", "20", "flaps 20", "twenty green light", "flaps twenty green light", "twenty twenty twenty green light", "twenty slash twenty slash twenty green light", "20/20/20 green light"],
               "when": { "signal": "b777.flaps", "op": "eq", "value": 4 }
             },
             {
               "response": "Flaps twenty five",
               "responseAudio": "a_flaps_twenty_five",
-              "accept": ["flap twenty five", "twenty five"],
+              "accept": ["flap twenty five", "twenty five", "25", "flaps 25", "twenty five green light", "flaps twenty five green light", "twenty five twenty five twenty five green light", "twenty five slash twenty five slash twenty five green light", "25/25/25 green light"],
               "when": { "signal": "b777.flaps", "op": "eq", "value": 5 }
             },
             {
               "response": "Flaps thirty",
               "responseAudio": "a_flaps_thirty",
-              "accept": ["flap thirty", "thirty"],
+              "accept": ["flap thirty", "thirty", "30", "flaps 30", "thirty green light", "flaps thirty green light", "thirty thirty thirty green light", "thirty slash thirty slash thirty green light", "30/30/30 green light"],
               "when": { "signal": "b777.flaps", "op": "eq", "value": 6 }
             }
           ]
@@ -636,7 +646,7 @@
           "response": "Off",
           "challengeAudio": "q_fuel_pumps",
           "responseAudio": "a_off",
-          "accept": ["off", "pumps off"],
+          "accept": ["off", "pumps off", "fuel pumps off"],
           "verify": { "signal": "b777.fuelPumpsAny", "op": "eq", "value": 0 }
         },
         {
@@ -690,7 +700,7 @@
           "response": "Off",
           "challengeAudio": "q_weather_radar",
           "responseAudio": "a_off",
-          "accept": ["off"],
+          "accept": ["off", "radar off", "weather radar off"],
           "note": "ECL'de pilot kutucuğudur."
         }
       ]

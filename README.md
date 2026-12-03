@@ -5,7 +5,7 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  ![Local beta 0.6.14](https://img.shields.io/badge/local_beta-0.6.14-006b80?style=flat-square)
+  ![Local beta 0.6.17](https://img.shields.io/badge/local_beta-0.6.17-006b80?style=flat-square)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
@@ -20,7 +20,7 @@ CheckerenList reads normal checklists aloud and uses simulator telemetry to foll
 
 | Requirements | Current availability |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use. A microphone is optional. | **0.6.14 is the current private beta.** The source is in this repository. Check [Releases](https://github.com/erencevikk/CheckerenList/releases) for published downloads. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use. A microphone is optional. | **0.6.17 is the current private beta.** The source is in this repository. Check [Releases](https://github.com/erencevikk/CheckerenList/releases) for published downloads. |
 
 ### Your first checklist
 
@@ -41,7 +41,7 @@ CheckerenList normal checklistleri sesli okur ve telemetriyle uçuş evresini ta
 
 | Gereksinimler | İndirme durumu |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12. Mikrofon isteğe bağlıdır. | **Güncel kapalı beta sürümü 0.6.14.** Kaynak kod bu depoda. Yayımlanan indirmeler için [Releases](https://github.com/erencevikk/CheckerenList/releases) sayfasına bak. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12. Mikrofon isteğe bağlıdır. | **Güncel kapalı beta sürümü 0.6.17.** Kaynak kod bu depoda. Yayımlanan indirmeler için [Releases](https://github.com/erencevikk/CheckerenList/releases) sayfasına bak. |
 
 ### İlk checklist
 
@@ -70,6 +70,9 @@ See the [version-specific compatibility matrix](docs/UYUMLULUK.md) for simulator
 | Özellik | Nasıl kullanılır? |
 | --- | --- |
 | **Sesli checklist** | Kokpitte gördüğün konumu söyle. Tanıma zorlanırsa maddeyi kontrol edip **checked** de. Güvenilir telemetri uyuşmazlığında bilinçli onay için tuş veya düğme kullan. |
+| **737 sayılı yanıtlar** | PMDG 737 NG ve iFly 737 MAX’ta heading, altimetre, yakıt, MCP, V hızları ve diğer değerleri söyle. PMDG veri yayını varsa ilgili MCP ve FMC değerleri ekranda görünür. [Yanıt örnekleri](docs/CEVAP_LISTESI_B737.md) |
+| **777 ve Airbus sayılı yanıtlar** | 777’de MCP, V hızları, VREF ve minimums gibi değerleri söyle. A320 ailesi, A330 ve A350’de yakıt, QNH, V hızları ve thrust, trim, pist/SID, FCU irtifası ve minimum yanıtları kullan. [Yanıt örnekleri](docs/CEVAP_LISTESI.md) |
+| **After Landing** | Pist üstünde başlayıp pist dışında iki saniye boyunca güncel kalan veri, listeyi açar. Güvenilir pist verisi yoksa, yerdeyken teker koyduktan 90 saniye sonra açılır. |
 | **Mini HUD** | Geçerli maddeyi, hazır veya beklenen sıradaki checklisti ve kısaca onay kaynağını gör. **Ayarlar → Mini HUD** altında Akıllı, Sabit ve Yalnız gerektiğinde modları bulunur. |
 | **İkinci ekranda bildirim** | **Ayarlar → Bildirim modu → Kartı göster ve taşı** ile bildirim ekranını seç. |
 | **Sessiz izleme** | **Ayarlar → Prova ve sessiz izleme** ile otomatik checklist kararlarını yalnız uçuş günlüğüne yazdır. Checklistleri elle açabilirsin. |
@@ -121,7 +124,7 @@ flowchart LR
 | [Mimari](docs/MIMARI.md) · [Katkı kuralları](AGENTS.md) | Teknik tasarım ve geliştirme kuralları |
 | [İlerleme kaydı](docs/CODEX_ILERLEME.md) · [Uyumluluk](docs/UYUMLULUK.md) | Sürüm değişiklikleri ve doğrulama kanıtları |
 
-0.6.14 kaynak kodu ve Windows beta paketi aynı sürümdedir. **Release derlemesinde 210 otomatik test** geçti.
+0.6.17 kaynak kodu ve Windows beta paketi aynı sürümdedir. Paketten sonra kaynağa yalnız eski SimBrief OFP düzeltmesi eklendi (paketli 0.6.17 içinde yok). **Release derlemesinde 216 otomatik test** geçti.
 
 - [x] Simülatörsüz ilk uçuş provası ve sessiz izleme
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu

@@ -240,10 +240,14 @@ public partial class MainWindow
         var phrase = new TextBox { Text = rule.VoicePhrase, MaxLength = 100 };
         var voiceInPhase = new CheckBox { Content = L("Sesli komut yalnız seçili safhalarda geçerli", "Accept voice command only in selected phases"), IsChecked = rule.VoiceInPhase };
         var onChange = new CheckBox { Content = L("Koşulun yeni gerçekleşmesini bekle", "Wait for the condition to become true"), IsChecked = rule.OnChange };
-        var touchdown = new CheckBox { Content = rule.AfterTouchdownSeconds > 0
+        var baseTrigger = list.NormalTrigger ?? list.Trigger;
+        bool runwayExit = baseTrigger?.WaitForRunwayExit == true;
+        var touchdown = new CheckBox { Content = runwayExit
+            ? L("Pist çıkışı veya pist verisi yoksa temastan 90 saniye sonra", "Runway exit, or 90 s after touchdown without runway data")
+            : rule.AfterTouchdownSeconds > 0
             ? L($"Piste temastan {rule.AfterTouchdownSeconds:g} sn sonra", $"{rule.AfterTouchdownSeconds:g} s after touchdown")
             : L("Piste temastan sonra", "After touchdown"),
-            IsChecked = rule.AfterTouchdown || rule.AfterTouchdownSeconds > 0 };
+            IsChecked = runwayExit || rule.AfterTouchdown || rule.AfterTouchdownSeconds > 0, IsEnabled = !runwayExit };
         var rearm = new CheckBox { Content = L("Pas geçince veya touch-and-go sonrası yeniden hazırla", "Rearm after go-around or touch-and-go"), IsChecked = rule.RearmOnGoAround };
         var prerequisites = new[] { new { Id = "", Title = L("Yok", "None") } }
             .Concat(profile.Checklists.Where(other => other.Id != list.Id).Select(other => new { other.Id, other.Title })).ToArray();
@@ -393,7 +397,7 @@ public partial class MainWindow
                 return;
             }
             var currentPhase = session.Phase.Phase;
-            var draftTrigger = draftRule.ToTrigger();
+            var draftTrigger = draftRule.ToTrigger(baseTrigger);
             var check = session.Scheduler.CheckTrigger(list, draftTrigger, session.Snapshot, currentPhase,
                 DateTimeOffset.UtcNow, session.Phase.TouchdownAt);
             string reason = check.Status switch
@@ -409,6 +413,7 @@ public partial class MainWindow
                     : L("Önceki checklistin tetiklenmesi bekleniyor.", "Waiting for the prerequisite checklist to become due."),
                 ChecklistScheduler.TriggerStatus.BeforeTouchdown => L("Piste temas bekleniyor.", "Waiting for touchdown."),
                 ChecklistScheduler.TriggerStatus.TouchdownDelay => L("Temas sonrası süre henüz dolmadı.", "Touchdown delay is still running."),
+                ChecklistScheduler.TriggerStatus.RunwayExit => L("Pistten çıkış bekleniyor.", "Waiting to vacate the runway."),
                 ChecklistScheduler.TriggerStatus.Requirement => L("Ön koşul sağlanmadı.", "A prerequisite condition is unmet."),
                 ChecklistScheduler.TriggerStatus.Condition => L("Koşul sağlanmadı veya veri okunamıyor.", "The condition is unmet or unreadable."),
                 ChecklistScheduler.TriggerStatus.MissingSignal => L("Veri okunamıyor. Yedek hazır bildirimi kullanılabilir.", "The signal is unreadable. The ready-only fallback may apply."),

@@ -25,6 +25,7 @@ public sealed class AircraftProfile
     public string ChecklistsFrom { get; set; } = "";
     /// <summary>Variant-specific item overrides keyed by "checklistId.itemId".</summary>
     public Dictionary<string, ChecklistItemOverride> ItemOverrides { get; set; } = [];
+    public Dictionary<string, List<ChecklistItem>> AdditionalChecklistItems { get; set; } = [];
     /// <summary>Variant-specific checklist trigger overrides keyed by checklistId.</summary>
     public Dictionary<string, TriggerDefinition> TriggerOverrides { get; set; } = [];
     /// <summary>Variant-specific named timing trigger overrides keyed by checklistId -> timingName.</summary>
@@ -64,16 +65,28 @@ public sealed class AircraftProfile
             profile.ElectronicChecklist ??= shared.ElectronicChecklist;
             profile.ApplyTriggerOverrides();
             profile.ApplyItemOverrides();
+            profile.AppendChecklistItems();
             profile.KeepReadable();
         }
         else
         {
             if (profile.TriggerOverrides.Count > 0 || profile.TimingOverrides.Count > 0) profile.ApplyTriggerOverrides();
             if (profile.ItemOverrides.Count > 0) profile.ApplyItemOverrides();
+            profile.AppendChecklistItems();
         }
         var errors = profile.Validate();
         if (errors.Count > 0) throw new InvalidDataException(string.Join("; ", errors));
         return profile;
+    }
+
+    private void AppendChecklistItems()
+    {
+        foreach (var (checklistId, items) in AdditionalChecklistItems)
+        {
+            var list = Checklists.FirstOrDefault(checklist => checklist.Id == checklistId)
+                ?? throw new InvalidDataException($"unknown checklist for additional items '{checklistId}'");
+            list.Items.AddRange(items);
+        }
     }
 
     private static void ValidateNullFields(object root)
@@ -188,6 +201,8 @@ public sealed class AircraftProfile
                     item.Verify = item.Verify is { } main ? new Condition { All = [main, extra] } : extra;
                 if (!Readable(item.Advisory)) item.Advisory = null;
                 if (!Readable(item.Guard)) item.Guard = null;
+                foreach (var field in item.ReadbackChecks.Where(check => !HasSignal(check.Value)).Select(check => check.Key).ToArray())
+                    item.ReadbackChecks.Remove(field);
                 foreach (var option in item.Options)
                     if (!Readable(option.When)) option.When = null;
             }
@@ -265,7 +280,7 @@ public sealed class AircraftProfile
                              .GroupBy(x => x.Word).Where(g => g.Select(x => x.Option).Distinct().Count() > 1))
                     errors.Add($"{list.Id}.{item.Id}: '{shared.Key}' fits more than one option");
                 foreach (var name in (item.Verify?.SignalNames() ?? []).Concat(item.Guard?.SignalNames() ?? []).Concat(item.Advisory?.SignalNames() ?? [])
-                             .Concat(item.Options.SelectMany(o => o.When?.SignalNames() ?? [])))
+                             .Concat(item.Options.SelectMany(o => o.When?.SignalNames() ?? [])).Concat(item.ReadbackChecks.Values))
                     if (!Signals.ContainsKey(name) && !KnownStandard(name)) errors.Add($"{list.Id}.{item.Id}: unknown signal {name}");
                 if (item.Options.Any(o => o.Response.Length == 0 || o.When?.WellFormed() == false) || item.Guard?.WellFormed() == false)
                     errors.Add($"{list.Id}.{item.Id}: malformed option or guard");
@@ -468,6 +483,7 @@ public sealed class TriggerDefinition
     public bool AfterCompleted { get; set; }
     /// <summary>Seconds that must have passed since touchdown.</summary>
     public double AfterTouchdownSeconds { get; set; }
+    public bool WaitForRunwayExit { get; set; }
     /// <summary>What the pilot says when the flow before this checklist is done ("cabin report received").
     /// It reports that the moment has come; it never rereads or interrupts a checklist.</summary>
     public List<string> FlowPhrases { get; set; } = [];
@@ -491,6 +507,9 @@ public sealed class ChecklistItem
     public string ResponseAudio { get; set; } = "";
     /// <summary>Extra phrases (any language) that confirm this item by voice.</summary>
     public List<string> Accept { get; set; } = [];
+    public NumericReadback Readback { get; set; }
+    public Dictionary<string, string> ReadbackValues { get; set; } = [];
+    public Dictionary<string, string> ReadbackChecks { get; set; } = [];
     /// <summary>Null for items that need the pilot's own judgement.</summary>
     public Condition? Verify { get; set; }
     /// <summary>Additional verification when the aircraft maps these inputs.</summary>

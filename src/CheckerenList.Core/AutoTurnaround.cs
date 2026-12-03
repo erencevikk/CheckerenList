@@ -12,7 +12,7 @@ public enum TurnaroundReason
 /// Detects when a parked post-flight aircraft begins a second turnaround leg without power-down,
 /// using three independent high-confidence operational signals:
 /// 1) Fuel uplift (+300 kg above post-arrival minimum),
-/// 2) A newly generated SimBrief OFP departing the arrival airport,
+/// 2) A newly generated SimBrief OFP departing the arrival airport (generated at most 20 min before arrival),
 /// 3) Departure preparation after gate deboarding (Pushback, Beacon OFF→ON, or Seat Belts OFF→ON).
 /// </summary>
 public sealed class AutoTurnaroundDetector
@@ -111,25 +111,15 @@ public sealed class AutoTurnaroundDetector
         if (currentPlan is not null)
         {
             string key = PlanKey(currentPlan);
-            string arrIcao = (landedAirportIcao ?? "").Trim();
-            bool matchesOrigin = arrIcao.Length == 4 && currentPlan.Origin.Equals(arrIcao, StringComparison.OrdinalIgnoreCase);
+            bool nextLeg = IsFreshNextLeg(currentPlan, landedAirportIcao, arrivedAt);
 
             if (!baselinePlanCaptured)
             {
                 baselinePlanCaptured = true;
-                if (arrIcao.Length == 4 &&
-                    currentPlan.Origin.Equals(arrIcao, StringComparison.OrdinalIgnoreCase) &&
-                    !currentPlan.Destination.Equals(arrIcao, StringComparison.OrdinalIgnoreCase) &&
-                    currentPlan.GeneratedUtc is { } gen && gen >= arrivedAt - TimeSpan.FromMinutes(20))
-                {
-                    simBriefLatched = true;
-                }
-                else
-                {
-                    baselinePlanKey = key;
-                }
+                if (nextLeg) simBriefLatched = true;
+                else baselinePlanKey = key;
             }
-            else if (key != baselinePlanKey && matchesOrigin)
+            else if (key != baselinePlanKey && nextLeg)
             {
                 simBriefLatched = true;
             }
@@ -177,6 +167,20 @@ public sealed class AutoTurnaroundDetector
         TurnaroundReason.DeparturePrep => turkish ? "kalkış hazırlığı (kemer / beacon / geri itme)" : "departure prep (belts / beacon / pushback)",
         _ => ""
     };
+
+    /// <summary>
+    /// A plan starts a new leg only when it departs the arrival airport, goes somewhere else and was generated
+    /// around or after this arrival. An old OFP or one with no generation time never does: the pilot can still
+    /// start the leg by hand, and refueling or departure prep still detect it.
+    /// </summary>
+    private static bool IsFreshNextLeg(SimBriefPlan plan, string? landedAirportIcao, DateTimeOffset arrivedAt)
+    {
+        string arrIcao = (landedAirportIcao ?? "").Trim();
+        return arrIcao.Length == 4 &&
+               plan.Origin.Equals(arrIcao, StringComparison.OrdinalIgnoreCase) &&
+               !plan.Destination.Equals(arrIcao, StringComparison.OrdinalIgnoreCase) &&
+               plan.GeneratedUtc is { } generated && generated >= arrivedAt - TimeSpan.FromMinutes(20);
+    }
 
     private static string PlanKey(SimBriefPlan p) =>
         $"{p.RequestId}|{p.GeneratedUtc?.ToUnixTimeSeconds()}|{p.Origin}>{p.Destination}";

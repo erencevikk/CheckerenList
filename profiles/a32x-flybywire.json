@@ -296,6 +296,59 @@
       "verifiedOn": []
     }
   },
+    "itemOverrides": {
+      "taxi.radar_on": {
+        "response": "Radar on and predictive windshear auto",
+        "responseAudio": "a_radar_on_pws_auto",
+        "accept": [
+          "radar on and predictive wind shear auto",
+          "radar on predictive wind shear auto",
+          "on and auto",
+          "radar on predictive windshear auto",
+          "radar on pws auto",
+          "radar on and p w s auto"
+        ]
+      }
+    },
+    "additionalChecklistItems": {
+      "taxi": [
+        {
+          "id": "cabin_ready",
+          "challenge": "Cabin?",
+          "response": "Ready",
+          "challengeAudio": "q_cabin",
+          "responseAudio": "a_ready",
+          "accept": [
+            "cabin ready"
+          ]
+        }
+      ],
+      "landing": [
+        {
+          "id": "cabin_ready",
+          "challenge": "Cabin?",
+          "response": "Ready",
+          "challengeAudio": "q_cabin",
+          "responseAudio": "a_ready",
+          "accept": [
+            "cabin ready"
+          ]
+        }
+      ],
+      "parking": [
+        {
+          "id": "yellow_electric_pump",
+          "challenge": "Yellow electric pump?",
+          "response": "Off",
+          "challengeAudio": "q_yellow_electric_pump",
+          "responseAudio": "a_off",
+          "accept": [
+            "yellow pump off",
+            "yellow electric pump off"
+          ]
+        }
+      ]
+    },
   "checklistsFrom": "a32x.json",
   "checklists": []
 }

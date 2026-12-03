@@ -1,5 +1,7 @@
 # CheckerenList ortak durum ve devir raporu
 
+> **2 Aralık 2026 güncel devir.** GitHub ana dalı denetim sırasında 0.6.9 kaynak geçmişindeydi. GitHub deposu özeldi ve sürüm varlığı doğrulanamadı. 0.6.10 yerel tester değişiklikleri, 737 geri bildirimi ve belge düzeni [ilerleme kaydında](CODEX_ILERLEME.md). Ayrı baz çizgisi [0.6.9 bağımsız denetiminde](incelemeler/CheckerenList_0.6.9_Bagimsiz_Denetim_2026-12-02.md). Antigravity/Gemini kaydı 0.6.7’ye kadar olan kararları aşağıda ve [oturum özetinde](ANTIGRAVITY_OTURUM_VE_SOHBET_RAPORU_2026-12-01.md) korur.
+
 > **⚡ GÜNCEL DURUM (`2 Aralık 2026 · v0.6.7`):** Aşağıdaki ilk bölümler 29–30 Kasım tarihli geçmiş kayıtları korur; **en güncel sürüm zinciri (`0.4.6` → `0.6.7`), `200/200` test durumu, `222/222` WAV kaydı, son paket (`release/CheckerenList-0.6.7.rar`), Ses Profilleri & Stüdyo Kaydedici ve canlı MSFS 2024 777/A350 doğrulamaları bu dosyanın en altındaki bölümde**, tüm sohbet/karar/beyin fırtınası dökümü ise [ANTIGRAVITY_OTURUM_VE_SOHBET_RAPORU_2026-12-01.md](ANTIGRAVITY_OTURUM_VE_SOHBET_RAPORU_2026-12-01.md) içindedir.
 
 **29 Kasım 2026 · Claude Code kayıtları, Codex doğrulaması ve GPT-6.2 Astra incelemesi**

@@ -130,6 +130,7 @@
         {
           "id": "flight_instruments",
           "challenge": "Flight instruments?",
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_flight_instruments",
           "responseAudio": "a_checked",
@@ -138,7 +139,11 @@
             "heading and altimeter set",
             "cross checked"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. Heading, altimeter (ALL)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. Heading, altimeter (ALL)",
+          "readback": "FlightInstruments",
+          "readbackValues": {
+            "std.qnhHpa": "QNH (hPa)"
+          }
         },
         {
           "id": "park_brake",
@@ -253,6 +258,7 @@
         {
           "id": "fuel",
           "challenge": "Fuel?",
+          "readbackChecks": {"fuel": "std.fuelKg"},
           "response": "Checked pumps on",
           "challengeAudio": "q_fuel",
           "responseAudio": "a_checked_pumps_on",
@@ -260,7 +266,11 @@
             "pumps on",
             "kilos pumps on"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. KGS, pumps ON (C)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. KGS, pumps ON (C)",
+          "readback": "Fuel",
+          "readbackValues": {
+            "std.fuelKg": "Fuel (kg)"
+          }
         },
         {
           "id": "passenger_signs",
@@ -293,24 +303,38 @@
         {
           "id": "mcp",
           "challenge": "MCP?",
+          "readbackChecks": {"speed": "b737.mcpSpeed", "heading": "b737.mcpHeading", "altitude": "b737.mcpAltitude"},
           "response": "Checked",
           "challengeAudio": "q_mcp",
           "responseAudio": "a_checked",
           "accept": [
             "set"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. V2, heading, altitude (C)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. V2, heading, altitude (C)",
+          "readback": "Mcp",
+          "readbackValues": {
+            "b737.mcpSpeed": "MCP IAS",
+            "b737.mcpHeading": "HDG",
+            "b737.mcpAltitude": "ALT"
+          }
         },
         {
           "id": "takeoff_speeds",
           "challenge": "Takeoff speeds?",
+          "readbackChecks": {"v1": "b737.fmcV1", "vr": "b737.fmcVr", "v2": "b737.fmcV2"},
           "response": "Checked",
           "challengeAudio": "q_takeoff_speeds",
           "responseAudio": "a_checked",
           "accept": [
             "set"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. V1, VR, V2 (ALL)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. V1, VR, V2 (ALL)",
+          "readback": "TakeoffSpeeds",
+          "readbackValues": {
+            "b737.fmcV1": "FMC V1",
+            "b737.fmcVr": "VR",
+            "b737.fmcV2": "V2"
+          }
         },
         {
           "id": "cdu_preflight",
@@ -339,6 +363,7 @@
         {
           "id": "briefing_review",
           "challenge": "Takeoff briefing review?",
+          "readback": "TakeoffThrust",
           "response": "Completed",
           "challengeAudio": "q_takeoff_briefing_review",
           "responseAudio": "a_completed",
@@ -539,7 +564,11 @@
           "responseAudio": "a_r_t_o",
           "accept": [
             "r t o",
-            "rto"
+            "rto",
+            "reject takeoff",
+            "reject take off",
+            "rejected takeoff",
+            "rejected take off"
           ],
           "verify": {
             "signal": "b737.autoBrake",
@@ -629,36 +658,56 @@
             {
               "response": "Flaps one",
               "responseAudio": "a_flaps_one",
-              "accept": ["flap one", 
-                "flaps one green light"
+              "accept": [
+                "flap one",
+                "flaps one green light",
+                "one one one green light",
+                "one slash one slash one green light",
+                "1/1/1 green light"
               ]
             },
             {
               "response": "Flaps five",
               "responseAudio": "a_flaps_five",
-              "accept": ["flap five", 
-                "flaps five green light"
+              "accept": [
+                "flap five",
+                "flaps five green light",
+                "five five five green light",
+                "five slash five slash five green light",
+                "5/5/5 green light"
               ]
             },
             {
               "response": "Flaps ten",
               "responseAudio": "a_flaps_ten",
-              "accept": ["flap ten", 
-                "flaps ten green light"
+              "accept": [
+                "flap ten",
+                "flaps ten green light",
+                "ten ten ten green light",
+                "ten slash ten slash ten green light",
+                "10/10/10 green light"
               ]
             },
             {
               "response": "Flaps fifteen",
               "responseAudio": "a_flaps_fifteen",
-              "accept": ["flap fifteen", 
-                "flaps fifteen green light"
+              "accept": [
+                "flap fifteen",
+                "flaps fifteen green light",
+                "fifteen fifteen fifteen green light",
+                "fifteen slash fifteen slash fifteen green light",
+                "15/15/15 green light"
               ]
             },
             {
               "response": "Flaps twenty five",
               "responseAudio": "a_flaps_twenty_five",
-              "accept": ["flap twenty five", 
-                "flaps twenty five green light"
+              "accept": [
+                "flap twenty five",
+                "flaps twenty five green light",
+                "twenty five twenty five twenty five green light",
+                "twenty five slash twenty five slash twenty five green light",
+                "25/25/25 green light"
               ]
             }
           ],
@@ -674,7 +723,8 @@
             "set",
             "units set"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. Units (C)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. Units (C)",
+          "readback": "Trim"
         }
       ]
     },
@@ -812,9 +862,11 @@
           "responseAudio": "a_checked",
           "accept": [
             "set",
-            "land altitude set"
+            "land altitude set",
+            "landing altitude set"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. LAND ALT (PM)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. LAND ALT (PM)",
+          "readback": "LandingAltitude"
         },
         {
           "id": "recall_descent",
@@ -843,7 +895,10 @@
             {
               "response": "Auto brake one",
               "responseAudio": "a_auto_brake_one",
-              "accept": [],
+              "accept": [
+                "one",
+                "1"
+              ],
               "when": {
                 "signal": "b737.autoBrake",
                 "op": "eq",
@@ -853,7 +908,10 @@
             {
               "response": "Auto brake two",
               "responseAudio": "a_auto_brake_two",
-              "accept": [],
+              "accept": [
+                "two",
+                "2"
+              ],
               "when": {
                 "signal": "b737.autoBrake",
                 "op": "eq",
@@ -863,7 +921,10 @@
             {
               "response": "Auto brake three",
               "responseAudio": "a_auto_brake_three",
-              "accept": [],
+              "accept": [
+                "three",
+                "3"
+              ],
               "when": {
                 "signal": "b737.autoBrake",
                 "op": "eq",
@@ -888,13 +949,19 @@
         {
           "id": "landing_data",
           "challenge": "Landing data?",
+          "readbackChecks": {"flaps": "b737.fmcLandingFlaps", "vref": "b737.fmcLandingVref"},
           "response": "Checked",
           "challengeAudio": "q_landing_data",
           "responseAudio": "a_checked",
           "accept": [
             "set"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. VREF, minimums (ALL)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. VREF, minimums (ALL)",
+          "readback": "LandingData",
+          "readbackValues": {
+            "b737.fmcLandingFlaps": "FMC FLAPS",
+            "b737.fmcLandingVref": "VREF"
+          }
         },
         {
           "id": "approach_briefing",
@@ -941,6 +1008,7 @@
         {
           "id": "altimeters",
           "challenge": "Altimeters?",
+          "readbackChecks": {"pressure": "std.qnhHpa"},
           "response": "Checked",
           "challengeAudio": "q_altimeters",
           "responseAudio": "a_checked",
@@ -951,7 +1019,11 @@
             "standard",
             "q n h set"
           ],
-          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. (ALL)"
+          "note": "Değer kâğıtta boş: kendi değerini kontrol edip onayla. (ALL)",
+          "readback": "Altimeters",
+          "readbackValues": {
+            "std.qnhHpa": "QNH (hPa)"
+          }
         }
       ]
     },
@@ -1053,22 +1125,34 @@
             {
               "response": "Flaps fifteen",
               "responseAudio": "a_flaps_fifteen",
-              "accept": ["flap fifteen", 
-                "flaps fifteen green light"
+              "accept": [
+                "flap fifteen",
+                "flaps fifteen green light",
+                "fifteen fifteen fifteen green light",
+                "fifteen slash fifteen slash fifteen green light",
+                "15/15/15 green light"
               ]
             },
             {
               "response": "Flaps thirty",
               "responseAudio": "a_flaps_thirty",
-              "accept": ["flap thirty", 
-                "flaps thirty green light"
+              "accept": [
+                "flap thirty",
+                "flaps thirty green light",
+                "thirty thirty thirty green light",
+                "thirty slash thirty slash thirty green light",
+                "30/30/30 green light"
               ]
             },
             {
               "response": "Flaps forty",
               "responseAudio": "a_flaps_forty",
-              "accept": ["flap forty", 
-                "flaps forty green light"
+              "accept": [
+                "flap forty",
+                "flaps forty green light",
+                "forty forty forty green light",
+                "forty slash forty slash forty green light",
+                "40/40/40 green light"
               ]
             }
           ],
@@ -1086,14 +1170,15 @@
           "Landing",
           "AfterLanding"
         ],
-        "holdSeconds": 2,
+        "holdSeconds": 0,
         "expiresOn": [
           "Takeoff"
         ],
         "autoStart": true,
         "rearmOnGoAround": false,
         "afterFlightOnly": false,
-        "afterTouchdownSeconds": 60
+        "waitForRunwayExit": true,
+        "afterTouchdownSeconds": 90
       },
       "items": [
         {

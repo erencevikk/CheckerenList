@@ -7,6 +7,9 @@ public sealed class ChecklistScheduler(Verifier verifier)
 {
     private AircraftProfile? profile;
     private bool arrived;
+    private DateTimeOffset? runwayTouchdown;
+    private bool sawLandingRunway, confirmedRunwayExit;
+    private readonly StabilityGate runwayExit = new();
     /// <summary>The flight was joined on a runway or with engines running: nothing before the take-off comes by
     /// itself on this leg, not even again after a rejected take-off.</summary>
     private bool departureBehind;
@@ -79,6 +82,9 @@ public sealed class ChecklistScheduler(Verifier verifier)
     public void Reset(bool preserveSeenOff = false)
     {
         arrived = false;
+        runwayTouchdown = null;
+        sawLandingRunway = confirmedRunwayExit = false;
+        runwayExit.Reset();
         departureBehind = false;
         fired.Clear();
         completed.Clear();
@@ -225,6 +231,7 @@ public sealed class ChecklistScheduler(Verifier verifier)
     {
         if (profile is null || list.Trigger is not { } trigger) return true;
         if (trigger.Phases.Count > 0 && !trigger.Phases.Contains(phase)) return false;
+        if (trigger.WaitForRunwayExit && snapshot.Read(Sig.OnRunway, now) == 1) return false;
         if (trigger.CustomTiming)
             return PrerequisiteSatisfied(trigger) &&
                 (trigger.Requires is not { } required || verifier.Evaluate(profile, required, snapshot, now).State == CheckState.Met) &&
@@ -293,6 +300,7 @@ public sealed class ChecklistScheduler(Verifier verifier)
         }
 
         if (!snapshot.Usable(now)) { holding.Clear(); return result; }
+        ObserveLandingRunway(snapshot, now, touchdown);
         visited.Add(phase);
 
         // Watch every condition all the time: the switch may move before its phase has been recognised.
@@ -373,7 +381,7 @@ public sealed class ChecklistScheduler(Verifier verifier)
 
     public enum TriggerStatus
     {
-        Unavailable, Expired, WrongPhase, AfterFlight, Prerequisite, BeforeTouchdown, TouchdownDelay,
+        Unavailable, Expired, WrongPhase, AfterFlight, Prerequisite, BeforeTouchdown, TouchdownDelay, RunwayExit,
         Requirement, Condition, MissingSignal, Transition, Eligible
     }
 
@@ -401,11 +409,8 @@ public sealed class ChecklistScheduler(Verifier verifier)
         if (!trigger.Phases.Contains(phase)) return Result(TriggerStatus.WrongPhase);
         if (trigger.AfterFlightOnly && !arrived) return Result(TriggerStatus.AfterFlight);
         if (!PrerequisiteSatisfied(trigger)) return Result(TriggerStatus.Prerequisite);
-        if (trigger.AfterTouchdownSeconds > 0)
-        {
-            if (elapsed is null) return Result(TriggerStatus.BeforeTouchdown);
-            if (remaining > 0) return Result(TriggerStatus.TouchdownDelay);
-        }
+        var arrival = ArrivalGate(trigger, snapshot, now, touchdown);
+        if (arrival is not TriggerStatus.Eligible) return Result(arrival);
         if (EffectiveRequires(trigger) is { } needed)
         {
             var requirement = verifier.Evaluate(profile!, needed, snapshot, now);
@@ -419,6 +424,49 @@ public sealed class ChecklistScheduler(Verifier verifier)
                 ? TriggerStatus.MissingSignal : TriggerStatus.Condition, reading.Detail);
         return Result(!(trigger.OnChange || needsChange.Contains(list.Id)) || seenOff.Contains(list.Id) || StandsAlready(list, phase)
             ? TriggerStatus.Eligible : TriggerStatus.Transition, reading.Detail);
+    }
+
+    private void ObserveLandingRunway(Snapshot snapshot, DateTimeOffset now, DateTimeOffset? touchdown)
+    {
+        if (runwayTouchdown != touchdown)
+        {
+            runwayTouchdown = touchdown;
+            sawLandingRunway = confirmedRunwayExit = false;
+            runwayExit.Reset();
+        }
+        if (touchdown is not { } down || snapshot.Read(Sig.OnRunway, now) is not (0 or 1) ||
+            snapshot.Signals[Sig.OnRunway].Updated < down || snapshot.Read(Sig.OnGround, now) != 1)
+        {
+            runwayExit.Reset();
+            confirmedRunwayExit = false;
+            return;
+        }
+
+        var sample = snapshot.Signals[Sig.OnRunway];
+        if (sample.Value == 1)
+        {
+            sawLandingRunway = true;
+            confirmedRunwayExit = false;
+            runwayExit.Reset();
+        }
+        else if (sawLandingRunway)
+            confirmedRunwayExit = runwayExit.Observe(CheckState.Met, sample.Updated);
+    }
+
+    internal TriggerStatus ArrivalGate(TriggerDefinition trigger, Snapshot snapshot, DateTimeOffset now, DateTimeOffset? touchdown)
+    {
+        if (!trigger.WaitForRunwayExit && trigger.AfterTouchdownSeconds <= 0) return TriggerStatus.Eligible;
+        if (touchdown is not { } down) return TriggerStatus.BeforeTouchdown;
+        if (trigger.WaitForRunwayExit)
+        {
+            if (snapshot.Read(Sig.OnGround, now) != 1) return TriggerStatus.RunwayExit;
+            var runway = snapshot.Read(Sig.OnRunway, now);
+            if (runway == 1) return TriggerStatus.RunwayExit;
+            if (runway == 0 && runwayTouchdown == down && sawLandingRunway)
+                return confirmedRunwayExit ? TriggerStatus.Eligible : TriggerStatus.RunwayExit;
+        }
+        return (snapshot.Time - down).TotalSeconds >= trigger.AfterTouchdownSeconds
+            ? TriggerStatus.Eligible : TriggerStatus.TouchdownDelay;
     }
 
     private bool StandsAlready(ChecklistDefinition list, FlightPhase phase) =>

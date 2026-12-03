@@ -211,7 +211,11 @@ public sealed class CopilotSession
             // Shutting down must not drop the parking or securing checklist that is waiting its turn.
             if (e.Kind == PhaseEventKind.NewLeg)
                 foreach (var old in offers.Where(o => o.Trigger?.AfterChecklist.Length is null or 0).ToList()) Drop(old);
-            if (e.Kind is PhaseEventKind.NewLeg or PhaseEventKind.Reset) StartedWithEnginesRunning = false;
+            if (e.Kind is PhaseEventKind.NewLeg or PhaseEventKind.Reset)
+            {
+                StartedWithEnginesRunning = false;
+                Engine.ResetDepartureReadback();
+            }
             if (e is { Kind: PhaseEventKind.Changed, From: FlightPhase.Unknown, To: FlightPhase.EngineStart or FlightPhase.Taxi })
                 StartedWithEnginesRunning = true;
             if (e is { Kind: PhaseEventKind.Changed, To: FlightPhase.Takeoff }) StartedWithEnginesRunning = false;
@@ -305,7 +309,8 @@ public sealed class CopilotSession
         // pilot reported its flow as done, after a quiet stretch at least as long as its own waiting time.
         // A "ready" the pilot has not taken up must not hold back the ones behind it that read themselves.
         if (!RadioBusy && !Engine.Active && snapshot.Usable(now) && now >= askUntil &&
-            offers.FirstOrDefault(ShouldAutoReadOffer) is { } queued)
+            offers.FirstOrDefault(list => ShouldAutoReadOffer(list) &&
+                (list.Trigger?.WaitForRunwayExit != true || snapshot.Read(Sig.OnRunway, now) != 1)) is { } queued)
         {
             bool reported = cued.Contains(queued);
             if ((voiceCued.Contains(queued) && !VoiceAllowed(queued, RuleFor(queued)!, now)) ||
@@ -663,7 +668,8 @@ public sealed class CopilotSession
         // "After start" cannot be reported while an engine is visibly not running.
         (Scheduler.EffectiveRequires(t) is not { } req || Verifier.EvaluateReading(Profile!, req, Snapshot, Snapshot.Time) != CheckState.NotMet) &&
         // "After landing" cannot be reported before the wheels have touched.
-        (t.AfterTouchdownSeconds <= 0 || Phase.TouchdownAt is not null) &&
+        (t.WaitForRunwayExit ? Scheduler.ArrivalGate(t, Snapshot, Snapshot.Time, Phase.TouchdownAt) ==
+            ChecklistScheduler.TriggerStatus.Eligible : t.AfterTouchdownSeconds <= 0 || Phase.TouchdownAt is not null) &&
         !Scheduler.Done(list.Id) && !cued.Contains(list);
 
     /// <summary>
@@ -720,8 +726,7 @@ public sealed class CopilotSession
         rule.HasVoice && list.Trigger is { } trigger && Snapshot.Usable(now) && !rule.ExpiresOn.Contains(Phase.Phase) &&
         (!rule.VoiceInPhase || rule.Phases.Contains(Phase.Phase)) &&
         (!trigger.AfterFlightOnly || Scheduler.Arrived) && Scheduler.PrerequisiteSatisfied(trigger) &&
-        (trigger.AfterTouchdownSeconds == 0 || Phase.TouchdownAt is { } down &&
-            (Snapshot.Time - down).TotalSeconds >= trigger.AfterTouchdownSeconds) &&
+        Scheduler.ArrivalGate(trigger, Snapshot, now, Phase.TouchdownAt) == ChecklistScheduler.TriggerStatus.Eligible &&
         Scheduler.TimingOrderSatisfied(list) && !Scheduler.Done(list.Id);
 
     public FlowResult TimingByVoice(ChecklistDefinition list, DateTimeOffset now)
