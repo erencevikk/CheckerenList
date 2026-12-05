@@ -15,6 +15,12 @@ public partial class MainWindow
 {
     private AtcAudioService? atcAudio;
     private KneeboardServer? kneeboard;
+    // Local co-pilot link: the same state/command API as the kneeboard, bound to 127.0.0.1 only, for a program on this
+    // computer that flies the aircraft (e.g. Flightdeck One) to answer the checklist. Its port and key are written to
+    // %LOCALAPPDATA%\CheckerenList\copilot-link.json (this user's own folder) and the file is removed on exit.
+    private KneeboardServer? copilotLink;
+    private static string CopilotLinkFile => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CheckerenList", "copilot-link.json");
     private volatile string latestKneeboardJson = "{}";
 
     private SimBriefPlan? simBriefPlan;
@@ -73,6 +79,9 @@ public partial class MainWindow
         if (!options.Isolated && options.Screenshot is null && Settings.KneeboardEnabled)
             StartKneeboardWithFallback();
 
+        if (!options.Isolated && options.Screenshot is null)
+            StartCopilotLink();
+
         if (!options.Isolated && options.Screenshot is null && Settings.AutoFetchSimBrief && !string.IsNullOrWhiteSpace(Settings.SimBriefId))
             _ = RefreshSimBriefAsync(manual: false);
     }
@@ -80,6 +89,33 @@ public partial class MainWindow
     private void NotifySimBriefTurnaround()
     {
         lastSimBriefFetchUtc = default;
+    }
+
+    private void StartCopilotLink()
+    {
+        copilotLink = new KneeboardServer(() => latestKneeboardJson, (action, id, ct) =>
+            Dispatcher.InvokeAsync(() => ExecuteKneeboardCommand(action, id), DispatcherPriority.Normal, ct).Task);
+        if (!copilotLink.Start(0, IPAddress.Loopback)) { Log.Write("copilot link: " + copilotLink.LastError); return; }
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(CopilotLinkFile)!);
+            File.WriteAllText(CopilotLinkFile, JsonSerializer.Serialize(new
+            {
+                port = copilotLink.Port,
+                key = copilotLink.Token,
+                pid = Environment.ProcessId
+            }));
+            latestKneeboardJson = BuildKneeboardSnapshotJson();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write("copilot link file: " + e.Message); }
+    }
+
+    private void StopCopilotLink()
+    {
+        copilotLink?.Stop();
+        copilotLink = null;
+        try { if (File.Exists(CopilotLinkFile)) File.Delete(CopilotLinkFile); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     private void StartKneeboardWithFallback()
@@ -313,7 +349,7 @@ public partial class MainWindow
         RenderLandingBanner();
 
         // Publish immutable JSON snapshot for phone/tablet kneeboard clients
-        if (kneeboard?.Running == true)
+        if (kneeboard?.Running == true || copilotLink?.Running == true)
             latestKneeboardJson = BuildKneeboardSnapshotJson();
     }
 
@@ -715,7 +751,7 @@ public partial class MainWindow
         Header(L("Telsiz / ATC otomatik dinleme", "Automatic ATC radio listening"));
         Row(L("ATC konuşunca", "When ATC speaks"), Choice(
         [
-            (nameof(AtcListenMode.AutoResume), L("Otomatik beklet, ATC bitince devam et (önerilen)", "Auto-hold, resume when ATC finishes (recommended)")),
+            (nameof(AtcListenMode.AutoResume), L("Otomatik beklet, 40 sn sessizlikten sonra devam et (önerilen)", "Auto-hold, resume after 40 s of silence (recommended)")),
             (nameof(AtcListenMode.HoldUntilManual), L("Sessizce Bekle'ye al (ben devam ettireyim)", "Put on Hold (I will resume manually)")),
             (nameof(AtcListenMode.Off), L("Kapalı (yalnız telsiz PTT tuşu)", "Off (radio PTT key only)"))
         ], Settings.AtcListen.ToString(), v => Settings.AtcListen = Enum.Parse<AtcListenMode>(v)));
@@ -824,5 +860,6 @@ public partial class MainWindow
         FlushLogbook();
         atcAudio?.Dispose();
         kneeboard?.Dispose();
+        StopCopilotLink();
     }
 }

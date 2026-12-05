@@ -243,7 +243,7 @@ public partial class MainWindow
         var baseTrigger = list.NormalTrigger ?? list.Trigger;
         bool runwayExit = baseTrigger?.WaitForRunwayExit == true;
         var touchdown = new CheckBox { Content = runwayExit
-            ? L("Pist çıkışı veya pist verisi yoksa temastan 90 saniye sonra", "Runway exit, or 90 s after touchdown without runway data")
+            ? L("Pist çıkışından 60 sn sonra veya pist verisi yoksa temastan 90 sn sonra", "60 s after runway exit, or 90 s after touchdown without runway data")
             : rule.AfterTouchdownSeconds > 0
             ? L($"Piste temastan {rule.AfterTouchdownSeconds:g} sn sonra", $"{rule.AfterTouchdownSeconds:g} s after touchdown")
             : L("Piste temastan sonra", "After touchdown"),
@@ -414,6 +414,7 @@ public partial class MainWindow
                 ChecklistScheduler.TriggerStatus.BeforeTouchdown => L("Piste temas bekleniyor.", "Waiting for touchdown."),
                 ChecklistScheduler.TriggerStatus.TouchdownDelay => L("Temas sonrası süre henüz dolmadı.", "Touchdown delay is still running."),
                 ChecklistScheduler.TriggerStatus.RunwayExit => L("Pistten çıkış bekleniyor.", "Waiting to vacate the runway."),
+                ChecklistScheduler.TriggerStatus.RunwayExitDelay => L("Pist çıkışından sonra 60 saniye bekleniyor.", "Waiting 60 seconds after runway exit."),
                 ChecklistScheduler.TriggerStatus.Requirement => L("Ön koşul sağlanmadı.", "A prerequisite condition is unmet."),
                 ChecklistScheduler.TriggerStatus.Condition => L("Koşul sağlanmadı veya veri okunamıyor.", "The condition is unmet or unreadable."),
                 ChecklistScheduler.TriggerStatus.MissingSignal => L("Veri okunamıyor. Yedek hazır bildirimi kullanılabilir.", "The signal is unreadable. The ready-only fallback may apply."),

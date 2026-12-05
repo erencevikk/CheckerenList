@@ -802,7 +802,7 @@
       "eclManualItems": true,
       "trigger": {
         "phases": ["AfterLanding", "Parked"],
-        "holdSeconds": 120,
+        "holdSeconds": 999,
         "expiresOn": [],
         "autoStart": true,
         "whenOptional": true,

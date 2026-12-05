@@ -61,6 +61,7 @@ public static class AtcProcessMatcher
 /// </summary>
 public sealed class AtcAudioGate(float threshold = 0.015f, double hangoverSeconds = 2.2)
 {
+    private static readonly TimeSpan ReplyWindow = TimeSpan.FromSeconds(40);
     private DateTimeOffset? lastAboveUtc;
     public float Threshold { get; } = Math.Clamp(threshold, 0.002f, 0.5f);
     public TimeSpan Hangover { get; } = TimeSpan.FromSeconds(Math.Clamp(hangoverSeconds, 0.3, 10.0));
@@ -68,7 +69,7 @@ public sealed class AtcAudioGate(float threshold = 0.015f, double hangoverSecond
     public string ActiveSource { get; private set; } = "";
     public float LastPeak { get; private set; }
 
-    public bool Observe(float peak, string? sourceName, DateTimeOffset nowUtc)
+    public bool Observe(float peak, string? sourceName, DateTimeOffset nowUtc, bool waitForReply = false)
     {
         LastPeak = float.IsFinite(peak) && peak > 0 ? peak : 0f;
         if (LastPeak >= Threshold)
@@ -78,7 +79,7 @@ public sealed class AtcAudioGate(float threshold = 0.015f, double hangoverSecond
             if (!string.IsNullOrWhiteSpace(sourceName)) ActiveSource = sourceName;
             return true;
         }
-        if (Active && lastAboveUtc is { } last && nowUtc - last < Hangover)
+        if (Active && lastAboveUtc is { } last && nowUtc - last < (waitForReply ? ReplyWindow : Hangover))
             return true;
 
         Active = false;

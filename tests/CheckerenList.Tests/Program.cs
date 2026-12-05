@@ -770,7 +770,7 @@ Test("explicit voice phrase or phase still governs non-voice start modes", () =>
     Check(session.TimingByVoice(taxi, snapshot.Time) == FlowResult.Started, "explicit phase did not permit Taxi");
 });
 
-Test("After Landing uses a stable on-to-off runway reading or the 90-second fallback", () =>
+Test("After Landing waits 60 seconds after a confirmed runway exit or uses the 90-second touchdown fallback", () =>
 {
     foreach (var profile in load.Profiles.Where(p => p.Checklists.Any(l => l.Id == "after_landing")))
     {
@@ -779,23 +779,38 @@ Test("After Landing uses a stable on-to-off runway reading or the 90-second fall
         var list = profile.Checklists.Single(l => l.Id == "after_landing");
         Check(list.Trigger is { WaitForRunwayExit: true, AfterTouchdownSeconds: 90 }, $"{profile.Id}: arrival policy");
         scheduler.SetProfile(profile);
-        bool Ready(int t, int? runway, int wheels = 1, int age = 0)
+        bool Ready(int t, int? runway, int wheels = 1, int age = 0, bool parked = false, bool justParked = false)
         {
             Dictionary<string, double> data = new() { [Sig.OnGround] = wheels };
             if (runway.HasValue) data[Sig.OnRunway] = runway.Value;
-            return scheduler.Process(Live(t, data, age: age), FlightPhase.AfterLanding, [], epoch.AddSeconds(t), epoch)
+            return scheduler.Process(Live(t, data, age: age), parked ? FlightPhase.Parked : FlightPhase.AfterLanding,
+                    justParked ? [new(PhaseEventKind.NewLeg, FlightPhase.AfterLanding, FlightPhase.Parked)] : [],
+                    epoch.AddSeconds(t), parked ? null : epoch)
                 .Ready.Contains(list);
         }
         Check(!Ready(0, 1) && !Ready(91, 1), "time alone started while still on a runway");
         Check(!Ready(92, 0) && !Ready(93, 0, age: 1), "one off-runway packet was counted twice");
-        Check(Ready(94, 0), "stable runway exit did not start");
+        Check(!Ready(94, 0) && !Ready(95, null), "confirmed exit skipped the 60-second delay");
+        Check(!Ready(151, 0) && Ready(152, 0), "the delay did not run from the start of the confirmed exit");
         scheduler.Reset();
         Check(!Ready(89, null) && Ready(90, null), "unavailable runway signal did not use 90 seconds");
         scheduler.Reset();
         Check(!Ready(2, 0) && !Ready(89, 0) && Ready(90, 0), "unproven zero was treated as a vacated runway");
         scheduler.Reset();
         Check(!Ready(3, 1) && !Ready(4, 0, wheels: 0), "bounce was treated as runway exit");
-        Check(!Ready(30, 0) && Ready(32, 0), "early stable exit waited for the fallback");
+        Check(!Ready(20, 0) && !Ready(22, 0) && !Ready(79, 0) && Ready(80, 0),
+            "early stable exit did not use its own 60-second delay");
+        scheduler.Reset();
+        Check(!Ready(10, 1) && !Ready(20, 0) && !Ready(22, 0) && !Ready(40, 1),
+            "runway re-entry did not clear the exit");
+        Check(!Ready(50, 0) && !Ready(52, 0) && !Ready(109, 0) && Ready(110, 0),
+            "runway re-entry did not restart the delay from the new exit");
+        Check(!Ready(111, 0, parked: true, justParked: true), "parking repeated an already triggered After Landing");
+        scheduler.Reset();
+        Check(!Ready(0, 1) && !Ready(10, 0) && !Ready(12, 0), "exit did not start the delay");
+        Check(!Ready(30, 0, parked: true, justParked: true) && !Ready(69, 0, parked: true)
+            && Ready(70, 0, parked: true) && !Ready(71, 0, parked: true),
+            "early parking lost or repeated the delayed checklist");
     }
 });
 
@@ -1295,8 +1310,25 @@ Test("what an aircraft cannot read stays with the pilot, and its hand-only lists
     var generic = load.Profiles.First(p => p.Id == "a32x-generic");
     var adirs = generic.Checklists.SelectMany(c => c.Items).First(i => i.Id == "adirs");
     Check(adirs.Verify is null, "adirs verified without a source");
-    Check(generic.Checklists.First(c => c.Id == "securing").Trigger is { When: null, HoldSeconds: >= 120, AfterChecklist: "parking" },
-        "securing without a battery reading waits two minutes after Parking");
+    var securing = generic.Checklists.Single(c => c.Id == "securing");
+    Check(securing.Trigger is { When: null, AfterChecklist: "parking", AfterCompleted: true },
+        "securing without a battery reading must still wait for completed Parking");
+    Check(load.Profiles.SelectMany(p => p.Checklists).Where(c => c.Id == "securing")
+        .All(c => c.Trigger is { HoldSeconds: 999 }), "Airbus securing wait must be 999 seconds");
+
+    var (verifier, _, _) = NewVerifier();
+    var scheduler = new ChecklistScheduler(verifier);
+    scheduler.SetProfile(generic);
+    bool SecuringReady(int second)
+    {
+        var sample = Live(second, parkedValues);
+        return scheduler.Process(sample, FlightPhase.Parked, [], sample.Time).Ready.Contains(securing);
+    }
+    Check(!SecuringReady(0), "securing ready before Parking");
+    scheduler.MarkCompleted("parking");
+    for (int second = 1; second < 1000; second++)
+        Check(!SecuringReady(second), $"securing ready early at {second - 1} seconds");
+    Check(SecuringReady(1000), "securing not ready at 999 seconds");
     var toliss = load.Profiles.First(p => p.Id == "toliss-a321-xp12");
     Check(toliss.Checklists.First(c => c.Id == "line_up").Trigger!.Phases.Count == 0, "line up would fire on any taxi");
     var afterStart = toliss.Checklists.First(c => c.Id == "after_start").Trigger!;
@@ -2328,7 +2360,7 @@ Test("restarted at the stand after shutdown during taxi-in: After landing, then 
 
 Test("restarted after Parking was finished: only Securing is left", () =>
 {
-    var r = Restarted(1285, until: 1600, cockpit: (second, v) => { v["a32x.bat1"] = 1; v["a32x.bat2"] = 1; }, diedKeepsOpenFrom: 0);
+    var r = Restarted(1285, until: 2300, cockpit: (second, v) => { v["a32x.bat1"] = 1; v["a32x.bat2"] = 1; }, diedKeepsOpenFrom: 0);
     Check(r.Saved is not null && r.Saved.Completed.Contains("parking"), "parking not saved as done: " + string.Join(",", r.Saved?.Completed ?? []));
     Check(r.Read.SequenceEqual(["securing"]), "read: " + string.Join(",", r.Read));
 });
@@ -2795,6 +2827,8 @@ Test("saying a checklist's name starts it at any moment, whole phrase only", () 
     int at = session.Engine.Index;
     Check(session.StartByName("before start checklist") && session.Engine.Index == at, "naming the open one lost progress");
     Check(session.StartByName("after landing checklist") && session.Engine.Checklist!.Id == "after_landing", "switch");
+    Check(VoiceCommands.Vocabulary(null, fenix).Contains("securing the aircraft"), "bare Securing title missing from grammar");
+    Check(session.StartByName("securing the aircraft") && session.Engine.Checklist!.Id == "securing", "bare Securing title");
     Check(session.StartByName("securing checklist") && session.Engine.Checklist!.Id == "securing", "short name");
     Check(session.StartByName("landing checklist") && session.Engine.Checklist!.Id == "landing", "landing");
     foreach (var other in new[] { "before start", "request before start checklist now", "checklist", "set", "cleared to land" })
@@ -4001,7 +4035,7 @@ Test("intercom setting defaults to Headset for new and upgraded settings while p
     }
 });
 
-Test("ATC audio monitor matches VATSIM/IVAO/AI clients, holds checklists, auto-resumes after hangover, and yields to Radio PTT", () =>
+Test("ATC audio holds checklists, restarts the 40-second silence window on a reply, and yields to Radio PTT", () =>
 {
     foreach (var valid in new[] { "vPilot", "xPilot.exe", "TrackAudio", "PilotUI", "Altitude", "pilot_core_fs24", "BeyondATC", "SayIntentions", "FSHud", "Pilot2ATC" })
         Check(AtcProcessMatcher.IsAtcProcess(valid), $"expected ATC client match: {valid}");
@@ -4022,11 +4056,20 @@ Test("ATC audio monitor matches VATSIM/IVAO/AI clients, holds checklists, auto-r
     Check(session.Engine.State == RunState.Running, "checklist not running");
     speaker.Said.Clear();
 
-    // Incoming ATC holds silently, then auto-resumes after silence
-    session.SetAtcAudio(true, autoResume: true);
+    void Hear(double second, float peak) =>
+        session.SetAtcAudio(gate.Observe(peak, "BeyondATC", epoch.AddSeconds(second), waitForReply: true));
+
+    Hear(4, 0.08f);
     Check(session.Engine.State == RunState.Holding && session.HeldByAtc && speaker.Said.Count == 0, "ATC hold spoke or did not hold");
-    session.SetAtcAudio(false, autoResume: true);
-    Check(session.Engine.State == RunState.Running && !session.HeldByAtc && speaker.Said.Contains("Resuming."), "ATC did not auto-resume");
+    Hear(43.9, 0);
+    Check(session.Engine.State == RunState.Holding && speaker.Said.Count == 0, "ATC resumed before 40 seconds");
+    Hear(43.95, 0.08f);
+    Hear(83.9, 0);
+    Check(session.Engine.State == RunState.Holding && speaker.Said.Count == 0, "ATC reply did not restart the wait");
+    Hear(83.95, 0);
+    Hear(84, 0);
+    Check(session.Engine.State == RunState.Running && !session.HeldByAtc && speaker.Said.Count(line => line == "Resuming.") == 1,
+        "ATC did not announce exactly one resume after 40 seconds");
 
     // If pilot transmits on Radio PTT while held by ATC, auto-resume yields to manual resume
     session.SetAtcAudio(true, autoResume: true);

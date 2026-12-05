@@ -1,5 +1,18 @@
 # Uyumluluk ve test matrisi
 
+## 06.12.2026 · Securing the Aircraft
+
+- Airbus profillerinde 999 saniyelik tetik ayarı, A32X yedek koşulunda 998 ve 999 saniye sınırı, Parking tamamlandıktan sonra uygulamanın yeniden açılması ve tam adın sesli komut sözlüğünden listeyi açması sınandı. 216/216 test geçti. Fiziksel mikrofon ve canlı simülatör sınanmadı.
+
+## 06.12.2026 · ATC ve After Landing
+
+- Otomatik testlerde BeyondATC ses örnekleri sentetik seviye girdileriyle temsil edildi. Yeni sesin 40 saniyelik beklemeyi yenilediği ve sessizlik sonunda tek “Resuming.” anonsu yapıldığı sınandı.
+- After Landing için doğrulanmış pist çıkışından sonraki 60 saniye, piste tekrar girildiğinde sürenin yenilenmesi, erken park ve pist verisi yokken 90 saniyelik yedek süre sınandı. 216/216 test geçti. Canlı BeyondATC ve simülatör uçuşu sınanmadı.
+
+## 0.6.19 · 05.12.2026
+
+- Yerel yardımcı pilot bağlantısı (127.0.0.1, `copilot-link.json`): Flightdeck One gibi bir programın checklist maddelerini onaylaması, sunulan listeyi başlatması ve pas geçmeyi bildirmesi için. Derlendi, 216/216 test geçti. **Canlı simde sınanmadı.**
+
 ## 0.6.17 · 03.12.2026
 
 216 Release testi geçti. Testler sayısal aralıklar ve birim dönüşümü, 777 iki altimetre yanıtı, FMC karşılaştırması, pist/kavşak değişimi, A350 CONF 3/FULL ayrımı, FlyByWire listeleri ve 777 ECL hatırlatmalarını kapsıyor. After Landing için kararlı pist çıkışı, tekrarlanan tek paket, pistte 90 saniyeyi aşma, inişte sekme ve 90 saniyelik veri yokluğu senaryoları sentetik olarak sınandı. Canlı pist sensörü, 777 ikinci altimetre eşlemesi ve fiziksel mikrofon bu sürümde sınanmadı.
@@ -122,7 +135,7 @@ Windows x64 arşivine kurulu MSFS 2024 SDK kopyasının `SimConnect.dll` dosyas�
 
 | Alan | Bu paketin doğrulaması |
 |---|---|
-| Otomatik ATC Dinleme (`AtcMonitor.cs`, `AtcAudioService.cs`) | `PilotPing`'in VATSIM (`vPilot`, `xPilot`, `swift*`, `TrackAudio`) ve IVAO (`PilotUI`, `Altitude`, `pilot_core_*`) süreç eşleştiricisi + yapay zekâ ATC istemcileri (`BeyondATC`, `SayIntentions`, `FSHud`, `Pilot2ATC`) WASAPI ses tepe ölçümüyle bağlandı. Varsayılan **`AutoResume`** modunda ATC konuşmaya başladığında açık checklist sessizce `Bekle`'ye geçer, 2,2 sn sessizlik sonrasında `"Resuming."` ile kaldığı maddeden devam eder; pilot telsiz PTT mandalına basarsa veya elle `Bekle` seçmişse önceliği pilota bırakır. |
+| Otomatik ATC Dinleme (`AtcMonitor.cs`, `AtcAudioService.cs`) | VATSIM, IVAO ve BeyondATC gibi istemcileri WASAPI ses tepe ölçümüyle dinler. Varsayılan **`AutoResume`** modunda konuşma başladığında açık checklist sessizce beklemeye geçer. 40 saniye kesintisiz sessizlikten sonra `"Resuming."` ile kaldığı maddeden devam eder. Pilot telsiz PTT mandalına basarsa veya elle `Bekle` seçerse devamı pilot başlatır. |
 | 4 Yeni Uçak Profili (`pmdg-777`, `a32x-fslabs`, `inibuilds-a350`, `fbw-a380x`) | **1) `PMDG 777`** (`Pmdg777X.cs`, `PMDG_777X_SDK.h` üzerinde `PMDG_NG3_Data` ile çapraz doğrulanmış bayt ofsetleri + 10 bölümlük `b777.json` ECL akışı). **2) `FSLabs A321neo`** (`RAPOR_FSLabs_2026-11-28.md` ortak kararları: `After start` akış cümlesi, `Taxi` 600 sn yedek, `Landing` tam takım + 10 sn, `Parking` beacon kapanışıyla, flap/park freni yanlış `Negative` uyarısız). **3) `iniBuilds A350`** (`Data/PanelStates` `cold_and_dark.ini` ↔ `ready_for_takeoff.ini` resmi `INI_*` değişkenleri). **4) `FlyByWire A380X`** (`aircraft_preset_procedures.xml` eşlemeleri ve 4 motor `Parking` kontrolü). Canlı uçuş doğrulamaları açık. |
 | Telefon / Tablet Dizlik (`KneeboardServer.cs`, `QrCode.cs`) | Yönetici izni (`urlacl`) gerektirmeyen `TcpListener` yerel Wi-Fi sunucusu ve sıfır dış bağımlılıklı çevrimdışı ISO 18004 QR kod üreteci eklendi. Sabit zamanlı anahtar (`?k=`) doğrulaması, canlı durum akışı ve dokunmatik komut iletimi soket birim testiyle doğrulandı. |
 | Şifresiz SimBrief OFP & PMDG INI Kontrolü | `PilotPing`'in `FlightServices.SimBrief` yapısından uyarlanan `SimBriefClient` (`PilotPing` ayarından tek tık/otomatik ID aktarımı, `lbs/kgs` dönüşümü, blok yakıt / kalkış flapı / `V1-VR-V2` / `TA-TL` kokpit karşılaştırması) ve salt-okunur `PmdgOptionsCheck` (`737_Options.ini` / `777_Options.ini` `[SDK] EnableDataBroadcast=1` denetimi — bu bilgisayarda `pmdg-aircraft-77w-2024\work\777_Options.ini` eksikliğini gerçek dosyada yakaladı) eklendi. |

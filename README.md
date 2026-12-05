@@ -5,7 +5,7 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  [![Release 0.6.18](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
+  [![Release 0.6.19](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
@@ -26,7 +26,7 @@
 
 | Requirements | Download |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). A microphone is optional. No account, no API key. | **0.6.18 public beta:** [`CheckerenList-0.6.18-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.18) and its SHA-256 file on the Releases page. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). A microphone is optional. No account, no API key. | **0.6.19 public beta:** [`CheckerenList-0.6.19-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.19) and its SHA-256 file on the Releases page. |
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG). Other aircraft get a simple checklist that you confirm item by item.
 
@@ -47,9 +47,9 @@
 > [!IMPORTANT]
 > For flight simulation only. The executable is **not code-signed**, so Windows SmartScreen may warn you (**More info → Run anyway**). Check your download first:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.18-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.19-win-x64.zip -Algorithm SHA256
 > ```
-> If the value differs from `CheckerenList-0.6.18-win-x64.sha256.txt` on the Releases page, do not run it.
+> If the value differs from `CheckerenList-0.6.19-win-x64.sha256.txt` on the Releases page, do not run it.
 
 ➡️ The detailed sections below are in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
 
@@ -66,7 +66,7 @@
 
 | Gereksinimler | İndirme |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.18 herkese açık beta:** [`CheckerenList-0.6.18-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.18) ve SHA-256 dosyası Releases sayfasında. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.19 herkese açık beta:** [`CheckerenList-0.6.19-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.19) ve SHA-256 dosyası Releases sayfasında. |
 
 ### 🚀 İlk checklist
 
@@ -81,9 +81,9 @@
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.18-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.19-win-x64.zip -Algorithm SHA256
 > ```
-> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.18-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
+> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.19-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
 
 ## ✨ Özellikler
 
@@ -99,7 +99,8 @@
 | 🔬 | **Sinyal testi** | Eklenti değişkenlerini canlı simde doğrulayıp güvenilir işaretlersin. Doğrulanmamış eşleme maddeyi kendiliğinden kapatmaz |
 | 🛫 | **SimBrief OFP** | Blok yakıt, kalkış flapı, V1/VR/V2 ve geçiş irtifasını kokpit verisiyle karşılaştırır (isteğe bağlı) |
 | 🔁 | **Otomatik yeni bacak** | Yakıt ikmali, yeni OFP veya kemer/beacon/pushback sinyaliyle ikinci bacağı kendiliğinden kurar |
-| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC, SayIntentions vb. konuşurken checklisti sessizce bekletir |
+| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken checklisti sessizce bekletir. Otomatik modda 40 saniye kesintisiz sessizlikten sonra kaldığı yerden devam eder. |
+| 🔗 | **Yerel yardımcı pilot bağlantısı** | Aynı bilgisayardaki bir yardımcı pilot uygulaması checklist durumunu okuyabilir, maddeleri onaylayabilir ve sunulan listeyi başlatabilir. Bağlantı yalnızca `127.0.0.1` üzerinde çalışır. |
 | 📱 | **Mobil checklist** | QR kodu okut, yerel ağdaki telefon veya tabletten canlı checklisti kullan |
 | 📓 | **Uçuş kayıtları ve iniş karnesi** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi. PilotPing içe aktarma, CSV dışa aktarma |
 | 🔟 | **Ten thousand flow** | MSFS'te gösterge irtifası tırmanışta 9.500 ft, alçalışta 10.500 ft eşiğini geçince Eren'in kaydı çalar |
@@ -175,7 +176,8 @@ Güvenilir telemetri "uymuyor" derken onaylarsan uygulama bir kez uyarır. İkin
 | Durum | Davranış |
 | --- | --- |
 | **İlk checklist (cold and dark)** | Koşul sağlandıktan 7 dakika sonra açılır. **737 Preflight:** dört window heat ON. **777 Preflight:** ADIRU + dört window heat + seat belts AUTO/ON. **A320 ailesi, A330, A350 Cockpit preparation:** seat belts ON. Koşul 3 saniyeden uzun bozulursa süre baştan başlar. Adıyla veya Airbus'ta "departure briefing completed" cümlesiyle hemen açılır. |
-| **After Landing** | Pist üstünde başlayıp pist dışında iki saniye boyunca güncel kalan veri listeyi açar. Güvenilir pist verisi yoksa yerdeyken teker koyduktan 90 saniye sonra açılır. |
+| **After Landing** | Pist çıkışı güncel verilerle doğrulandığında, ilk pist dışı ölçümden 60 saniye sonra açılır. Güvenilir pist verisi yoksa yerdeyken teker koyduktan 90 saniye sonra açılır. |
+| **Securing the Aircraft (Airbus)** | Parking tamamlanıp profilin koşulları sağlandıktan 999 saniye sonra kendiliğinden açılır. Beklemeden açmak için “securing the aircraft” veya “securing checklist” söyle. İnişten sonra “last passenger left” dersen açık bir checklist varsa Securing sıraya alınır. |
 | **Pistte başlangıç** | Uçuşa pistte başlarsan yer checklistleri kendiliğinden açılmaz. Gerekirse listeden elle başlatırsın. |
 | **İkinci ekranda bildirim** | **Ayarlar → Bildirim modu → Kartı göster ve taşı** ile kartı diğer monitöre sürükle. Seçim kaydedilir, ekran kopsa ana ekranda görünür. |
 | **Tek motor taksi** | Varsayılan kapalı. Açılırsa Airbus After Start ve Boeing Before Taxi tek motorla ilerleyebilir. |
@@ -236,7 +238,7 @@ flowchart LR
 | `profiles/` | Uçağa özel, sürümlü checklist ve sinyal eşlemeleri. **Yeni uçak = yeni JSON** |
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
-| `tests/` | Otomatik regresyon testleri (0.6.18 kaynağında **216 test geçti**) |
+| `tests/` | Otomatik regresyon testleri (0.6.19 kaynağında **216 test geçti**) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 
@@ -294,6 +296,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] 737, 777 ve Airbus için sayılı yanıtlar
 - [x] GitHub Releases üzerinden ilk herkese açık sürüm (0.6.17)
 - [x] İlk checklist için 7 dakikalık bekleme (0.6.18)
+- [x] ATC sonrası sessizlik ve iniş sonrası checklist zamanlamaları (0.6.19)
 - [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu
 - [ ] A330, 777 ve A350 için tam uçuş canlı doğrulaması ([uyumluluk matrisi](docs/UYUMLULUK.md))
@@ -301,7 +304,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [ ] Türkçe sesli komut desteği
 - [ ] Kod imzalı EXE
 
-0.6.18 kaynak kodu ve Windows paketi aynı sürümdedir. 0.6.18 ile gelenler: ilk checklist için 7 dakikalık bekleme ve eski SimBrief OFP'nin yeni bacak başlatmaması. Sürüm sürüm değişiklikler [ilerleme kaydında](docs/CODEX_ILERLEME.md).
+0.6.19 ile ATC, After Landing ve Securing the Aircraft beklemeleri güncellendi. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
 
 ## 📚 Belgeler
 

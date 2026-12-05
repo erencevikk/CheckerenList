@@ -1,5 +1,23 @@
 # CheckerenList Codex ilerlemesi
 
+## 06.12.2026 · Securing the Aircraft
+
+- A32X ve A350 profillerinde Parking tamamlandıktan ve profil koşulları sağlandıktan sonraki otomatik bekleme 999 saniyeye çıkarıldı. “Securing the aircraft” tam adıyla süre dolmadan açılabilir. “Securing checklist” ve “last passenger left” komutları da kullanılabilir.
+- 216/216 otomatik test geçti. Fiziksel mikrofon ve canlı simülatör sınanmadı.
+
+## 06.12.2026 · ATC ve After Landing bekleme süreleri
+
+- Otomatik ATC modu son algılanan sesten sonra 40 saniye kesintisiz sessizlik bekler. Yeni konuşma süreyi baştan başlatır. Süre dolunca açık checklist “Resuming.” diyerek kaldığı maddeden devam eder.
+- After Landing, doğrulanan pist çıkışının ilk ölçümünden 60 saniye sonra açılır. Bu süre içinde park edilirse bekleme devam eder. Güvenilir pist çıkışı verisi yoksa teker koyduktan sonraki 90 saniyelik yedek süre kullanılır.
+- 216/216 otomatik test geçti. Canlı BeyondATC ve simülatör uçuşu sınanmadı.
+
+## 05.12.2026 · 0.6.19 Yerel yardımcı pilot bağlantısı
+
+- Mobil checklist (kneeboard) ile aynı durum/komut arayüzü artık her açılışta yalnız 127.0.0.1 üzerinde de açılıyor (rastgele boş port, her açılışta yeni 32 haneli anahtar). Port, anahtar ve süreç numarası `%LOCALAPPDATA%\CheckerenList\copilot-link.json` dosyasına yazılıyor, uygulama kapanırken dosya siliniyor. Mobil checklist ayarı kapalı olsa da bu bağlantı açık; ağa (LAN) açılmıyor.
+- Amaç: aynı bilgisayarda uçağı uçuran bir program (Flightdeck One) checklist'i CheckerenList'e okutsun, maddeleri pilot olarak onaylasın (`confirm`), sunulan listeyi başlatsın ve pas geçmeyi bildirsin. Komut listesine `goaround` eklendi (yerel arayüzdeki go-around eylemiyle aynı).
+- Uygulama simülatöre yine hiçbir şey yazmıyor.
+- 216/216 test geçti. Bağlantı dosyası ve uçtan uca onay canlı simde sınanmadı.
+
 ## 03.12.2026 · 0.6.18 ilk checklist 7 dakika bekler
 
 - Eren'in canlı PMDG 737 uçuşunda Preflight, dördüncü window heat açıldıktan 3 sn sonra geldi (günlükte 23:20:09 dört anahtar 1, 23:20:12 okuma başladı). Seat belts bu listeyi tetiklemiyor; window heat akışın erken bir adımı olduğu için liste erken geliyordu. PMDG_NG3_Data bayt yerleri (window heat 230–233, fasten belts 219) kurulu SDK başlığına karşı yeniden hesaplandı, doğru.

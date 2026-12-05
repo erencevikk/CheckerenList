@@ -80,13 +80,17 @@ public static class VoiceCommands
         "reset", "we", "we start"
     ];
 
-    /// <summary>"Before start checklist": the title followed by "checklist".</summary>
+    /// <summary>The spoken names accepted for a checklist.</summary>
     public static IEnumerable<string> NamesFor(ChecklistDefinition list)
     {
         yield return list.Title + " checklist";
-        // "Securing the aircraft checklist" is also asked for as "securing checklist".
+        // "Securing the aircraft checklist" can also be requested by its bare title or short checklist name.
         int the = list.Title.IndexOf(" the ", StringComparison.OrdinalIgnoreCase);
-        if (the > 0) yield return list.Title[..the] + " checklist";
+        if (the > 0)
+        {
+            yield return list.Title[..the] + " checklist";
+            yield return list.Title;
+        }
     }
 
     /// <summary>The checklist the pilot asked for by name. The whole utterance must be that name.</summary>

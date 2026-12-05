@@ -1607,7 +1607,7 @@
           "AfterLanding",
           "Parked"
         ],
-        "holdSeconds": 120,
+        "holdSeconds": 999,
         "expiresOn": [],
         "autoStart": true,
         "rearmOnGoAround": false,

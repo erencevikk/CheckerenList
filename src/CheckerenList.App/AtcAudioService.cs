@@ -31,6 +31,7 @@ public sealed class AtcAudioService : IDisposable
     {
         while (!ct.IsCancellationRequested)
         {
+            bool waitForReply = false;
             try
             {
                 var current = settings();
@@ -40,11 +41,12 @@ public sealed class AtcAudioService : IDisposable
                     await Task.Delay(500, ct);
                     continue;
                 }
+                waitForReply = current.AtcListen == AtcListenMode.AutoResume;
                 var (peak, source) = SamplePeak(current.AtcExtraProcesses);
-                gate.Observe(peak, source, DateTimeOffset.UtcNow);
+                gate.Observe(peak, source, DateTimeOffset.UtcNow, waitForReply);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
-            catch { gate.Observe(0f, null, DateTimeOffset.UtcNow); }
+            catch { gate.Observe(0f, null, DateTimeOffset.UtcNow, waitForReply); }
 
             try { await Task.Delay(150, ct); }
             catch (OperationCanceledException) { break; }

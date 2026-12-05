@@ -255,7 +255,7 @@ public sealed class KneeboardServer : IDisposable
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("action", out var value) ||
                 value.ValueKind != JsonValueKind.String) return null;
             string? action = value.GetString();
-            if (action is "confirm" or "hold" or "repeat" or "undo" or "skip" or "turnaround") return (action, null);
+            if (action is "confirm" or "hold" or "repeat" or "undo" or "skip" or "turnaround" or "goaround") return (action, null);
             if (action == "start" && root.TryGetProperty("id", out var id) &&
                 id.ValueKind == JsonValueKind.String && id.GetString() is { Length: > 0 and <= 128 } checklist)
                 return (action, checklist);

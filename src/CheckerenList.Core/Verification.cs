@@ -151,6 +151,7 @@ public sealed class StabilityGate(double seconds = 2.0)
     private CheckState? state;
     private DateTimeOffset since, last;
     private int samples;
+    internal DateTimeOffset Since => since;
 
     public void Reset() { state = null; samples = 0; }
 

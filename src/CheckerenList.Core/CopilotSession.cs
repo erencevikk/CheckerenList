@@ -611,7 +611,7 @@ public sealed class CopilotSession
             }
             return;
         }
-        if (HeldByAtc && !RadioPttHeld && Engine.State == RunState.Holding)
+        if (autoResume && HeldByAtc && !RadioPttHeld && Engine.State == RunState.Holding)
         {
             HeldByAtc = false;
             Note("resumed after incoming ATC audio");
