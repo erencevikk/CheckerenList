@@ -1,25 +1,24 @@
-CheckerenList 0.6.20 • Windows x64 • Yalnız uçuş simülasyonu için
+CheckerenList 0.6.21 • Windows x64 • Yalnız uçuş simülasyonu için
 Geliştiren: Eren Çevik
 
 ENGLISH
 1. Extract the entire archive. Run CheckerenList.exe from its folder.
-2. In Settings, assign Confirm and Hold / Resume. For English voice controls, set a microphone and Push-to-talk.
-3. Start your sim or try Sample data → fenix-yer-akisi.
-4. Say the observed position. If recognition keeps missing it, verify it in the cockpit and say “checked”.
-   A conflict with trusted telemetry still requires a deliberate key or button confirmation.
+2. In Settings → Quick setup, choose your microphone, Confirm and Hold / Resume keys, and Push-to-talk key.
+3. Start your sim or enable Advanced tabs in Settings → Demo data → fenix-yer-akisi.
+4. Say the observed position. Flexible voice confirmation is enabled by default (confirms active item unless you say a control command, negative, or opposite position); telemetry checks still apply.
 5. For 737 flaps, say "five five five green light". For trim, say "five point two units".
 6. The 777 and Airbus profiles accept numeric readbacks. The active item shows an example.
-7. After Landing waits 60 seconds after a confirmed runway exit. If reliable runway data is unavailable, it uses 90 seconds after touchdown.
+7. After Landing waits 60 seconds after a confirmed runway exit (90-second touchdown fallback).
 
 TÜRKÇE
 1. Arşivi tamamen çıkar. CheckerenList.exe dosyasını kendi klasöründen çalıştır.
-2. Ayarlar'da Onayla ve Bekle / Devam tuşlarını ata. İngilizce sesli kullanım için mikrofonu ve Bas-konuş tuşunu seç.
-3. Simülatörü aç veya Örnek veri → fenix-yer-akisi senaryosunu dene.
-4. Gördüğün konumu söyle. Ses tanıma zorlanırsa kokpitte kontrol edip “checked” de.
-   Güvenilir telemetriyle uyuşmazlıkta bilinçli onay için tuş veya düğme gerekir.
+2. Ayarlar → Hızlı kurulum'da mikrofonu, Onayla / Bekle-Devam ve Bas-konuş tuşlarını seç.
+3. Simülatörü aç veya Gelişmiş sekmeleri açıp Örnek veri → fenix-yer-akisi senaryosunu dene.
+4. Gördüğün konumu söyle. Varsayılan esnek sesli onay aktiftir (kontrol komutu, olumsuzluk veya açık karşı konum dışında aktif maddeyi onaylar; telemetri doğrulaması yine geçerlidir).
 5. 737 flap yanıtı için “five five five green light”, trim için “five point two units” de.
 6. 777 ve Airbus profilleri sayılı yanıtları kabul eder. Örnek söyleyiş etkin maddede görünür.
-7. After Landing, doğrulanan pist çıkışından 60 saniye sonra açılır. Güvenilir pist verisi yoksa temastan 90 saniye sonra açılır.
+7. After Landing, doğrulanan pist çıkışından 60 saniye (veya temastan 90 saniye) sonra açılır.
+8. Uçuş kayıtları → İstatistikler sekmesinde 3B Checklist madalyaları (Tam SOP, Sıfır Uyuşmazlık, Kusursuz Uçuş), SOP serisi ve 3B kaptan rütbeleri yer alır.
 
 - Ayarlar → Mini HUD: Akıllı, Sabit ve Yalnız gerektiğinde modları, arka plan opaklığı ve önizleme.
 - Mini HUD onay kaynağını ve kabul edilmeyen sesli yanıtta beklenen cevabı kısaca gösterir.

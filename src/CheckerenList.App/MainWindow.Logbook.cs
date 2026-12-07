@@ -157,9 +157,31 @@ public partial class MainWindow
         int doneLists = session.Scheduler.CompletedIds.Count;
         var legEntries = history.Where(h => !h.Replay && h.Time >= currentLegResetUtc).ToList();
         int verified = legEntries.Count(h => h.Status == "Verified");
+        int voiceCount = legEntries.Count(h => h.Status == "PilotVoice");
         int pilot = legEntries.Count(h => h.Status is "PilotVoice" or "PilotManual");
+        int skipped = legEntries.Count(h => h.Status == "Skipped");
         int mismatches = legEntries.Count(h => h.Mismatch);
-        return new ChecklistDebrief(doneLists, totalLists, verified, pilot, mismatches);
+        string[] completedNames = session.Profile?.Checklists
+            .Where(c => session.Scheduler.CompletedIds.Contains(c.Id))
+            .Select(c => c.Title).ToArray() ?? [];
+        string[] skippedNames = legEntries
+            .Where(h => h.Status == "Skipped")
+            .GroupBy(h => h.Checklist)
+            .Select(g => g.Key)
+            .Except(completedNames)
+            .ToArray();
+        bool allRequired = session.Profile is { Checklists.Count: > 0 } prof &&
+            prof.Checklists
+                .Where(c => c.Id is not ("securing" or "secure" or "turnaround" or "electrical_power_down"))
+                .All(c => session.Scheduler.CompletedIds.Contains(c.Id));
+        return new ChecklistDebrief(doneLists, totalLists, verified, pilot, mismatches)
+        {
+            VoiceItems = voiceCount,
+            SkippedItems = skipped,
+            AllRequiredCompleted = allRequired,
+            CompletedNames = completedNames,
+            SkippedNames = skippedNames
+        };
     }
 
     private void OnLandingCompleted(JournalFlight flight)
@@ -642,6 +664,110 @@ public partial class MainWindow
 
         LogbookContent.Children.Add(tiles);
 
+        // 2b. Checklist SOP Debrief & 3D Awards Card
+        var sopCard = LogCard(new Thickness(16, 12, 16, 14));
+        var sopStack = new StackPanel();
+        var sopTop = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        bool wonSop = h.HasSopAward;
+        bool wonZero = h.HasZeroMismatchAward;
+        bool wonPerfect = h.HasPerfectAward;
+
+        int sopPct = wonSop
+            ? Math.Clamp(100 - h.Mismatches * 5, 0, 100)
+            : h.ChecklistsTotal > 0
+                ? Math.Clamp((int)Math.Round(100.0 * Math.Min(h.ChecklistsDone, h.ChecklistsTotal) / h.ChecklistsTotal) - h.Mismatches * 5 - h.SkippedItems * 3, 0, 100)
+                : 0;
+        var sopScoreLabel = Text(h.ChecklistsTotal > 0 ? L($"SOP Uyumu: %{sopPct}", $"SOP Compliance: {sopPct}%") : L("Checklist verisi yok", "No checklist data"),
+            14, false, FontWeights.Bold);
+        sopScoreLabel.Foreground = Theme.Brush(sopPct >= 90 ? "Ok" : sopPct >= 60 ? "Accent" : "TextDim");
+        DockPanel.SetDock(sopScoreLabel, Dock.Right);
+        sopTop.Children.Add(sopScoreLabel);
+        sopTop.Children.Add(Text(L("Checklist Karnesi & Ödüller", "Checklist Debrief & Awards"), 15, false, FontWeights.Bold));
+        sopStack.Children.Add(sopTop);
+
+        var awardsGrid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 10) };
+        Border AwardTile(string asset, string title, string desc, bool earned, string accentKey)
+        {
+            var box = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 8, 10, 8),
+                Margin = new Thickness(0, 0, 8, 0),
+                Opacity = earned ? 1.0 : 0.42
+            };
+            box.SetResourceReference(Border.BackgroundProperty, earned ? "ActiveRow" : "SurfaceAlt");
+            box.SetResourceReference(Border.BorderBrushProperty, earned ? accentKey : "Border");
+            var row = new DockPanel();
+            var img = new Image { Width = 54, Height = 54, Margin = new Thickness(0, 0, 10, 0) };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            try { img.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/{asset}")); } catch { }
+            DockPanel.SetDock(img, Dock.Left);
+            row.Children.Add(img);
+            var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var ttl = Text((earned ? "★ " : "") + title, 13, false, FontWeights.Bold);
+            if (earned) ttl.SetResourceReference(TextBlock.ForegroundProperty, accentKey);
+            txt.Children.Add(ttl);
+            txt.Children.Add(Text(desc, 11.5, true));
+            row.Children.Add(txt);
+            box.Child = row;
+            return box;
+        }
+        awardsGrid.Children.Add(AwardTile("award_sop.png",
+            L("Tam SOP", "Full SOP"),
+            wonSop ? L("Tüm checklistler eksiksiz tamamlandı", "All checklists completed") : L("Tüm listeleri atlamadan tamamla", "Complete every list with 0 skips"),
+            wonSop, "Warn"));
+        awardsGrid.Children.Add(AwardTile("award_zero.png",
+            L("Sıfır Uyuşmazlık", "Zero Mismatch"),
+            wonZero ? L("Hiç switch hatası yaşanmadı", "No switch disagreements") : L("0 uyuşmazlık ile uçuşu bitir", "Finish with 0 mismatches"),
+            wonZero, "Ok"));
+        awardsGrid.Children.Add(AwardTile("award_perfect.png",
+            L("Kusursuz Uçuş", "Perfect Flight"),
+            wonPerfect ? L("90+ iniş ve %100 SOP uyumu", "90+ landing & 100% SOP") : L("90+ iniş puanı + %100 Tam SOP", "90+ landing & Full SOP"),
+            wonPerfect, "Accent"));
+        sopStack.Children.Add(awardsGrid);
+
+        if (h.ChecklistsTotal > 0 || h.VerifiedItems + h.PilotItems > 0)
+        {
+            int manualOnly = Math.Max(0, h.PilotItems - h.VoiceItems);
+            var statsParts = new List<string>
+            {
+                L($"Tamamlanan liste: {h.ChecklistsDone}/{h.ChecklistsTotal}", $"Completed lists: {h.ChecklistsDone}/{h.ChecklistsTotal}"),
+                L($"Telemetri: {h.VerifiedItems}", $"Telemetry: {h.VerifiedItems}"),
+                L($"Sesli: {h.VoiceItems}", $"Voice: {h.VoiceItems}"),
+                L($"Elle: {manualOnly}", $"Manual: {manualOnly}"),
+                L($"Atlanan: {h.SkippedItems}", $"Skipped: {h.SkippedItems}"),
+                L($"Uyuşmazlık: {h.Mismatches}", $"Mismatches: {h.Mismatches}")
+            };
+            sopStack.Children.Add(Text(string.Join("  ·  ", statsParts), 12.5, true));
+        }
+
+        if (h.CompletedChecklistNames.Length > 0 || h.SkippedChecklistNames.Length > 0)
+        {
+            var pills = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+            void AddPill(string label, string brushKey)
+            {
+                var p = new Border
+                {
+                    CornerRadius = new CornerRadius(5),
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(8, 3, 8, 3),
+                    Margin = new Thickness(0, 0, 6, 5)
+                };
+                p.SetResourceReference(Border.BackgroundProperty, "SurfaceAlt");
+                p.SetResourceReference(Border.BorderBrushProperty, brushKey);
+                var t = Text(label, 12, false, FontWeights.SemiBold);
+                t.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+                p.Child = t;
+                pills.Children.Add(p);
+            }
+            foreach (var name in h.CompletedChecklistNames) AddPill("✓ " + name, "Ok");
+            foreach (var name in h.SkippedChecklistNames) AddPill("» " + name, "Warn");
+            sopStack.Children.Add(pills);
+        }
+        sopCard.Child = sopStack;
+        LogbookContent.Children.Add(sopCard);
+
         // 3. Two-column breakdown: 7-component bars (left) + Flare & Route canvas (right)
         var midGrid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
         midGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -762,6 +888,122 @@ public partial class MainWindow
         tiles.Children.Add(MetricTile(L("ORTALAMA DİKEY HIZ", "AVG TOUCHDOWN VS"),
             s.AverageRate is { } rate ? $"{N(rate, "F0")} fpm" : "—", L("Tüm puanlı inişler", "Across scored landings")));
         LogbookContent.Children.Add(tiles);
+
+        var medalsCard = LogCard(new Thickness(16, 12, 16, 14));
+        var medalsStack = new StackPanel();
+        var medalsHeader = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        var streakText = Text(L($"Güncel SOP Serisi: {s.CurrentSopStreak}  ·  En İyi Seri: {s.BestSopStreak}", $"Current SOP Streak: {s.CurrentSopStreak}  ·  Best Streak: {s.BestSopStreak}"),
+            13, false, FontWeights.Bold);
+        streakText.Foreground = Theme.Brush(s.CurrentSopStreak > 0 ? "Ok" : "TextDim");
+        DockPanel.SetDock(streakText, Dock.Right);
+        medalsHeader.Children.Add(streakText);
+        medalsHeader.Children.Add(Text(L("Toplam Kaptan Madalyaları", "Total Captain Awards"), 15, false, FontWeights.Bold));
+        medalsStack.Children.Add(medalsHeader);
+
+        var medalsGrid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 };
+        Border MedalCounterTile(string asset, string title, int count, string accentKey)
+        {
+            var box = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 8, 10, 8),
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            box.SetResourceReference(Border.BackgroundProperty, count > 0 ? "ActiveRow" : "SurfaceAlt");
+            box.SetResourceReference(Border.BorderBrushProperty, count > 0 ? accentKey : "Border");
+            var row = new DockPanel();
+            var img = new Image { Width = 46, Height = 46, Margin = new Thickness(0, 0, 10, 0), Opacity = count > 0 ? 1.0 : 0.45 };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            try { img.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/{asset}")); } catch { }
+            DockPanel.SetDock(img, Dock.Left);
+            row.Children.Add(img);
+            var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var num = Text($"{count}×", 18, false, FontWeights.Bold);
+            if (count > 0) num.SetResourceReference(TextBlock.ForegroundProperty, accentKey);
+            txt.Children.Add(num);
+            txt.Children.Add(Text(title, 12, true));
+            row.Children.Add(txt);
+            box.Child = row;
+            return box;
+        }
+        medalsGrid.Children.Add(MedalCounterTile("award_sop.png", L("Tam SOP", "Full SOP"), s.SopAwards, "Warn"));
+        medalsGrid.Children.Add(MedalCounterTile("award_zero.png", L("Sıfır Uyuşmazlık", "Zero Mismatch"), s.ZeroMismatchAwards, "Ok"));
+        medalsGrid.Children.Add(MedalCounterTile("award_perfect.png", L("Kusursuz Uçuş", "Perfect Flight"), s.PerfectAwards, "Accent"));
+        medalsStack.Children.Add(medalsGrid);
+        medalsCard.Child = medalsStack;
+        LogbookContent.Children.Add(medalsCard);
+
+        bool hasFo = s.SopAwards >= 1;
+        bool hasCapt = s.BestSopStreak >= 3 || s.SopAwards >= 5;
+        bool hasChief = s.BestSopStreak >= 5 && s.PerfectAwards >= 3;
+        string currentRank = hasChief
+            ? L("Baş Kaptan (Check Airman)", "Chief Captain (Check Airman)")
+            : hasCapt
+                ? L("Hat Kaptanı", "Line Captain")
+                : hasFo
+                    ? L("Yardımcı Pilot (First Officer)", "First Officer")
+                    : L("Henüz rütbe yok (İlk Tam SOP bekleniyor)", "No rank yet (Complete 1 Full SOP)");
+
+        var ranksCard = LogCard(new Thickness(16, 12, 16, 14));
+        var ranksStack = new StackPanel();
+        var ranksTop = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        var rankPill = new Border
+        {
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(10, 3, 10, 3),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            BorderThickness = new Thickness(1)
+        };
+        rankPill.SetResourceReference(Border.BackgroundProperty, "SurfaceAlt");
+        rankPill.SetResourceReference(Border.BorderBrushProperty, hasChief ? "Accent" : hasCapt ? "Warn" : hasFo ? "Ok" : "Border");
+        rankPill.Child = Text(currentRank, 11.5, false, FontWeights.SemiBold);
+        DockPanel.SetDock(rankPill, Dock.Right);
+        ranksTop.Children.Add(rankPill);
+        ranksTop.Children.Add(Text(L("Kaptan Rütbesi & Kilometre Taşları", "Captain Ranks & Milestones"), 15, false, FontWeights.Bold));
+        ranksStack.Children.Add(ranksTop);
+
+        var ranksGrid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 };
+        Border RankTile(string asset, string title, string rule, bool unlocked, bool isCurrent, string accentKey)
+        {
+            var box = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(isCurrent ? 1.5 : 1),
+                Padding = new Thickness(10, 8, 10, 8),
+                Margin = new Thickness(0, 0, 8, 0),
+                Opacity = unlocked ? 1.0 : 0.45
+            };
+            box.SetResourceReference(Border.BackgroundProperty, unlocked ? "ActiveRow" : "SurfaceAlt");
+            box.SetResourceReference(Border.BorderBrushProperty, isCurrent ? accentKey : unlocked ? accentKey : "Border");
+            var row = new DockPanel();
+            var img = new Image
+            {
+                Width = 46,
+                Height = 46,
+                Margin = new Thickness(0, 0, 10, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            try { img.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/{asset}")); } catch { }
+            DockPanel.SetDock(img, Dock.Left);
+            row.Children.Add(img);
+            var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var ttl = Text(title, 13, false, FontWeights.Bold);
+            if (unlocked) ttl.SetResourceReference(TextBlock.ForegroundProperty, accentKey);
+            txt.Children.Add(ttl);
+            txt.Children.Add(Text(rule, 11, true));
+            txt.Children.Add(Text(unlocked ? L("Açık ✓", "Unlocked ✓") : L("Kilitli", "Locked"), 11, !unlocked, FontWeights.SemiBold));
+            row.Children.Add(txt);
+            box.Child = row;
+            return box;
+        }
+        ranksGrid.Children.Add(RankTile("rank_fo.png", L("Yardımcı Pilot", "First Officer"), L("1+ Tam SOP uçuşu", "1+ Full SOP flight"), hasFo, hasFo && !hasCapt && !hasChief, "Ok"));
+        ranksGrid.Children.Add(RankTile("rank_captain.png", L("Hat Kaptanı", "Line Captain"), L("3+ seri veya 5+ Tam SOP", "3+ streak or 5+ Full SOP"), hasCapt, hasCapt && !hasChief, "Warn"));
+        ranksGrid.Children.Add(RankTile("rank_chief.png", L("Baş Kaptan", "Check Airman"), L("5+ seri & 3+ Kusursuz", "5+ streak & 3+ Perfect"), hasChief, hasChief, "Accent"));
+        ranksStack.Children.Add(ranksGrid);
+        ranksCard.Child = ranksStack;
+        LogbookContent.Children.Add(ranksCard);
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

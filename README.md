@@ -5,11 +5,11 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  [![Release 0.6.20](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
+  [![Release 0.6.21](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
-  ![219 tests passing](https://img.shields.io/badge/tests-219_passing-2e7d32?style=flat-square)
+  ![220 tests passing](https://img.shields.io/badge/tests-220_passing-2e7d32?style=flat-square)
   [![Source license GPL-3.0](https://img.shields.io/badge/Source-GPL--3.0-006b80?style=flat-square)](LICENSE)
 
   **[English](#-english) · [Türkçe](#-türkçe) · [⬇️ Download / İndir](https://github.com/erencevikk/CheckerenList/releases/latest) · [▶️ Video](https://youtu.be/vOq34GsPcb4) · [Illustrated guide / Görsel kılavuz](docs/CheckerenList_Kilavuz.pdf)**
@@ -26,7 +26,7 @@
 
 | Requirements | Download |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). A microphone is optional. No account, no API key. | **0.6.20 public beta:** [`CheckerenList-0.6.20-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.20) and its SHA-256 file on the Releases page. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). A microphone is optional. No account, no API key. | **0.6.21 public beta:** [`CheckerenList-0.6.21-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.21) and its SHA-256 file on the Releases page. |
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG). Other aircraft get a simple checklist that you confirm item by item.
 
@@ -47,9 +47,9 @@
 > [!IMPORTANT]
 > For flight simulation only. The executable is **not code-signed**, so Windows SmartScreen may warn you (**More info → Run anyway**). Check your download first:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.20-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.21-win-x64.zip -Algorithm SHA256
 > ```
-> If the value differs from `CheckerenList-0.6.20-win-x64.sha256.txt` on the Releases page, do not run it.
+> If the value differs from `CheckerenList-0.6.21-win-x64.sha256.txt` on the Releases page, do not run it.
 
 ➡️ The detailed sections below are in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
 
@@ -66,7 +66,7 @@
 
 | Gereksinimler | İndirme |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.20 herkese açık beta:** [`CheckerenList-0.6.20-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.20) ve SHA-256 dosyası Releases sayfasında. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.21 herkese açık beta:** [`CheckerenList-0.6.21-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.21) ve SHA-256 dosyası Releases sayfasında. |
 
 ### 🚀 İlk checklist
 
@@ -81,9 +81,9 @@
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.20-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.21-win-x64.zip -Algorithm SHA256
 > ```
-> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.20-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
+> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.21-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
 
 ## ✨ Özellikler
 
@@ -91,7 +91,7 @@
 |---|---|---|
 | ✅ | **Otomatik checklist başlatma** | Uçuş evresi, telemetri ve bekleme süresine göre listeyi doğru anda önerir ya da başlatır |
 | 🎯 | **Telemetriyle doğrulama** | Taze (≤3 sn) ve kararlı (≥2 sn) okumayla maddeyi kendiliğinden onaylar. Emin olmadığında sormadan geçmez |
-| 🗣️ | **Sesli komut ve cevap** | Bas-konuş ile "after start checklist", "checked", "set" gibi İngilizce komutlar. Çevrimdışı Vosk tanıma, ses kaydedilmez |
+| 🗣️ | **Sesli komut ve cevap** | Bas-konuş ile "after start checklist", "checked", "set" gibi İngilizce komutlar. Varsayılan **esnek ses onayı** kontrol/olumsuz sözler dışında aktif maddeyi onaylar (telemetri yine doğrular); isteyenler Ayarlar'dan **Sıkı ses doğrulaması**na geçebilir |
 | 🔢 | **Sayılı yanıtlar** | Heading, altimetre, yakıt, MCP/FCU, V hızları, VREF, minimums gibi değerleri söylersin, kokpit verisiyle karşılaştırılır |
 | 🎧 | **Gerçek ses kayıtları** | Eren'in 223 ses kaydıyla konuşur. Kayıt yoksa Windows sesine geçer. İsteğe bağlı kokpit interkomu / kulaklık efekti |
 | 🪟 | **Mini HUD ve bildirim kartı** | Akıllı, Sabit veya Yalnız gerektiğinde modlarında her zaman üstte mini panel. Bildirim kartı seçtiğin monitörde, odak çalmadan görünür |
@@ -102,7 +102,7 @@
 | 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken checklisti sessizce bekletir. Otomatik modda 40 saniye kesintisiz sessizlikten sonra kaldığı yerden devam eder. |
 | 🔗 | **Yerel yardımcı pilot bağlantısı** | Aynı bilgisayardaki bir yardımcı pilot uygulaması checklist durumunu okuyabilir, maddeleri onaylayabilir ve sunulan listeyi başlatabilir. Bağlantı yalnızca `127.0.0.1` üzerinde çalışır. |
 | 📱 | **Mobil checklist** | QR kodu okut, yerel ağdaki telefon veya tabletten canlı checklisti kullan |
-| 📓 | **Uçuş kayıtları ve iniş karnesi** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi. PilotPing içe aktarma, CSV dışa aktarma |
+| 📓 | **Uçuş kayıtları, 3B ödüller ve rütbeler** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi, Tam SOP / Sıfır Uyuşmazlık / Kusursuz Uçuş 3B madalyaları, SOP serisi ve 3B kaptan rütbe rozetleri. PilotPing içe aktarma, CSV dışa aktarma |
 | 🔟 | **Ten thousand flow** | MSFS'te gösterge irtifası tırmanışta 9.500 ft, alçalışta 10.500 ft eşiğini geçince Eren'in kaydı çalar |
 | 🤫 | **Sessiz izleme ve ilk uçuş provası** | Otomatik kararları yalnız günlüğe yazdır ya da simülatörsüz prova yap |
 | 🧩 | **Özel profil düzenleyici** | Kendi uçağın için profil yaz. Hatalı profil yüklenmez, nedeni gösterilir |
@@ -167,7 +167,7 @@ parking checklist               securing checklist
 | Mod | Ne yapar |
 |---|---|
 | **Otomatik doğrula** | Uygulama simülatörden doğrulayabildiği maddeleri kendi geçer. Kalanları sen onaylarsın. |
-| **Sesle yanıtla** | Uygulama her soruda yanıtını bekler. Bas-konuş açıksa tuşu kullan. |
+| **Sesle yanıtla** | Uygulama her soruda yanıtını bekler. Bas-konuş açıksa tuşu kullan. Varsayılan olarak esnek ses onayı etkindir; birebir kelime eşleşmesi isteyenler Ayarlar'dan **Sıkı ses doğrulaması**nı açabilir. |
 | **Elle onayla** | Her maddeyi ekrandaki Onayla düğmesi, klavye veya joystick ile onayla. |
 | **Sadece dinle** | Uygulama soruyu ve cevabı okuyup ilerler. Maddeler geçmişe “okundu” olarak işlenir. |
 
@@ -240,7 +240,7 @@ flowchart LR
 | `profiles/` | Uçağa özel, sürümlü checklist ve sinyal eşlemeleri. **Yeni uçak = yeni JSON** |
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
-| `tests/` | Otomatik regresyon testleri (0.6.20’de **219 test geçti**) |
+| `tests/` | Otomatik regresyon testleri (**220 test geçti**) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 
@@ -299,6 +299,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] GitHub Releases üzerinden ilk herkese açık sürüm (0.6.17)
 - [x] İlk checklist için 7 dakikalık bekleme (0.6.18)
 - [x] ATC sonrası sessizlik ve iniş sonrası checklist zamanlamaları (0.6.19)
+- [x] Esnek sesli onay, sadeleştirilmiş 4 sekmeli arayüz, 3B bildirim animasyonları ve checklist ödülleri/rütbeleri (0.6.21)
 - [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu
 - [ ] A330, 777 ve A350 için tam uçuş canlı doğrulaması ([uyumluluk matrisi](docs/UYUMLULUK.md))
@@ -306,7 +307,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [ ] Türkçe sesli komut desteği
 - [ ] Kod imzalı EXE
 
-0.6.20 ile sesçe yakın cevaplar açık checklist maddesine ve sayısal okuma biçimine göre düzeltilir. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
+0.6.21 ile varsayılan esnek sesli onay, sadeleştirilmiş arayüz, Blender 3B köşe bildirimi animasyonları ve uçuş kayıtlarında 3B checklist madalyaları ile kaptan rütbeleri eklendi. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
 
 ## 📚 Belgeler
 

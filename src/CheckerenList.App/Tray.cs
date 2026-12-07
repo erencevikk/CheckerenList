@@ -50,6 +50,14 @@ public sealed class TrayIcon : IDisposable
             Forms.ToolTipIcon.Info);
     }
 
+    public void NotifyUpdate(string version, bool turkish)
+    {
+        icon.ShowBalloonTip(8000, "CheckerenList",
+            turkish ? $"Yeni sürüm yayınlandı: v{version}. İndirmek için tıkla."
+                    : $"New version available: v{version}. Click to open.",
+            Forms.ToolTipIcon.Info);
+    }
+
     public void Dispose()
     {
         icon.Visible = false; // otherwise a dead icon stays until the mouse passes over it

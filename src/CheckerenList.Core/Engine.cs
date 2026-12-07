@@ -89,7 +89,7 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
 
     public event Action? Changed;
     internal event Action<string>? CompletionUndone;
-    internal event Action<ChecklistItem, ResponseOption?, Snapshot>? NegativeIssued;
+    public event Action<ChecklistItem, ResponseOption?, Snapshot>? NegativeIssued;
     internal bool ReopenedCompletion { get; set; }
     public event Action<HistoryEntry>? Recorded;
     private Snapshot last = new();

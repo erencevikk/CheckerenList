@@ -47,7 +47,7 @@ internal static class ChecklistSpeechVariants
         ["normal"] = ["norm", "norm all"],
         ["normal and auto"] = ["normal and otto", "norm and auto", "normal ’n auto"],
         ["off"] = ["of", "oft"],
-        ["on"] = ["own", "an", "awn"],
+        ["on"] = ["own", "an", "awn", "oh"],
         ["r t o"] = ["are tea oh", "ar tee owe"],
         ["radar on and predictive windshear auto"] = ["radar own and predictive wind sheer otto", "radar on and predictive wind sheer auto", "radar on and predictive wind shear otto"],
         ["ready"] = ["readied", "red d", "already"],

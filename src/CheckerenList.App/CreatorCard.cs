@@ -35,7 +35,7 @@ public sealed class CreatorCard : Window
         FontFamily = new FontFamily("Segoe UI");
         SetResourceReference(BackgroundProperty, "Surface");
         SetResourceReference(ForegroundProperty, "Text");
-        openRelease = Link(L("Yeni sürümü aç", "Open new release"), () => { if (releasePage is not null) Open(releasePage.AbsoluteUri); });
+        openRelease = Link(L("Yeni sürümü indir", "Download update"), () => { if (releasePage is not null) Open(releasePage.AbsoluteUri); });
         openRelease.Visibility = Visibility.Collapsed;
 
         TextBlock Line(string text, double size, bool dim = false, bool bold = false, Thickness margin = default)

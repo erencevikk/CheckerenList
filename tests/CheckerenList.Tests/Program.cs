@@ -1045,6 +1045,45 @@ Test("numeric sound-alikes preserve the parsed values, units, direction and comp
         VoiceCommands.CorrectedAnswer("runway two seven left", runway) is null, "invalid runway or already valid readback was rewritten");
 });
 
+Test("flexible voice confirmation accepts unclear speech on active items while blocking controls, negatives and opposites", () =>
+{
+    var onItem = new ChecklistItem { Id = "window_heat", Response = "On", Accept = ["on", "window heat on"] };
+    var offItem = new ChecklistItem { Id = "radar_off", Response = "Off", Accept = ["off"] };
+    var gearDown = new ChecklistItem { Id = "landing_gear", Response = "Down", Accept = ["down", "gear down"] };
+    var readbackItem = new ChecklistItem { Id = "flight_instruments", Response = "Checked", Readback = NumericReadback.FlightInstruments };
+
+    Check(VoiceCommands.IsFlexibleConfirm("oh", onItem) &&
+        VoiceCommands.IsFlexibleConfirm("own", onItem) &&
+        VoiceCommands.IsFlexibleConfirm("standby on", onItem) &&
+        VoiceCommands.IsFlexibleConfirm("[unk]", onItem, allowUnknown: true) &&
+        !VoiceCommands.IsFlexibleConfirm("[unk]", onItem, allowUnknown: false),
+        "flexible mode did not accept unclear speech as expected");
+
+    Check(!VoiceCommands.IsFlexibleConfirm("skip", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("hold", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("undo", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("repeat", onItem),
+        "control commands must never become flexible confirmations");
+
+    Check(!VoiceCommands.IsFlexibleConfirm("no", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("negative", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("not set", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("off", onItem) &&
+        !VoiceCommands.IsFlexibleConfirm("on", offItem) &&
+        !VoiceCommands.IsFlexibleConfirm("up", gearDown),
+        "negatives or opposite switch positions were accepted");
+
+    Check(VoiceCommands.IsFlexibleConfirm("heading two seven zero altimeter one zero one three", readbackItem) &&
+        VoiceCommands.IsFlexibleConfirm("heading something else", readbackItem) &&
+        NumericReadbacks.Vocabulary(NumericReadback.FlightInstruments).Contains("degrees") &&
+        NumericReadbacks.Vocabulary(NumericReadback.FlightInstruments).Contains("inches") &&
+        NumericReadbacks.Vocabulary(NumericReadback.Mcp).Contains("knots"),
+        "readback vocabulary or flexible readback confirmation failed");
+
+    var defaults = new CheckerenList.App.AppSettings();
+    Check(!defaults.StrictVoiceConfirm, "flexible voice confirmation should be the default");
+});
+
 Test("speech dictionary filters complete utterances and retains supported safety decoys and Checked", () =>
 {
     var words = new HashSet<string>(["two", "flaps", "checked", "own", "off", "engines", "started"]);

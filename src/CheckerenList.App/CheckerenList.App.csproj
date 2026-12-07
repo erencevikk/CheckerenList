@@ -11,7 +11,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>CheckerenList</AssemblyName>
     <Product>CheckerenList</Product>
-    <Version>0.6.20</Version>
+    <Version>0.6.21</Version>
     <ApplicationIcon>../../assets/CheckerenList.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -20,6 +20,17 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="../../assets/eren_cevik.jpg" Link="eren_cevik.jpg" />
+    <Resource Include="../../assets/anim_confirm.png" Link="anim_confirm.png" />
+    <Resource Include="../../assets/anim_complete.png" Link="anim_complete.png" />
+    <Resource Include="../../assets/anim_warning.png" Link="anim_warning.png" />
+    <Resource Include="../../assets/award_sop.png" Link="award_sop.png" />
+    <Resource Include="../../assets/award_zero.png" Link="award_zero.png" />
+    <Resource Include="../../assets/award_perfect.png" Link="award_perfect.png" />
+    <Resource Include="../../assets/rank_fo.png" Link="rank_fo.png" />
+    <Resource Include="../../assets/rank_captain.png" Link="rank_captain.png" />
+    <Resource Include="../../assets/rank_chief.png" Link="rank_chief.png" />
+    <Resource Include="../../assets/sfx_tick.wav" Link="sfx_tick.wav" />
+    <Resource Include="../../assets/sfx_complete.wav" Link="sfx_complete.wav" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CheckerenList.Tests" />

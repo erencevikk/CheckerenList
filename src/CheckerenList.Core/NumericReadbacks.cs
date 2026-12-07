@@ -118,11 +118,28 @@ public static class NumericReadbacks
     public static string? Example(NumericReadback readback) =>
         Forms.TryGetValue(readback, out var form) ? form.Examples[0] : null;
 
+    private static readonly string[] PatternExtraWords =
+    [
+        "degrees", "knots", "hectopascals", "hpa", "millibars", "inches", "mcp", "baro", "barometer",
+        "cross", "checked", "both", "set", "captain", "first", "officer", "copilot",
+        "kilogram", "kilograms", "kilo", "kilos", "kg", "kgs", "pound", "pounds", "lb", "lbs",
+        "tonne", "tonnes", "ton", "tons", "pumps", "on", "and", "fuel", "speed", "ias", "altitude", "feet",
+        "v", "rotate", "assumed", "temperature", "takeoff", "derate", "rated", "full", "thrust", "percent",
+        "stabilizer", "trim", "unit", "units", "nose", "up", "down", "green", "band", "rudder", "aileron",
+        "land", "landing", "minus", "vref", "flaps", "flap", "slash", "at", "radio", "minimum", "minimums",
+        "decision", "height", "cat", "category", "no", "dh", "da", "mda", "altimeter", "altimeters", "qnh",
+        "fcu", "flight", "level", "runway", "rwy", "left", "center", "centre", "right",
+        "intersection", "entry", "length", "performance", "rechecked", "data", "departure", "sid",
+        "rwycc", "code", "condition"
+    ];
+
     // Vosk builds a word model from these utterances. Number words remain available
     // in every readback, and Matches still requires the complete form with each field present.
     internal static IEnumerable<string> Vocabulary(NumericReadback readback) =>
         Forms.TryGetValue(readback, out var form)
-            ? form.Examples.Concat(form.Examples.SelectMany(example => VoiceCommands.Normalize(example).Split(' '))).Concat(NumberWords)
+            ? form.Examples.Concat(form.Examples.SelectMany(example => VoiceCommands.Normalize(example).Split(' ')))
+                .Concat(NumberWords)
+                .Concat(PatternExtraWords)
                 .Concat(readback is NumericReadback.RunwayAndSid or NumericReadback.TakeoffRunway ? PhoneticLetter.Split('|') : [])
             : [];
 

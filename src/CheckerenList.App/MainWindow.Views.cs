@@ -45,6 +45,22 @@ public partial class MainWindow
         RestartButton.Click += (_, _) => OnAction("restart");
         StopButton.Click += (_, _) => { session.Engine.Stop(); rendering = true; };
         TurnaroundButton.Click += (_, _) => StartTurnaround(confirmIfActive: true);
+        MoreActionsButton.Click += (_, _) =>
+        {
+            var menu = new ContextMenu();
+            void AddItem(Button source, Action click)
+            {
+                var item = new MenuItem { Header = source.Content, IsEnabled = source.IsEnabled };
+                item.Click += (_, _) => click();
+                menu.Items.Add(item);
+            }
+            AddItem(UndoButton, () => OnAction("undo"));
+            AddItem(RestartButton, () => OnAction("restart"));
+            AddItem(StopButton, () => { session.Engine.Stop(); rendering = true; });
+            AddItem(TurnaroundButton, () => StartTurnaround(confirmIfActive: true));
+            menu.PlacementTarget = MoreActionsButton;
+            menu.IsOpen = true;
+        };
         OfferAccept.Click += (_, _) => session.AcceptOffer();
         OfferDismiss.Click += (_, _) => { session.DismissOffer(); rendering = true; };
         MiniButton.Click += (_, _) => ToggleMini(mini is null);
@@ -172,6 +188,8 @@ public partial class MainWindow
         ReplayStart.Content = L("Başlat", "Start");
         ReplayNext.Content = L("Sonraki olaya atla", "Next event");
         ReplayPause.Content = L("Verileri dondur/sürdür", "Freeze/resume data");
+        MoreActionsButton.Content = L("Diğer ▾", "More ▾");
+        ApplyTabVisibility();
         ReplayStop.Content = L("Canlı sime dön", "Back to live sim");
 
         ReplayBox.Items.Clear();
@@ -486,6 +504,11 @@ public partial class MainWindow
             : engine.LastCheck.State == CheckState.NotMet && engine.Current?.Readable == true ? "Warn" : "Text");
         HeardText.Text = heard + (item is { Note.Length: > 0 } ? "  " + item.Note : "");
 
+        double progress = engine.State == RunState.Stopped || engine.Items.Count == 0 ? 0.0
+            : engine.State == RunState.Completed ? 1.0
+            : (double)engine.Items.Count(i => i.Done) / engine.Items.Count;
+        UpdateHeroAnimations(progress, engine.State == RunState.Completed, $"{engine.Checklist?.Id}/{item?.Id}/{engine.State}");
+
         bool running = engine.State == RunState.Running;
         ConfirmButton.IsEnabled = running && Settings.Mode != CopilotMode.ReadOnly;
         SkipButton.IsEnabled = running;
@@ -497,6 +520,7 @@ public partial class MainWindow
         HoldButton.Content = engine.State == RunState.Holding ? L("Devam et", "Resume") : L("Bekle", "Hold");
         StopButton.IsEnabled = engine.Active;
         TurnaroundButton.IsEnabled = !session.RadioPttHeld && session.CanStartNewLeg;
+        MoreActionsButton.IsEnabled = UndoButton.IsEnabled || RestartButton.IsEnabled || StopButton.IsEnabled || TurnaroundButton.IsEnabled;
 
         ItemPanel.Children.Clear();
         if (engine.State != RunState.Stopped)
@@ -567,9 +591,12 @@ public partial class MainWindow
         string header = (latest.Replay ? L("ÖRNEK VERİ · ", "EXAMPLE · ") : "") +
             (engine.Active ? engine.Checklist!.Title : PhaseName(session.Phase.Phase)) +
             (MicrophoneWanted ? " · " + MicrophoneState() : "");
+        double miniProgress = engine.State == RunState.Stopped || engine.Items.Count == 0 ? 0.0
+            : engine.State == RunState.Completed ? 1.0
+            : (double)engine.Items.Count(i => i.Done) / engine.Items.Count;
         mini.Update(header, current, reading, connected ? MiniFeedback(now) : "",
             connected && !latest.Paused && ((engine.State == RunState.Running && Settings.Mode != CopilotMode.ReadOnly) || (!engine.Active && offer is not null)),
-            engine.State, connected, offer is not null || ext is not null || engine.EclIncompleteAtFinish, now);
+            engine.State, connected, offer is not null || ext is not null || engine.EclIncompleteAtFinish, now, miniProgress);
     }
 
     // ---------------- signal test ----------------
@@ -999,21 +1026,39 @@ public partial class MainWindow
         addRow(label, dock);
     }
 
-    private void JoystickRows(Action<string, FrameworkElement> addRow)
+    private void JoystickRows(Action<string, FrameworkElement> addRow, StackPanel targetPanel)
     {
         joystickAssign?.Stop();
         JoystickRow(addRow, L("Joystick bas-konuş", "Controller push-to-talk"), () => Settings.JoystickPtt, v => Settings.JoystickPtt = v);
         JoystickRow(addRow, L("Joystick Onayla", "Controller confirm"), () => Settings.JoystickConfirm, v => Settings.JoystickConfirm = v);
         JoystickRow(addRow, L("Joystick Bekle / devam", "Controller hold / resume"), () => Settings.JoystickHold, v => Settings.JoystickHold = v);
         JoystickRow(addRow, L("Joystick telsiz PTT", "Controller radio PTT"), () => Settings.JoystickRadioPtt, v => Settings.JoystickRadioPtt = v);
-        SettingsPanel.Children.Add(Text(L("Cihaz başına 128 düğmeye kadar. Telsiz PTT için telsiz istemcindeki aynı düğmeyi seç. Devam etmek için Bekle / devam düğmesine bas.",
+        targetPanel.Children.Add(Text(L("Cihaz başına 128 düğmeye kadar. Telsiz PTT için telsiz istemcindeki aynı düğmeyi seç. Devam etmek için Bekle / devam düğmesine bas.",
             "Up to 128 buttons per device. For radio PTT, assign the same button as in your radio client. Use Hold / resume to continue."), 12, true));
+    }
+
+    private bool showAdvancedSettings;
+
+    private void ApplyTabVisibility()
+    {
+        var adv = Settings.ShowAdvancedTabs ? Visibility.Visible : Visibility.Collapsed;
+        TabSignals.Visibility = adv;
+        TabHistory.Visibility = adv;
+        TabSounds.Visibility = adv;
+        TabReplay.Visibility = options.Replay is not null ? Visibility.Visible : adv;
+        if (options.Tab is { } tab)
+        {
+            if (tab.Equals("sounds", StringComparison.OrdinalIgnoreCase)) TabSounds.Visibility = Visibility.Visible;
+        }
+        if (Tabs.SelectedItem is TabItem { Visibility: Visibility.Collapsed })
+            Tabs.SelectedItem = TabChecklist;
     }
 
     private void BuildSettings()
     {
         SettingsPanel.Children.Clear();
-        void Header(string text) { var t = Text(text, 16, false, FontWeights.Bold); t.Margin = new Thickness(0, 14, 0, 4); SettingsPanel.Children.Add(t); }
+        var targetPanel = SettingsPanel;
+        void Header(string text) { var t = Text(text, 16, false, FontWeights.Bold); t.Margin = new Thickness(0, 14, 0, 4); targetPanel.Children.Add(t); }
         void Row(string label, FrameworkElement control)
         {
             var grid = new Grid { Margin = new Thickness(0, 3, 0, 3) };
@@ -1024,7 +1069,7 @@ public partial class MainWindow
             Grid.SetColumn(control, 1);
             grid.Children.Add(name);
             grid.Children.Add(control);
-            SettingsPanel.Children.Add(grid);
+            targetPanel.Children.Add(grid);
         }
         ComboBox Choice(IEnumerable<(string Value, string Label)> items, string selected, Action<string> apply)
         {
@@ -1057,12 +1102,105 @@ public partial class MainWindow
             dock.Children.Add(text);
             return dock;
         }
+        void KeyRow(string action, string label)
+        {
+            var dock = new DockPanel();
+            var clear = new Button { Content = "✕", Margin = new Thickness(6, 0, 0, 0) };
+            var box = new TextBox { Text = Settings.Bindings.GetValueOrDefault(action, ""), IsReadOnly = true, ToolTip = L("Tıkla ve tuşa bas", "Click and press a key"), VerticalContentAlignment = VerticalAlignment.Center };
+            void Assign(string text)
+            {
+                if (text.Length == 0) Settings.Bindings.Remove(action); else Settings.Bindings[action] = text;
+                box.Text = text;
+                bindings?.Apply(Settings.Bindings);
+                store.Save();
+                rendering = true;
+            }
+            box.PreviewKeyDown += (_, e) =>
+            {
+                var key = e.Key == Key.System ? e.SystemKey : e.Key;
+                e.Handled = true;
+                if (key == Key.Tab) return;
+                if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift)
+                {
+                    if (action == Bindings.RadioPtt) Assign(key.ToString());
+                    return;
+                }
+                var mods = Keyboard.Modifiers;
+                Assign((mods.HasFlag(ModifierKeys.Control) ? "Ctrl+" : "") + (mods.HasFlag(ModifierKeys.Alt) ? "Alt+" : "") + (mods.HasFlag(ModifierKeys.Shift) ? "Shift+" : "") + key);
+            };
+            clear.Click += (_, _) => Assign("");
+            DockPanel.SetDock(clear, Dock.Right);
+            dock.Children.Add(clear);
+            dock.Children.Add(box);
+            Row(label, dock);
+        }
 
-        Header(L("Görünüm", "Display"));
+        Header(L("Hızlı kurulum", "Quick setup"));
         Row(L("Dil", "Language"), Choice([("tr", "Türkçe"), ("en", "English")], Settings.Language, v => { Settings.Language = v; Dispatcher.BeginInvoke(ApplyLanguage); }));
+        Row(L("Tema", "Theme"), Choice([("night", L("Gece", "Night")), ("day", L("Gündüz", "Day"))], Settings.DayTheme ? "day" : "night", v => { Settings.DayTheme = v == "day"; Theme.Apply(Settings.DayTheme); }));
+        var quickInputs = VoiceInput.Devices().Select(d => (Value: d.Name, Label: d.Name))
+            .Prepend((Value: "", Label: L("Windows varsayılanı", "Windows default"))).ToList();
+        if (Settings.InputDevice.Length > 0 && !quickInputs.Any(d => d.Value == Settings.InputDevice))
+            quickInputs.Add((Settings.InputDevice, Settings.InputDevice + L(" · Bağlı değil", " · Disconnected")));
+        Row(L("Mikrofon", "Microphone"), Choice(quickInputs, Settings.InputDevice, v => { Settings.InputDevice = v; voice.Stop(); }));
+        Row(L("Ses çıkışı", "Output device"), Choice(SpeechService.OutputDevices().Select(d => (d.Name, d.Name)).Prepend(("", L("Windows varsayılanı", "Windows default"))), Settings.OutputDevice, v => Settings.OutputDevice = v));
+        var quickVolume = new Slider { Minimum = 0, Maximum = 1, Value = Settings.Volume };
+        quickVolume.ValueChanged += (_, _) => Settings.Volume = quickVolume.Value;
+        Row(L("Ses seviyesi", "Volume"), quickVolume);
+        Row(L("Bas-konuş", "Push-to-talk"), Toggle(L("Bas-konuş (ATC/telsiz konuşması onay sayılmaz)", "Push-to-talk (recommended)"), Settings.PushToTalk, v => Settings.PushToTalk = v));
+        KeyRow("ptt", L("Bas-konuş tuşu", "Push-to-talk key"));
+        KeyRow("confirm", L("Onayla tuşu", "Confirm key"));
+        Row(L("Köşe bildirimi", "Corner notification"), Toggle(L("Sağ üstte bildirim göster (soru ve beklenen yanıt)", "Show at top right (question and expected answer)"), Settings.CornerNotice, v => Settings.CornerNotice = v));
+        Row(L("Kokpit onay sesi", "Cockpit chime"), Toggle(L("Onayda ve checklist bitince hafif EFB sesi çal", "Play subtle EFB tone on confirm and completion"), Settings.CockpitChime, v => Settings.CockpitChime = v));
+        var enabled = options.Isolated ? [] : LaunchControl.EnabledFiles();
+        var withMsfs = new CheckBox
+        {
+            Content = L("MSFS açılınca CheckerenList de açılsın (2020 ve 2024)", "Start CheckerenList with MSFS (2020 and 2024)"),
+            IsChecked = enabled.Count > 0, IsEnabled = !options.Isolated && !LaunchControl.IsBuildOutput
+        };
+        withMsfs.Click += (_, _) =>
+        {
+            var result = MsfsStartup.ApplyFiles(MsfsStartup.DiscoverFiles(), LaunchControl.Executable, withMsfs.IsChecked == true);
+            if (result.Errors.Count > 0) MessageBox.Show(this, string.Join("\n", result.Errors), "CheckerenList");
+            BuildSettings();
+        };
+        Row("MSFS", withMsfs);
+        var quickPractice = new Button { Content = L("İlk uçuş provasını aç", "Open first-flight practice"), HorizontalAlignment = HorizontalAlignment.Left };
+        quickPractice.Click += (_, _) => StartFirstFlightPractice();
+        Row(L("Ses ve tuş provası", "Practice"), quickPractice);
+        Row(L("Gelişmiş sekmeler", "Advanced tabs"), Toggle(L("Sinyaller, Geçmiş, Sesler ve Örnek veri sekmelerini göster", "Show Signals, History, Sounds and Example data tabs"), Settings.ShowAdvancedTabs, v =>
+        {
+            Settings.ShowAdvancedTabs = v;
+            ApplyTabVisibility();
+        }));
+
+        var advancedPanel = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var advancedHeader = Text(L("Gelişmiş ayarlar (SimBrief, Kneeboard, İnterkom, Tuşlar, Simülatör…)", "Advanced settings (SimBrief, Kneeboard, Intercom, Keys, Simulator…)"), 14, false, FontWeights.SemiBold);
+        var advancedExpander = new Expander
+        {
+            Header = advancedHeader,
+            IsExpanded = showAdvancedSettings,
+            Content = advancedPanel
+        };
+        advancedExpander.SetResourceReference(Control.ForegroundProperty, "Text");
+        advancedExpander.Expanded += (_, _) => showAdvancedSettings = true;
+        advancedExpander.Collapsed += (_, _) => showAdvancedSettings = false;
+        var advancedBox = new Border
+        {
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(12, 8, 12, 8),
+            Margin = new Thickness(0, 14, 0, 8),
+            Child = advancedExpander
+        };
+        advancedBox.SetResourceReference(Border.BackgroundProperty, "Surface");
+        advancedBox.SetResourceReference(Border.BorderBrushProperty, "Border");
+        SettingsPanel.Children.Add(advancedBox);
+        targetPanel = advancedPanel;
+
+        Header(L("Pencere davranışı", "Window behaviour"));
         Row(L("Pencerenin çarpısı", "The window's X"), Choice([("tray", L("Tepsiye (saatin yanına) indir", "Hide next to the clock")), ("quit", L("Programdan çık", "Quit the program"))],
             Settings.CloseToTray ? "tray" : "quit", v => Settings.CloseToTray = v == "tray"));
-        Row(L("Tema", "Theme"), Choice([("night", L("Gece", "Night")), ("day", L("Gündüz", "Day"))], Settings.DayTheme ? "day" : "night", v => { Settings.DayTheme = v == "day"; Theme.Apply(Settings.DayTheme); }));
         Row(L("Pencere", "Window"), Toggle(L("Ana pencere her zaman üstte", "Keep main window on top"), Settings.AlwaysOnTop, v => { Settings.AlwaysOnTop = v; Topmost = v; }));
 
         Header("Mini HUD");
@@ -1176,21 +1314,8 @@ public partial class MainWindow
             "Tandir timing, Airbus A320 family on MSFS only: see the Turkish text."), 12, true));
 
         Header(L("Başlangıç ve güncelleme", "Start and updates"));
-        var enabled = options.Isolated ? [] : LaunchControl.EnabledFiles();
-        var withMsfs = new CheckBox
-        {
-            Content = L("MSFS açılınca CheckerenList de açılsın (2020 ve 2024)", "Start CheckerenList with MSFS (2020 and 2024)"),
-            IsChecked = enabled.Count > 0, IsEnabled = !options.Isolated && !LaunchControl.IsBuildOutput
-        };
-        withMsfs.Click += (_, _) =>
-        {
-            var result = MsfsStartup.ApplyFiles(MsfsStartup.DiscoverFiles(), LaunchControl.Executable, withMsfs.IsChecked == true);
-            if (result.Errors.Count > 0) MessageBox.Show(this, string.Join("\n", result.Errors), "CheckerenList");
-            BuildSettings();
-        };
-        Row("MSFS", withMsfs);
-        Row("", Text(options.Isolated ? L("Yalıtılmış veri klasörü etkin.", "Isolated data folder is active.")
-            : enabled.Count == 0 ? L("Kapalı.", "Off.")
+        Row(L("MSFS otomatik başlatma", "MSFS auto-start"), Text(options.Isolated ? L("Yalıtılmış veri klasörü etkin.", "Isolated data folder is active.")
+            : enabled.Count == 0 ? L("Kapalı (yukarıdaki Hızlı kurulum'dan açabilirsin).", "Off (enable in Quick setup above).")
             : L("Açık: ", "On: ") + string.Join(", ", enabled.Select(f => LaunchControl.SimulatorName(f) + " → " + MsfsStartup.LaunchTarget(f))), 12, true));
         Row(L("Güncelleme", "Updates"), Toggle(L("Açılışta güncelleme denetle (yalnız bilgi; kendiliğinden indirmez)", "Check at start (never downloads by itself)"), Settings.CheckUpdates, v => Settings.CheckUpdates = v));
         var updateRow = new WrapPanel();
@@ -1243,23 +1368,20 @@ public partial class MainWindow
         try { voices = SpeechService.Voices(); } catch (Exception e) { Log.Write("voices", e); voices = []; }
         Row(L("Yerel Windows sesi", "Windows voice"), Choice(voices.Select(v => (v, v)).Prepend(("", L("Otomatik (İngilizce)", "Automatic (English)"))), Settings.VoiceName, v => Settings.VoiceName = v));
         Row(L("Konuşma hızı", "Rate"), Choice(Enumerable.Range(-3, 8).Select(i => (i.ToString(), i.ToString("+0;-0;0"))), Settings.SpeechRate.ToString(), v => Settings.SpeechRate = int.Parse(v)));
-        var volume = new Slider { Minimum = 0, Maximum = 1, Value = Settings.Volume };
-        volume.ValueChanged += (_, _) => Settings.Volume = volume.Value;
-        Row(L("Ses seviyesi", "Volume"), volume);
-        Row(L("Ses çıkışı", "Output device"), Choice(SpeechService.OutputDevices().Select(d => (d.Name, d.Name)).Prepend(("", L("Windows varsayılanı", "Windows default"))), Settings.OutputDevice, v => Settings.OutputDevice = v));
         Row(L("Kulaklık / interkom efekti", "Headset / intercom effect"), Choice(
         [
             (nameof(IntercomEffect.Off), L("Doğal ses (kapalı)", "Natural voice (off)")),
             (nameof(IntercomEffect.Headset), L("Kokpit interkom (Bose / modern kulaklık)", "Cockpit intercom (modern headset)")),
             (nameof(IntercomEffect.Classic), L("Klasik dar bant (belirgin klik ve telsiz tonu)", "Classic narrowband (distinct squelch & radio tone)"))
         ], Settings.Intercom.ToString(), v => Settings.Intercom = Enum.Parse<IntercomEffect>(v)));
+        Row("", Toggle(L("Kokpit onay sesi (EFB tık / tamamlanma sesi)", "Cockpit chime (subtle EFB click & completion tone)"), Settings.CockpitChime, v => Settings.CockpitChime = v));
         Row(L("Tuş/düğmeyle onayda cevap", "Answer on key/button confirm"), Choice(
         [
             (nameof(KeyAnswerVoice.Off), L("Sessiz (cevap söylenmez)", "Silent")),
             (nameof(KeyAnswerVoice.Recording), L("Eren'in sesi (kaydı yoksa bilgisayar sesi)", "Eren's voice (computer voice if not recorded)")),
             (nameof(KeyAnswerVoice.Computer), L("Bilgisayar sesi", "Computer voice"))
         ], Settings.KeyAnswer.ToString(), v => session.Engine.KeyAnswer = Settings.KeyAnswer = Enum.Parse<KeyAnswerVoice>(v)));
-        SettingsPanel.Children.Add(Text(L("Mikrofon kullanmayanlar için: aşağıdan “Onayla” tuşu atayabilir ya da ekrandaki ✓ düğmesine basabilirsin. Sesle cevap verdiğinde cevap tekrar edilmez.",
+        targetPanel.Children.Add(Text(L("Mikrofon kullanmayanlar için: aşağıdan “Onayla” tuşu atayabilir ya da ekrandaki ✓ düğmesine basabilirsin. Sesle cevap verdiğinde cevap tekrar edilmez.",
             "For pilots without a microphone: assign a Confirm key below or use the ✓ button. Spoken answers are not echoed."), 12, true));
         var test = new Button { Content = L("Sesi dene (Parking brake → Set)", "Test voice (Parking brake → Set)"), HorizontalAlignment = HorizontalAlignment.Left };
         test.Click += (_, _) =>
@@ -1277,12 +1399,17 @@ public partial class MainWindow
             inputs.Add((Settings.InputDevice, Settings.InputDevice + L(" · Bağlı değil", " · Disconnected")));
         Row(L("Mikrofon", "Microphone"), Choice(inputs, Settings.InputDevice, v => { Settings.InputDevice = v; voice.Stop(); }));
         Row("", Toggle(L("Bas-konuş (önerilen: ATC/telsiz konuşması onay sayılmaz)", "Push-to-talk (recommended)"), Settings.PushToTalk, v => Settings.PushToTalk = v));
-        SettingsPanel.Children.Add(Text(L("Bas-konuş tuşu atanmışsa sim bağlıyken mikrofon açık tutulur, ama yalnız tuşa basılıyken dinlenir. Her modda “before start checklist” gibi bir ad söyleyerek o checklisti başlatabilirsin.",
+        targetPanel.Children.Add(Text(L("Bas-konuş tuşu atanmışsa sim bağlıyken mikrofon açık tutulur, ama yalnız tuşa basılıyken dinlenir. Her modda “before start checklist” gibi bir ad söyleyerek o checklisti başlatabilirsin.",
             "With a key assigned the microphone is open while a sim is connected, but only heard while the key is held. In any mode, say a name such as “before start checklist” to start it."), 12, true));
+        Row("", Toggle(L("Sıkı ses doğrulaması (yalnızca birebir beklenen yanıtları kabul et)", "Strict voice verification (require exact expected phrasing)"), Settings.StrictVoiceConfirm, v => { Settings.StrictVoiceConfirm = v; BuildSettings(); }));
+        targetPanel.Children.Add(Text(L("Kapalıyken (varsayılan) aktif maddede kontrol komutu veya olumsuz söz söylenmediği sürece yanıtın onay sayılır; uçak telemetrisi varsa switch konumu yine kontrol edilir.",
+            "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available."), 12, true));
         settingsActiveVoiceModel = voice.LoadedModel;
         string modelDetails = settingsActiveVoiceModel.Length > 0
             ? Path.GetFileName(Path.TrimEndingDirectorySeparator(settingsActiveVoiceModel)) + " · " +
-                L("Sözlük doğrulaması etkin", "Vocabulary checking active")
+                (Settings.StrictVoiceConfirm
+                    ? L("Sıkı sözlük doğrulaması etkin", "Strict vocabulary verification")
+                    : L("Esnek ses onayı etkin", "Flexible voice confirmation active"))
             : L("Ses modeli yüklenmedi", "Speech model not loaded");
         Row(L("Etkin ses modeli", "Active speech model"), Text(modelDetails, 12, true));
         Row(L("Ses modeli klasörü (Vosk)", "Speech model folder (Vosk)"), PathRow(voice.ModelFolder() ?? L("Kurulu değil. Model klasörünü seç veya şuraya koy: ", "Not installed. Put a model in: ") + AppPaths.Models, () =>
@@ -1294,53 +1421,22 @@ public partial class MainWindow
         Header(L("Klavye tuş atamaları", "Keyboard keys"));
         var names = new Dictionary<string, string>
         {
-            ["ptt"] = L("Bas-konuş (IVAO/VATSIM PTT'den farklı olsun)", "Push-to-talk (not your radio PTT)"),
-            [Bindings.RadioPtt] = L("Telsiz PTT (sustur)", "Radio PTT (mute)"), ["confirm"] = L("Onayla / hazır checklisti başlat", "Confirm"),
+            [Bindings.RadioPtt] = L("Telsiz PTT (sustur)", "Radio PTT (mute)"),
             ["flow"] = L("Akış tamam (sıradaki listeyi aç)", "Flow done (open the next list)"),
             ["repeat"] = L("Tekrarla", "Repeat"), ["skip"] = L("Atla", "Skip"), ["undo"] = L("Geri al", "Undo"), ["hold"] = L("Bekle / devam", "Hold / resume"), ["restart"] = L("Checklisti baştan başlat", "Restart checklist"),
             ["goaround"] = L("Pas geçtim (go-around)", "I am going around"),
             ["turnaround"] = L("Yeni bacak (turnaround)", "New leg (turnaround)")
         };
-        foreach (var action in Bindings.Actions)
-        {
-            var dock = new DockPanel();
-            var clear = new Button { Content = "✕", Margin = new Thickness(6, 0, 0, 0) };
-            var box = new TextBox { Text = Settings.Bindings.GetValueOrDefault(action, ""), IsReadOnly = true, ToolTip = L("Tıkla ve tuşa bas", "Click and press a key"), VerticalContentAlignment = VerticalAlignment.Center };
-            void Assign(string text)
-            {
-                if (text.Length == 0) Settings.Bindings.Remove(action); else Settings.Bindings[action] = text;
-                box.Text = text;
-                bindings?.Apply(Settings.Bindings);
-                store.Save();
-                rendering = true;
-            }
-            box.PreviewKeyDown += (_, e) =>
-            {
-                var key = e.Key == Key.System ? e.SystemKey : e.Key;
-                e.Handled = true;
-                if (key == Key.Tab) return;
-                if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift)
-                {
-                    if (action == Bindings.RadioPtt) Assign(key.ToString());
-                    return;
-                }
-                var mods = Keyboard.Modifiers;
-                Assign((mods.HasFlag(ModifierKeys.Control) ? "Ctrl+" : "") + (mods.HasFlag(ModifierKeys.Alt) ? "Alt+" : "") + (mods.HasFlag(ModifierKeys.Shift) ? "Shift+" : "") + key);
-            };
-            clear.Click += (_, _) => Assign("");
-            DockPanel.SetDock(clear, Dock.Right);
-            dock.Children.Add(clear);
-            dock.Children.Add(box);
-            Row(names[action], dock);
-        }
-        JoystickRows(Row);
+        foreach (var action in Bindings.Actions.Where(a => a is not "ptt" and not "confirm"))
+            KeyRow(action, names[action]);
+        JoystickRows(Row, targetPanel);
         AppendExtensionSettings(Header, Row, Choice, Toggle);
 
         var folder = new Button { Content = L("Kendi checklist profili klasörünü aç", "Open your profile folder"), HorizontalAlignment = HorizontalAlignment.Left };
         folder.Click += (_, _) => { Directory.CreateDirectory(AppPaths.UserProfiles); Process.Start(new ProcessStartInfo(AppPaths.UserProfiles) { UseShellExecute = true }); };
         Header(L("Kendi checklistin", "Your own checklists"));
-        SettingsPanel.Children.Add(Text(L("Bu klasördeki .json profilleri yüklenir; aynı kimlikli profil yerleşik olanın yerine geçer. Uygulama yeniden başlatılınca okunur.", "JSON profiles here replace built-in ones with the same id (restart to load)."), 12, true));
-        SettingsPanel.Children.Add(folder);
+        targetPanel.Children.Add(Text(L("Bu klasördeki .json profilleri yüklenir; aynı kimlikli profil yerleşik olanın yerine geçer. Uygulama yeniden başlatılınca okunur.", "JSON profiles here replace built-in ones with the same id (restart to load)."), 12, true));
+        targetPanel.Children.Add(folder);
 
         var flightLog = new Button { Content = L("Uçuş günlüğünü göster", "Show the flight log"), HorizontalAlignment = HorizontalAlignment.Left };
         flightLog.Click += (_, _) =>
@@ -1349,7 +1445,107 @@ public partial class MainWindow
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{AppPaths.FlightLog}\"") { UseShellExecute = true });
         };
         Header(L("Uçuş günlüğü ve hata bildirimi", "Flight log and issue reports"));
-        SettingsPanel.Children.Add(Text(L("ucus-gunlugu.txt program sürümünü, simülatörü, uçağı ve checklist sonuçlarını içerir. Sorun bildirirken dosyayı paylaşabilirsin. Dosya otomatik gönderilmez.", "ucus-gunlugu.txt includes the app version, simulator, aircraft and checklist results. You can share it when reporting an issue. The file is never sent automatically."), 12, true));
-        SettingsPanel.Children.Add(flightLog);
+        targetPanel.Children.Add(Text(L("ucus-gunlugu.txt program sürümünü, simülatörü, uçağı ve checklist sonuçlarını içerir. Sorun bildirirken dosyayı paylaşabilirsin. Dosya otomatik gönderilmez.", "ucus-gunlugu.txt includes the app version, simulator, aircraft and checklist results. You can share it when reporting an issue. The file is never sent automatically."), 12, true));
+        targetPanel.Children.Add(flightLog);
+    }
+
+    private double lastChecklistProgress = -1;
+    private string lastHeroKey = "";
+    private bool wasHeroCompleted;
+    private SpritePlayer? heroSpritePlayer;
+
+    private SpritePlayer HeroPlayer => heroSpritePlayer ??= new SpritePlayer(HeroSprite3D, fps: 34);
+
+    private void UpdateHeroAnimations(double progress, bool completed, string heroKey)
+    {
+        ChecklistProgressFill.SetResourceReference(Border.BackgroundProperty, completed ? "Ok" : "Accent");
+        if (completed && !wasHeroCompleted)
+        {
+            wasHeroCompleted = true;
+            HeroSprite3D.Width = 84;
+            HeroSprite3D.Height = 84;
+            HeroPlayer.Play(complete: true);
+        }
+        else if (!completed) wasHeroCompleted = false;
+        if (Math.Abs(progress - lastChecklistProgress) > 0.001)
+        {
+            lastChecklistProgress = progress;
+            var anim = new System.Windows.Media.Animation.DoubleAnimation(progress, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+            };
+            ChecklistProgressScale.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+        }
+        if (heroKey != lastHeroKey)
+        {
+            lastHeroKey = heroKey;
+            var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+            HeroSlide.BeginAnimation(TranslateTransform.YProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+            HeroContent.BeginAnimation(OpacityProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(0.35, 1.0, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+        }
+    }
+
+    private void FlashHeroConfirm()
+    {
+        if (closed) return;
+        var okBrush = Theme.Brush("Ok") as SolidColorBrush;
+        var borderBrush = Theme.Brush("Border") as SolidColorBrush;
+        if (okBrush is null || borderBrush is null) return;
+        var animated = new SolidColorBrush(okBrush.Color);
+        HeroCard.BorderBrush = animated;
+        var anim = new System.Windows.Media.Animation.ColorAnimation(okBrush.Color, borderBrush.Color, TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+        anim.Completed += (_, _) => HeroCard.SetResourceReference(Border.BorderBrushProperty, "Border");
+        animated.BeginAnimation(SolidColorBrush.ColorProperty, anim);
+
+        HeroSprite3D.Width = 64;
+        HeroSprite3D.Height = 64;
+        if (HeroPlayer.Play(complete: false)) return;
+
+        HeroCheckBadge.BeginAnimation(OpacityProperty, null);
+        HeroCheckBadge.Opacity = 1;
+        var pop = new System.Windows.Media.Animation.DoubleAnimation(0.45, 1.0, TimeSpan.FromMilliseconds(220))
+        {
+            EasingFunction = new System.Windows.Media.Animation.BackEase { Amplitude = 0.45, EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+        HeroCheckScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+        HeroCheckScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+
+        HeroCheckPath.StrokeDashOffset = 28;
+        HeroCheckPath.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(28, 0, TimeSpan.FromMilliseconds(230))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+            });
+        HeroCheckBadge.BeginAnimation(OpacityProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(240))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(620)
+            });
+    }
+
+    private void FlashHeroWarning()
+    {
+        if (closed) return;
+        var warnBrush = Theme.Brush("Warn") as SolidColorBrush;
+        var borderBrush = Theme.Brush("Border") as SolidColorBrush;
+        if (warnBrush is not null && borderBrush is not null)
+        {
+            var animated = new SolidColorBrush(warnBrush.Color);
+            HeroCard.BorderBrush = animated;
+            var anim = new System.Windows.Media.Animation.ColorAnimation(warnBrush.Color, borderBrush.Color, TimeSpan.FromMilliseconds(550))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+            };
+            anim.Completed += (_, _) => HeroCard.SetResourceReference(Border.BorderBrushProperty, "Border");
+            animated.BeginAnimation(SolidColorBrush.ColorProperty, anim);
+        }
+        HeroSprite3D.Width = 64;
+        HeroSprite3D.Height = 64;
+        HeroPlayer.Play(SpriteAnimKind.Warning);
     }
 }

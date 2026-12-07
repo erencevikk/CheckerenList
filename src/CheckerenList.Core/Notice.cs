@@ -14,7 +14,7 @@ public sealed record Notice(NoticeKind Kind, string ListId, string Checklist, in
 /// </summary>
 public sealed class NoticeBoard
 {
-    public const double LingerSeconds = 5;
+    public const double LingerSeconds = 3;
     private RunState previous = RunState.Stopped;
     private ChecklistDefinition? previousList;
     private string previousMessage = "";

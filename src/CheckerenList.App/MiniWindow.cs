@@ -22,12 +22,16 @@ public sealed class MiniWindow : Window
     private readonly TextBlock feedback = new() { FontSize = 12, FontWeight = FontWeights.SemiBold,
         TextTrimming = TextTrimming.CharacterEllipsis, Visibility = Visibility.Collapsed };
     private readonly Button confirm, skip, repeat, hold;
-    private readonly Border panel;
-    private readonly StackPanel buttons;
+    private readonly Border panel, progressTrack, progressFill;
+    private readonly ScaleTransform progressScale = new(0, 1);
+    private readonly TranslateTransform textSlide = new(0, 0);
+    private readonly StackPanel buttons, textPanel;
     private readonly AppSettings settings;
     private bool dragging;
     private bool relevant, hovering, wasConnected;
     private RunState previousState = RunState.Stopped;
+    private string lastLine = "";
+    private double lastProgress = -1;
     private DateTimeOffset attentionUntil;
 
     public MiniWindow(AppSettings settings, Action<string> command, Action save)
@@ -68,16 +72,30 @@ public sealed class MiniWindow : Window
         buttons.Children.Add(repeat);
         buttons.Children.Add(skip);
         buttons.Children.Add(close);
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(title);
-        text.Children.Add(line);
-        text.Children.Add(detail);
-        text.Children.Add(feedback);
-        var dock = new DockPanel { Margin = new Thickness(12, 8, 10, 8) };
+        textPanel = new StackPanel { VerticalAlignment = VerticalAlignment.Center, RenderTransform = textSlide };
+        textPanel.Children.Add(title);
+        textPanel.Children.Add(line);
+        textPanel.Children.Add(detail);
+        textPanel.Children.Add(feedback);
+        var dock = new DockPanel { Margin = new Thickness(12, 6, 10, 8) };
         DockPanel.SetDock(buttons, Dock.Right);
         dock.Children.Add(buttons);
-        dock.Children.Add(text);
-        panel = new Border { BorderThickness = new Thickness(1), Child = dock };
+        dock.Children.Add(textPanel);
+
+        progressFill = new Border { CornerRadius = new CornerRadius(1.5), RenderTransformOrigin = new Point(0, 0.5), RenderTransform = progressScale };
+        progressFill.SetResourceReference(Border.BackgroundProperty, "Accent");
+        progressTrack = new Border { Height = 3, Margin = new Thickness(12, 6, 10, 0), CornerRadius = new CornerRadius(1.5), ClipToBounds = true, Child = progressFill };
+        progressTrack.SetResourceReference(Border.BackgroundProperty, "SurfaceAlt");
+
+        var layout = new Grid();
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        Grid.SetRow(progressTrack, 0);
+        Grid.SetRow(dock, 1);
+        layout.Children.Add(progressTrack);
+        layout.Children.Add(dock);
+
+        panel = new Border { BorderThickness = new Thickness(1), Child = layout };
         panel.SetResourceReference(Border.BorderBrushProperty, "Accent");
         Content = panel;
         MouseEnter += (_, _) => { hovering = true; RefreshAppearance(); };
@@ -132,7 +150,7 @@ public sealed class MiniWindow : Window
     private const string PauseSign = "❚❚", ResumeSign = "▶";
 
     internal void Update(string header, string current, string reading, string feedbackText, bool canConfirm, RunState state,
-        bool connected, bool offerOrWarning, DateTimeOffset now)
+        bool connected, bool offerOrWarning, DateTimeOffset now, double progress = 0)
     {
         bool holding = state == RunState.Holding;
         bool active = state is RunState.Running or RunState.Holding;
@@ -155,7 +173,46 @@ public sealed class MiniWindow : Window
         feedback.ToolTip = feedbackText.Length > 0 ? feedbackText : null;
         confirm.IsEnabled = canConfirm;
         skip.IsEnabled = repeat.IsEnabled = active;
+        UpdateAnimations(current, state == RunState.Completed, progress);
         RefreshAppearance();
+    }
+
+    private void UpdateAnimations(string current, bool completed, double progress)
+    {
+        progressFill.SetResourceReference(Border.BackgroundProperty, completed ? "Ok" : "Accent");
+        if (Math.Abs(progress - lastProgress) > 0.001)
+        {
+            lastProgress = progress;
+            progressScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(progress, TimeSpan.FromMilliseconds(240))
+                {
+                    EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+                });
+        }
+        if (current != lastLine)
+        {
+            lastLine = current;
+            var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+            textSlide.BeginAnimation(TranslateTransform.YProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+            textPanel.BeginAnimation(OpacityProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(0.4, 1.0, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+        }
+    }
+
+    internal void FlashConfirm()
+    {
+        var okBrush = Theme.Brush("Ok") as SolidColorBrush;
+        var accentBrush = Theme.Brush("Accent") as SolidColorBrush;
+        if (okBrush is null || accentBrush is null) return;
+        var animated = new SolidColorBrush(okBrush.Color);
+        panel.BorderBrush = animated;
+        var anim = new System.Windows.Media.Animation.ColorAnimation(okBrush.Color, accentBrush.Color, TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+        anim.Completed += (_, _) => panel.SetResourceReference(Border.BorderBrushProperty, "Accent");
+        animated.BeginAnimation(SolidColorBrush.ColorProperty, anim);
     }
 
     private void RefreshAppearance()

@@ -28,6 +28,16 @@ public sealed record JournalHeader(Guid Id, DateTimeOffset Started, DateTimeOffs
     public int ChecklistsTotal { get; init; }
     public int VerifiedItems { get; init; }
     public int Mismatches { get; init; }
+    public int PilotItems { get; init; }
+    public int VoiceItems { get; init; }
+    public int SkippedItems { get; init; }
+    public bool AllRequiredChecklistsCompleted { get; init; }
+    public string[] CompletedChecklistNames { get; init; } = [];
+    public string[] SkippedChecklistNames { get; init; } = [];
+
+    public bool HasSopAward => (AllRequiredChecklistsCompleted || (ChecklistsTotal > 0 && ChecklistsDone >= ChecklistsTotal)) && SkippedItems == 0;
+    public bool HasZeroMismatchAward => (VerifiedItems + PilotItems) > 0 && Mismatches == 0;
+    public bool HasPerfectAward => Score is >= 90 && HasSopAward && Mismatches == 0;
 }
 
 public sealed record JournalFlight(JournalHeader Header, JournalPoint[] Track, JournalWaypoint[] Planned,
@@ -63,6 +73,12 @@ public sealed record JournalStatistics(int Flights, double Seconds, int Touchdow
     (JournalHeader Flight, JournalResult Landing)? Best, (JournalHeader Flight, JournalResult Landing)? Lowest,
     (string Name, int Count)[] Aircraft, (string Name, int Count)[] Airports)
 {
+    public int SopAwards { get; init; }
+    public int ZeroMismatchAwards { get; init; }
+    public int PerfectAwards { get; init; }
+    public int CurrentSopStreak { get; init; }
+    public int BestSopStreak { get; init; }
+
     public static JournalStatistics Create(JournalHeader[] entries)
     {
         var flights = entries.Where(h => h.State != JournalState.InProgress).ToArray();
@@ -71,6 +87,16 @@ public sealed record JournalStatistics(int Flights, double Seconds, int Touchdow
             .Select(r => (Flight: h, Landing: r))).OrderBy(x => x.Landing.Time).ToArray();
         var scores = results.Where(r => r.Landing.Score is >= 0 and <= 100).OrderBy(r => r.Landing.Score).ToArray();
         var rates = results.Select(x => x.Landing.Rate).Where(r => r is < 0 and >= -10000).ToArray();
+
+        int sopCount = 0, zeroCount = 0, perfectCount = 0, curStreak = 0, bestStreak = 0;
+        foreach (var f in flights.OrderBy(h => h.Started))
+        {
+            if (f.HasSopAward) { sopCount++; curStreak++; bestStreak = Math.Max(bestStreak, curStreak); }
+            else if (f.ChecklistsTotal > 0) curStreak = 0;
+            if (f.HasZeroMismatchAward) zeroCount++;
+            if (f.HasPerfectAward) perfectCount++;
+        }
+
         return new(
             flights.Length,
             flights.Sum(h => h.AirSeconds),
@@ -80,7 +106,14 @@ public sealed record JournalStatistics(int Flights, double Seconds, int Touchdow
             scores.Length > 0 ? scores[^1] : null,
             scores.Length > 0 ? scores[0] : null,
             Top(flights.Select(h => h.Aircraft)),
-            Top(flights.SelectMany(h => new[] { h.Departure, h.Arrival })));
+            Top(flights.SelectMany(h => new[] { h.Departure, h.Arrival })))
+        {
+            SopAwards = sopCount,
+            ZeroMismatchAwards = zeroCount,
+            PerfectAwards = perfectCount,
+            CurrentSopStreak = curStreak,
+            BestSopStreak = bestStreak
+        };
     }
 
     private static (string, int)[] Top(IEnumerable<string> values) => values
@@ -200,7 +233,13 @@ public sealed class FlightJournalTracker
                 ChecklistsDone = debrief.CompletedLists,
                 ChecklistsTotal = debrief.TotalLists,
                 VerifiedItems = debrief.VerifiedItems,
-                Mismatches = debrief.Mismatches
+                Mismatches = debrief.Mismatches,
+                PilotItems = debrief.PilotItems,
+                VoiceItems = debrief.VoiceItems,
+                SkippedItems = debrief.SkippedItems,
+                AllRequiredChecklistsCompleted = debrief.AllRequiredCompleted,
+                CompletedChecklistNames = debrief.CompletedNames,
+                SkippedChecklistNames = debrief.SkippedNames
             };
             parkedFinished = false;
             Mark(since, partialAirStart ? JournalMark.ObservedAirborne : JournalMark.Takeoff);
@@ -229,7 +268,13 @@ public sealed class FlightJournalTracker
                 ChecklistsDone = debrief.CompletedLists,
                 ChecklistsTotal = debrief.TotalLists,
                 VerifiedItems = debrief.VerifiedItems,
-                Mismatches = debrief.Mismatches
+                Mismatches = debrief.Mismatches,
+                PilotItems = debrief.PilotItems,
+                VoiceItems = debrief.VoiceItems,
+                SkippedItems = debrief.SkippedItems,
+                AllRequiredChecklistsCompleted = debrief.AllRequiredCompleted,
+                CompletedChecklistNames = debrief.CompletedNames,
+                SkippedChecklistNames = debrief.SkippedNames
             };
 
             if (!header.PartialStart && s.Time - header.Started < TimeSpan.FromMinutes(2) &&
@@ -347,7 +392,13 @@ public sealed class FlightJournalTracker
             ChecklistsDone = debrief.CompletedLists,
             ChecklistsTotal = debrief.TotalLists,
             VerifiedItems = debrief.VerifiedItems,
-            Mismatches = debrief.Mismatches
+            Mismatches = debrief.Mismatches,
+            PilotItems = debrief.PilotItems,
+            VoiceItems = debrief.VoiceItems,
+            SkippedItems = debrief.SkippedItems,
+            AllRequiredChecklistsCompleted = debrief.AllRequiredCompleted,
+            CompletedChecklistNames = debrief.CompletedNames,
+            SkippedChecklistNames = debrief.SkippedNames
         };
         return BuildSnapshot();
     }
@@ -366,7 +417,13 @@ public sealed class FlightJournalTracker
             ChecklistsDone = debrief.CompletedLists,
             ChecklistsTotal = debrief.TotalLists,
             VerifiedItems = debrief.VerifiedItems,
-            Mismatches = debrief.Mismatches
+            Mismatches = debrief.Mismatches,
+            PilotItems = debrief.PilotItems,
+            VoiceItems = debrief.VoiceItems,
+            SkippedItems = debrief.SkippedItems,
+            AllRequiredChecklistsCompleted = debrief.AllRequiredCompleted,
+            CompletedChecklistNames = debrief.CompletedNames,
+            SkippedChecklistNames = debrief.SkippedNames
         };
         Mark(header.LastSeen, state == JournalState.Interrupted ? JournalMark.Interrupted : JournalMark.Finished);
         var result = BuildSnapshot();

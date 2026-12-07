@@ -15,7 +15,14 @@ public sealed record LandingRunway(string Airport, string Ident, double Latitude
 public sealed record LandingComponent(string Name, int Weight, double? Points);
 public sealed record LandingReplayFrame(double Seconds, double Latitude, double Longitude, double AglFt, double IasKt, double VsFpm, double G, bool OnGround);
 
-public sealed record ChecklistDebrief(int CompletedLists, int TotalLists, int VerifiedItems, int PilotItems, int Mismatches);
+public sealed record ChecklistDebrief(int CompletedLists, int TotalLists, int VerifiedItems, int PilotItems, int Mismatches)
+{
+    public int VoiceItems { get; init; }
+    public int SkippedItems { get; init; }
+    public bool AllRequiredCompleted { get; init; }
+    public string[] CompletedNames { get; init; } = [];
+    public string[] SkippedNames { get; init; } = [];
+}
 
 public sealed record LandingAssessment(string Category, int? Score, string? Runway, double? ThresholdM,
     double? CenterlineM, double? AlignmentDeg, double? PeakG, LandingComponent[] Components)
@@ -301,7 +308,10 @@ public static class LandingReportFormatter
             ChecklistsDone = 11,
             ChecklistsTotal = 11,
             VerifiedItems = 28,
-            Mismatches = 0
+            Mismatches = 0,
+            PilotItems = 16,
+            VoiceItems = 14,
+            CompletedChecklistNames = ["Cockpit preparation", "Before start", "After start", "Taxi", "Line up", "Approach", "Landing", "After landing", "Parking", "Securing the aircraft", "Turnaround"]
         };
         var demoTrack = new[]
         {

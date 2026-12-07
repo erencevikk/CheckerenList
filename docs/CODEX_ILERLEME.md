@@ -1,5 +1,14 @@
 # CheckerenList Codex ilerlemesi
 
+## 08.12.2026 · 0.6.21 Esnek ses onayı, sadeleştirilmiş arayüz, 3B animasyonlar ve kaptan ödülleri
+
+- **Varsayılan esnek ses onayı (`StrictVoiceConfirm = false`):** Aktif checklist maddesinde bas-konuş ile konuşulduğunda, söylenen söz kontrol komutu (`skip`, `hold`, `undo`, `repeat`, `restart`), açık olumsuzluk (`no`, `not`, `negative`...) veya açık karşı konum (`on` beklerken `off`, `up` beklerken `down` vb.) olmadığı sürece maddeyi onaylar; simülatör telemetrisi varsa switch doğrulaması yine uygulanır. Zorluk/birebir eşleşme isteyenler **Ayarlar → Mikrofon ve sesli komut → Sıkı ses doğrulaması** seçeneğini açabilir.
+- **Bas-konuş cümle bölünmesi ve uzun okuma iyileştirmeleri:** Bas-konuş tuşu basılıyken Vosk'un nefes/duraksama anında cümleyi ortadan kesmesi engellendi; tüm kayıt tuş bırakılınca tek parça çözülür. 3+ kelimeli cümlelerde güven skoru `Min` yerine ortalama ile hesaplanır. `NumericReadbacks.Vocabulary` içine `degrees`, `knots`, `hectopascals`, `inches`, `mcp` vb. eksik kalıp kelimeleri eklendi; `ChecklistSpeechVariants` `on` listesine `oh` eklendi.
+- **Sadeleştirilmiş arayüz & güncelleme bandı:** Ana sekmeler 4 başlığa indirildi (gelişmiş sekmeler Ayarlar'dan isteğe bağlı açılır), ikincil butonlar `Diğer ▾` menüsüne alındı, Ayarlar **Hızlı kurulum** + daraltılabilir **Gelişmiş ayarlar** şeklinde düzenlendi. Yeni sürüm bulunduğunda üstte `UpdateBanner` ve tepsi balonu gösterilir (`--msfs` küçültülmüş başlangıçta da çalışır).
+- **3B köşe bildirimi & kokpit EFB sesi:** Blender 5.3 ile üretilen 24 karelik 3B sprite şeritleri (`anim_confirm.png`, `anim_complete.png`, `anim_warning.png`), 3 sn tamamlanma kartı, kayarak kapanma ve isteğe bağlı kokpit onay sesleri (`sfx_tick.wav`, `sfx_complete.wav`) eklendi.
+- **Uçuş raporları: 3B Checklist madalyaları, SOP serisi ve kaptan rütbeleri:** Zorunlu checklistlerin tamamlanmasıyla (isteğe bağlı kapanış/devir listeleri hariç) **Tam SOP**, **Sıfır Uyuşmazlık** ve **Kusursuz Uçuş** 3B madalyaları, toplam madalya/SOP serisi sayaçları ve **Yardımcı Pilot**, **Hat Kaptanı**, **Baş Kaptan (Check Airman)** 3B rütbe rozetleri eklendi.
+- **Sınama durumu:** Kullanıcı dizinine `.NET SDK 10.0.404` kuruldu ve `220/220` otomatik test geçti. Fiziksel mikrofon ve canlı simülatör uçuşu henüz sınanmadı.
+
 ## 07.12.2026 · 0.6.20 Checklist ses benzerleri
 
 - Standart checklist cevaplarına ve sayısal okumalara sesçe yakın Vosk yazımları eklendi. Örneğin `auto break for` AUTOBRAKE FOUR, `flaps won plus eff` CONF 1+F, `gear dawn` GEAR DOWN olarak işlenir. Tam ifade açık maddeye bağlanır. Dolgu sesleri ve sayı olabilen kısa sözcükler ekipman adıyla birlikte aranır. [Ses benzerleri](CHECKLIST_SES_BENZERLERI.md)

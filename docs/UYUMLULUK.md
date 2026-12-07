@@ -1,5 +1,12 @@
 # Uyumluluk ve test matrisi
 
+## 0.6.21 · 08.12.2026
+
+- `StrictVoiceConfirm` varsayılan olarak kapalı (`false`): bas-konuş ile aktif maddede olumsuz/karşı konum ve kontrol komutları dışındaki konuşmalar onay sayılır; Ayarlar'dan sıkı moda geçilebilir.
+- Bas-konuş basılıyken cümlenin ortadan kesilmemesi, 3+ kelimeli okumalarda ortalama güven ve `NumericReadbacks.Vocabulary` eksik kelimelerinin eklenmesi uygulandı.
+- Sadeleştirilmiş 4 sekmeli arayüz, Hızlı kurulum, güncelleme bandı/tepsi bildirimi, 3B köşe bildirim animasyonları, kokpit EFB sesleri ve uçuş kayıtlarında 3B madalya / SOP serisi / kaptan rütbe rozetleri eklendi.
+- `.NET SDK 10.0.404` ile **220/220** otomatik test geçti. Fiziksel mikrofon ve canlı simülatör uçuşu henüz sınanmadı.
+
 ## 0.6.20 · 07.12.2026
 
 - 219/219 Release testi geçti. Sesçe yakın adaylar seçeneğe göre sınandı. Sayılı örneklerde yakıt birimi, hızlar, pist tarafı, kavşak, trim işareti ve pist durum kodu korunarak mevcut doğrulama yoluna verildi.

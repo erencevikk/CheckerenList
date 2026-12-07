@@ -67,6 +67,7 @@ public partial class MainWindow : Window
         session.Engine.KeyAnswer = Settings.KeyAnswer;
         session.Engine.AnnounceElectronicChecklist = Settings.AnnounceElectronicChecklist;
         session.Engine.Recorded += OnRecorded;
+        session.Engine.NegativeIssued += (_, _, _) => Dispatcher.BeginInvoke(() => { FlashHeroWarning(); noticeWindow?.FlashWarning(); });
         session.Engine.Changed += () => rendering = true;
         session.ProfileChanged += OnProfileChanged;
         session.Trace += line =>
@@ -89,6 +90,7 @@ public partial class MainWindow : Window
             bindings = new Bindings((HwndSource)PresentationSource.FromVisual(this)!);
             bindings.Pressed += action => OnAction(action);
             bindings.Apply(Settings.Bindings);
+            OnReady();
         };
         Loaded += (_, _) => OnReady();
         Closing += OnClosing;
@@ -105,8 +107,11 @@ public partial class MainWindow : Window
         foreach (var error in load.Errors) Log.Write("profile " + error);
     }
 
+    private bool ready;
     private void OnReady()
     {
+        if (ready) return;
+        ready = true;
         Topmost = Settings.AlwaysOnTop;
         if (Settings.ShowMiniPanel) ToggleMini(true);
         if (options.Screenshot is null)
@@ -128,13 +133,19 @@ public partial class MainWindow : Window
         controllerButtons.Tick += (_, _) => PollControllerButtons();
         controllerButtons.Start();
         if (options.Card) ShowCard(options.FromMsfs);
+        UpdateBannerDismiss.Click += (_, _) => UpdateBanner.Visibility = Visibility.Collapsed;
+        UpdateBannerOpen.Click += (_, _) =>
+        {
+            if (release?.Page is { } page)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true });
+        };
         if (options.CheckUpdates && Settings.CheckUpdates) _ = CheckForUpdates();
         if (options.Tab is { } tab)
         {
             if (int.TryParse(tab, out int index)) Tabs.SelectedIndex = index;
             else if (tab.Equals("logbook", StringComparison.OrdinalIgnoreCase)) Tabs.SelectedItem = TabLogbook;
             else if (tab.Equals("logbook-demo", StringComparison.OrdinalIgnoreCase)) OpenDemoLogbookReport();
-            else if (tab.Equals("sounds", StringComparison.OrdinalIgnoreCase)) Tabs.SelectedItem = TabSounds;
+            else if (tab.Equals("sounds", StringComparison.OrdinalIgnoreCase)) { TabSounds.Visibility = Visibility.Visible; Tabs.SelectedItem = TabSounds; }
             else if (tab.Equals("settings", StringComparison.OrdinalIgnoreCase)) Tabs.SelectedItem = TabSettings;
             else if (options.Isolated && tab.Equals("notice-demo", StringComparison.OrdinalIgnoreCase)) ShowSampleNotice();
         }
@@ -172,7 +183,23 @@ public partial class MainWindow : Window
         catch (Exception e) { Log.Write("update check", e); release = new(ReleaseCheckState.Unavailable); }
         finally { checkingRelease = false; }
         if (closed) return;
+        Log.Flight($"update check: {release?.State} {release?.Version} fromMsfs={options.FromMsfs}");
         ShowCardUpdate();
+        if (release?.State == ReleaseCheckState.NewRelease)
+        {
+            UpdateBannerText.Text = L(
+                $"Yeni sürüm yayınlandı: v{release.Version} (şu anki v{LaunchControl.Version})",
+                $"New version available: v{release.Version} (current v{LaunchControl.Version})");
+            UpdateBannerOpen.Content = L("Yeni sürümü indir", "Download update");
+            UpdateBanner.Visibility = Visibility.Visible;
+            if (release.Version is { } nextVersion)
+                tray?.NotifyUpdate(nextVersion.ToString(), Settings.Language == "tr");
+            if (options.FromMsfs || WindowState == WindowState.Minimized || !IsVisible)
+            {
+                card?.Close();
+                ShowFromTray();
+            }
+        }
         BuildSettings();
         rendering = true;
     }
@@ -213,6 +240,7 @@ public partial class MainWindow : Window
         voice.Context = VoiceContext();
         UpdateMicrophone();
         MicLevel.Value = voice.Level;
+        noticeWindow?.SetVoiceState(voice.Accepting, voice.Level);
         if (rendering || now - lastRender > TimeSpan.FromMilliseconds(500)) Render();
     }
 
@@ -335,6 +363,7 @@ public partial class MainWindow : Window
         if (closed || session.RadioPttHeld || RadioDown() || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
         if (about != VoiceContext()) return;
         if (TryApplyChecklistCorrection(result)) return;
+        if (TryApplyFlexibleVoiceConfirm(result, fromUnsure: true)) return;
         bool unknown = text.Contains("[unk]");
         // An open microphone hears the whole room: there, only a doubtful match is worth telling.
         if (unknown && !Settings.PushToTalk) return;
@@ -361,6 +390,28 @@ public partial class MainWindow : Window
         miniVoiceFeedback = default;
         heard = $"{L("Duyulan", "Heard")}: “{result.Text}” → {answer.ToUpperInvariant()}";
         Log.Flight(FormattableString.Invariant($"voice corrected: {LogValue(result.Text)} -> {answer} {result.Confidence:0.00} while asking {result.Context}"));
+        session.Command(VoiceCommandKind.Confirm, true, DateTimeOffset.UtcNow, answer);
+        rendering = true;
+        return true;
+    }
+
+    private bool TryApplyFlexibleVoiceConfirm(RecognizedSpeech result, bool fromUnsure)
+    {
+        if (Settings.StrictVoiceConfirm || !session.Engine.Active || session.Engine.Current?.Item is not { } item)
+            return false;
+        if (result.Context != VoiceContext()) return false;
+        bool allowUnknown = Settings.PushToTalk;
+        if (fromUnsure && !Settings.PushToTalk && (result.Confidence < 0.45 || result.Text.Contains("[unk]", StringComparison.Ordinal)))
+            return false;
+        if (!VoiceCommands.IsFlexibleConfirm(result.Text, item, allowUnknown)) return false;
+
+        string answer = VoiceCommands.Parse(result.Text, item) == VoiceCommandKind.Confirm ? result.Text : "checked";
+        unsureUntil = default;
+        miniVoiceFeedback = default;
+        heard = item.Options.Count == 0 && !string.IsNullOrWhiteSpace(item.Response)
+            ? $"{L("Sesle onaylandı", "Voice confirmed")} ✓ ({item.Response})"
+            : $"{L("Sesle onaylandı", "Voice confirmed")} ✓";
+        Log.Flight(FormattableString.Invariant($"voice flexible confirm: {LogValue(result.Text)} -> {answer} {result.Confidence:0.00} while asking {result.Context}"));
         session.Command(VoiceCommandKind.Confirm, true, DateTimeOffset.UtcNow, answer);
         rendering = true;
         return true;
@@ -412,6 +463,7 @@ public partial class MainWindow : Window
         }
         if (TryApplyChecklistCorrection(result)) return;
         var command = VoiceCommands.Parse(text, session.Engine.Current?.Item);
+        if (command == VoiceCommandKind.None && about == VoiceContext() && TryApplyFlexibleVoiceConfirm(result, fromUnsure: false)) return;
         if (command == VoiceCommandKind.None && about == VoiceContext()) ShowMiniVoiceFeedback(text, about);
         heard = $"{L("Duyulan", "Heard")}: “{text}”" + (command == VoiceCommandKind.None ? " — " + L("komut değil", "not a command") : "");
         // Starting over loses the progress, so it asks for the same certainty as opening a checklist.
@@ -471,6 +523,17 @@ public partial class MainWindow : Window
     {
         miniVoiceFeedback = default;
         miniConfirmation = entry.Status is "Verified" or "PilotVoice" or "PilotManual" ? entry : null;
+        if (miniConfirmation is not null)
+        {
+            bool listCompleted = session.Engine.State == RunState.Completed;
+            Dispatcher.BeginInvoke(() =>
+            {
+                FlashHeroConfirm();
+                mini?.FlashConfirm();
+                noticeWindow?.FlashConfirm();
+                if (Settings.CockpitChime) CockpitChime.Play(listCompleted);
+            });
+        }
         UpdateFlightLogContext();
         Log.Flight(FlightLogItem(entry));
         history.Add(entry);
@@ -610,7 +673,13 @@ public partial class MainWindow : Window
         }
         noticeWindow.SetMonitor(Settings.CornerNoticeMonitor);
         noticeWindow.SetPlacement(sample is not null);
+        var engine = session.Engine;
+        double noticeProgress = engine.State == RunState.Stopped || engine.Items.Count == 0 ? 0.0
+            : engine.State == RunState.Completed ? 1.0
+            : (double)engine.Items.Count(i => i.Done) / engine.Items.Count;
         var words = Words(notice, now);
+        if (notice.Kind != NoticeKind.Complete)
+            words = words with { Progress = noticeProgress, Completed = engine.State == RunState.Completed };
         noticeWindow.Present(sample is null ? words : words with
         {
             Note = L("Tercihini kaydetmek için bu kartı istediğin ekrana sürükle.", "Drag this card to the display you want to save.")
@@ -633,7 +702,7 @@ public partial class MainWindow : Window
         switch (notice.Kind)
         {
             case NoticeKind.Complete:
-                return new(prefix + notice.Checklist, "", L("✓ Checklist tamamlandı", "✓ Checklist complete"), "", "", "", false);
+                return new(prefix + notice.Checklist, "", L($"✓ {notice.Checklist} tamamlandı · {notice.Total}/{notice.Total}", $"✓ {notice.Checklist} complete · {notice.Total}/{notice.Total}"), "", "", "", false, 1.0, true);
             case NoticeKind.AllSkipped:
                 return new(prefix + notice.Checklist, "", AllSkippedText(), "", "", "", true);
             case NoticeKind.Expired:

@@ -59,6 +59,13 @@
                     <TextBlock x:Name="LandingBannerText" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
+            <Border x:Name="UpdateBanner" Visibility="Collapsed" Background="{DynamicResource ActiveRow}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                <DockPanel>
+                    <Button x:Name="UpdateBannerDismiss" Content="×" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,2"/>
+                    <Button x:Name="UpdateBannerOpen" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="10,3" FontWeight="Bold"/>
+                    <TextBlock x:Name="UpdateBannerText" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
             <Border x:Name="PmdgBanner" Visibility="Collapsed" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,0,8">
                 <DockPanel>
                     <Button x:Name="PmdgOpenIni" DockPanel.Dock="Right" Margin="6,0,0,0"/>
@@ -91,18 +98,44 @@
                     </Border>
                     <Grid Grid.Column="1">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                        <Border Background="{DynamicResource Surface}" CornerRadius="10" Padding="20,14" BorderBrush="{DynamicResource Border}" BorderThickness="1">
-                            <StackPanel>
-                                <TextBlock x:Name="ListTitle" Style="{StaticResource Dim}" FontSize="14"/>
-                                <TextBlock x:Name="ChallengeText" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                <TextBlock x:Name="ResponseText" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="ReadingText" FontSize="15" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                                <TextBlock x:Name="HeardText" Style="{StaticResource Dim}" Margin="0,2,0,0"/>
-                                <WrapPanel Margin="0,12,0,0">
-                                    <Button x:Name="ConfirmButton" Background="{DynamicResource Ok}" Foreground="{DynamicResource Bg}" FontWeight="Bold" MinWidth="120"/>
-                                    <Button x:Name="RepeatButton"/><Button x:Name="UndoButton"/><Button x:Name="SkipButton"/><Button x:Name="HoldButton"/><Button x:Name="RestartButton"/><Button x:Name="StopButton"/><Button x:Name="TurnaroundButton"/>
-                                </WrapPanel>
-                            </StackPanel>
+                        <Border x:Name="HeroCard" Background="{DynamicResource Surface}" CornerRadius="10" Padding="20,14" BorderBrush="{DynamicResource Border}" BorderThickness="1" ClipToBounds="True">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Height="4" CornerRadius="2" Background="{DynamicResource SurfaceAlt}" Margin="0,0,0,10" ClipToBounds="True">
+                                    <Border x:Name="ChecklistProgressFill" CornerRadius="2" Background="{DynamicResource Accent}" RenderTransformOrigin="0,0.5">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform x:Name="ChecklistProgressScale" ScaleX="0"/>
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Border>
+                                <Grid x:Name="HeroCheckBadge" Grid.Row="1" Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <ScaleTransform x:Name="HeroCheckScale" ScaleX="0.5" ScaleY="0.5"/>
+                                    </Grid.RenderTransform>
+                                    <Ellipse Width="30" Height="30" Fill="{DynamicResource Ok}"/>
+                                    <Path x:Name="HeroCheckPath" Data="M 8,15.5 L 13,20.5 L 22,10.5" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeDashArray="28" StrokeDashOffset="28"/>
+                                </Grid>
+                                <Image x:Name="HeroSprite3D" Grid.Row="1" Width="64" Height="64" HorizontalAlignment="Right" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <StackPanel x:Name="HeroContent" Grid.Row="1">
+                                    <StackPanel.RenderTransform>
+                                        <TranslateTransform x:Name="HeroSlide" Y="0"/>
+                                    </StackPanel.RenderTransform>
+                                    <TextBlock x:Name="ListTitle" Style="{StaticResource Dim}" FontSize="14"/>
+                                    <TextBlock x:Name="ChallengeText" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="ResponseText" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ReadingText" FontSize="15" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                    <TextBlock x:Name="HeardText" Style="{StaticResource Dim}" Margin="0,2,0,0"/>
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button x:Name="ConfirmButton" Background="{DynamicResource Ok}" Foreground="{DynamicResource Bg}" FontWeight="Bold" MinWidth="120"/>
+                                        <Button x:Name="RepeatButton"/><Button x:Name="SkipButton"/><Button x:Name="HoldButton"/>
+                                        <Button x:Name="MoreActionsButton"/>
+                                        <Button x:Name="UndoButton" Visibility="Collapsed"/><Button x:Name="RestartButton" Visibility="Collapsed"/><Button x:Name="StopButton" Visibility="Collapsed"/><Button x:Name="TurnaroundButton" Visibility="Collapsed"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
                         </Border>
                         <StackPanel Grid.Row="1" Margin="4,10">
                             <WrapPanel>

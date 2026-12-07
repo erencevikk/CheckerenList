@@ -26,6 +26,8 @@ public sealed class AppSettings
     public string VoiceModelFolder { get; set; } = "";
     /// <summary>When off the microphone listens whenever the copilot is silent.</summary>
     public bool PushToTalk { get; set; } = true;
+    /// <summary>When false (default), clear non-negative speech during an active item confirms it; when true, exact expected phrasing is required.</summary>
+    public bool StrictVoiceConfirm { get; set; }
     /// <summary>Action name -> keyboard key ("Ctrl+Alt+K").</summary>
     public Dictionary<string, string> Bindings { get; set; } = [];
     public bool AlwaysOnTop { get; set; }
@@ -42,6 +44,10 @@ public sealed class AppSettings
     public bool SetupHintDismissed { get; set; }
     public KeyAnswerVoice KeyAnswer { get; set; } = KeyAnswerVoice.Off;
     public IntercomEffect Intercom { get; set; } = IntercomEffect.Headset;
+    /// <summary>Subtle EFB/cockpit chime on item confirmation and checklist completion.</summary>
+    public bool CockpitChime { get; set; } = true;
+    /// <summary>When false (default), developer/advanced tabs (Signals, History, Sounds, Timing, Example data) stay hidden.</summary>
+    public bool ShowAdvancedTabs { get; set; }
     public AtcListenMode AtcListen { get; set; } = AtcListenMode.AutoResume;
     public string AtcExtraProcesses { get; set; } = "";
     public string SimBriefId { get; set; } = "";

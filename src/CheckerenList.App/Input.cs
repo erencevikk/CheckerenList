@@ -283,12 +283,17 @@ public sealed class VoiceInput : IDisposable
             {
                 if (!wasOpen) phraseContext = Context;
                 wasOpen = true;
-                if (variantGrammar.Length > 0 && !phraseTooLong)
+                bool ptt = settings().PushToTalk;
+                if ((ptt || variantGrammar.Length > 0) && !phraseTooLong)
                 {
                     if (phraseAudio.Length + count <= MaxPhraseBytes) phraseAudio.Write(buffer, 0, count);
                     else phraseTooLong = true;
                 }
-                if (recognizer.AcceptWaveform(buffer, count))
+                if (ptt)
+                {
+                    phraseContext ??= Context;
+                }
+                else if (recognizer.AcceptWaveform(buffer, count))
                 {
                     result = FinishPhrase(recognizer.Result());
                     phraseContext = null;
@@ -299,10 +304,26 @@ public sealed class VoiceInput : IDisposable
             {
                 // Releasing push-to-talk ends the phrase. If the copilot started talking, drop it instead.
                 wasOpen = false;
-                string final = recognizer.FinalResult();
-                recognizer.Reset();
-                if (!SuppressedBySpeech) result = FinishPhrase(final);
-                else ClearPhraseAudio();
+                if (settings().PushToTalk)
+                {
+                    if (!SuppressedBySpeech && phraseAudio.Length > 0)
+                    {
+                        var primary = DecodeWhole(recognizer, phraseAudio.GetBuffer(), checked((int)phraseAudio.Length), phraseContext ?? Context);
+                        result = FinishPhraseFromPrimary(primary);
+                    }
+                    else
+                    {
+                        recognizer.Reset();
+                        ClearPhraseAudio();
+                    }
+                }
+                else
+                {
+                    string final = recognizer.FinalResult();
+                    recognizer.Reset();
+                    if (!SuppressedBySpeech) result = FinishPhrase(final);
+                    else ClearPhraseAudio();
+                }
                 phraseContext = null;
             }
         }
@@ -318,9 +339,11 @@ public sealed class VoiceInput : IDisposable
         return alternate.CorrectedChecklistAnswer(item) is not null ? alternate : primary;
     }
 
-    private RecognizedSpeech FinishPhrase(string json)
+    private RecognizedSpeech FinishPhrase(string json) =>
+        FinishPhraseFromPrimary(Decode(json, phraseContext ?? Context));
+
+    private RecognizedSpeech FinishPhraseFromPrimary(RecognizedSpeech primary)
     {
-        var primary = Decode(json, phraseContext ?? Context);
         try
         {
             if (phraseTooLong || phraseAudio.Length == 0 || variantGrammar.Length == 0 || model is null) return primary;
@@ -331,9 +354,7 @@ public sealed class VoiceInput : IDisposable
                     variantRecognizer = new VoskRecognizer(model, 16000f, variantGrammar);
                     variantRecognizer.SetWords(true);
                 }
-                variantRecognizer.Reset();
-                variantRecognizer.AcceptWaveform(phraseAudio.GetBuffer(), checked((int)phraseAudio.Length));
-                return Decode(variantRecognizer.FinalResult(), primary.Context);
+                return DecodeWhole(variantRecognizer, phraseAudio.GetBuffer(), checked((int)phraseAudio.Length), primary.Context);
             });
         }
         catch (Exception e)
@@ -345,6 +366,18 @@ public sealed class VoiceInput : IDisposable
         {
             ClearPhraseAudio();
         }
+    }
+
+    private static RecognizedSpeech DecodeWhole(VoskRecognizer rec, byte[] buffer, int length, string context)
+    {
+        rec.Reset();
+        bool ended = rec.AcceptWaveform(buffer, length);
+        var first = Decode(ended ? rec.Result() : rec.FinalResult(), context);
+        if (!ended) return first;
+        var rest = Decode(rec.FinalResult(), context);
+        if (string.IsNullOrWhiteSpace(rest.Text)) return first;
+        if (string.IsNullOrWhiteSpace(first.Text)) return rest;
+        return new RecognizedSpeech(first.Text + " " + rest.Text, context, (first.Confidence + rest.Confidence) / 2.0);
     }
 
     private void ClearPhraseAudio()
@@ -367,8 +400,14 @@ public sealed class VoiceInput : IDisposable
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        double confidence = root.TryGetProperty("result", out var words) && words.GetArrayLength() > 0
-            ? words.EnumerateArray().Min(w => w.GetProperty("conf").GetDouble()) : 0;
+        double confidence = 0;
+        if (root.TryGetProperty("result", out var words) && words.GetArrayLength() > 0)
+        {
+            int wordCount = words.GetArrayLength();
+            confidence = wordCount >= 3
+                ? words.EnumerateArray().Average(w => w.GetProperty("conf").GetDouble())
+                : words.EnumerateArray().Min(w => w.GetProperty("conf").GetDouble());
+        }
         return new(root.TryGetProperty("text", out var text) ? text.GetString() ?? "" : "", context, confidence);
     }
 

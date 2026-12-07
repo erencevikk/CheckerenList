@@ -65,6 +65,56 @@ public static class VoiceCommands
         ? item.Options.SelectMany(o => o.Accept.Prepend(o.Response)).Concat(UniversalConfirms)
         : item.Accept.Prepend(item.Response).Concat(UniversalConfirms);
 
+    private static readonly HashSet<string> NegativeOrHoldWords = new(StringComparer.Ordinal)
+    {
+        "no", "not", "negative", "cancel", "abort", "wait", "stop", "hold",
+        "hayir", "hayır", "yok", "iptal", "dur", "bekle", "degil", "değil"
+    };
+
+    private static readonly (string Expected, string[] Opposites)[] OppositeGroups =
+    [
+        ("on", ["off", "all off", "cut off", "cutoff"]),
+        ("off", ["on", "all on"]),
+        ("up", ["down", "gear down"]),
+        ("down", ["up", "gear up"]),
+        ("armed", ["disarm", "disarmed", "not armed"]),
+        ("disarm", ["arm", "armed"]),
+        ("set", ["released", "release", "not set"]),
+        ("released", ["set", "parking brake set"]),
+        ("closed", ["open"]),
+        ("normal", ["abnormal"]),
+    ];
+
+    /// <summary>
+    /// Flexible confirmation for default voice mode: accepts any non-empty utterance for an active item
+    /// unless it is a control command, a clear refusal/negative word, or an explicit opposite position.
+    /// </summary>
+    public static bool IsFlexibleConfirm(string utterance, ChecklistItem? item, bool allowUnknown = false)
+    {
+        if (item is null) return false;
+        if (Parse(utterance, item) is var parsed && parsed != VoiceCommandKind.None)
+            return parsed == VoiceCommandKind.Confirm;
+        string clean = Normalize(utterance.Replace("[unk]", " "));
+        if (clean.Length == 0) return allowUnknown && utterance.Contains("[unk]", StringComparison.Ordinal);
+        var words = clean.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Any(NegativeOrHoldWords.Contains)) return false;
+
+        var expected = ResponsesFor(item).Select(Normalize).ToHashSet(StringComparer.Ordinal);
+        if (expected.Count == 1)
+        {
+            string only = expected.First();
+            foreach (var (target, opposites) in OppositeGroups)
+            {
+                if (only == target || only.EndsWith(" " + target, StringComparison.Ordinal))
+                {
+                    if (opposites.Any(opp => clean == opp || words.Contains(opp)))
+                        return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private static IEnumerable<string> ResponsesFor(ChecklistItem item) =>
         item.Options.Count > 0 ? item.Options.Select(option => option.Response) : [item.Response];
 
