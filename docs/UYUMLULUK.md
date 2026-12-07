@@ -1,5 +1,16 @@
 # Uyumluluk ve test matrisi
 
+## 0.6.20 · 07.12.2026
+
+- 219/219 Release testi geçti. Sesçe yakın adaylar seçeneğe göre sınandı. Sayılı örneklerde yakıt birimi, hızlar, pist tarafı, kavşak, trim işareti ve pist durum kodu korunarak mevcut doğrulama yoluna verildi.
+- Son Vosk 0.22-lgraph taramasında yedi profilde 68/68 checklist adı ve 384/403 cevap kaydı kabul edildi. Beş NAV kaydı `now` olarak duyuldu ve NAV’a düzeltildi. Denenen 1.136 ters veya ilgisiz cevaptan hiçbiri kabul edilmedi. İki eksik WAV sayıma katılmadı.
+- ZIP içindeki 750 paket dosyası manifestteki SHA-256 özetleriyle karşılaştırıldı. Arşivden çıkarılan 0.6.20, yalıtılmış veri klasöründe Fenix örnek uçuşunu açtı. Fiziksel mikrofon ve canlı simülatör sınanmadı. [Ses benzerleri](CHECKLIST_SES_BENZERLERI.md)
+
+## 07.12.2026 · Checklist yanıtlarındaki ses tanıma hataları
+
+- 217/217 otomatik test geçti. Karşılığı olmayan bir maddede, düşük güvenli ve olumsuz ifadelerde düzeltme uygulanmadığı sınandı. Örnek 737 telemetrisinde düzeltilen NAV yanıtı, IRS OFF durumunda reddedildi ve iki seçici NAV durumuna geldiğinde pilot yanıtı olarak kaydedildi.
+- Vosk 0.22-lgraph ile yedi profilde 384/403 kayıt doğru yanıt olarak kabul edildi. Beş NAV denemesinde `now` çıktısı NAV’a düzeltildi. 1.136 ters veya ilgisiz yanıt denemesinde yanlış kabul görülmedi. İki eksik WAV sayıma katılmadı. Fiziksel mikrofon ve canlı simülatör sınanmadı. [Ses denemeleri](SESLI_CHECKLIST_YANIT_ONERILERI.md)
+
 ## 06.12.2026 · Securing the Aircraft
 
 - Airbus profillerinde 999 saniyelik tetik ayarı, A32X yedek koşulunda 998 ve 999 saniye sınırı, Parking tamamlandıktan sonra uygulamanın yeniden açılması ve tam adın sesli komut sözlüğünden listeyi açması sınandı. 216/216 test geçti. Fiziksel mikrofon ve canlı simülatör sınanmadı.

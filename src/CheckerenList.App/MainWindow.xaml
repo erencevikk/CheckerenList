@@ -104,10 +104,13 @@
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
-                        <WrapPanel Grid.Row="1" Margin="4,10">
-                            <RadioButton x:Name="ModeAuto" GroupName="mode"/><RadioButton x:Name="ModeVoice" GroupName="mode"/>
-                            <RadioButton x:Name="ModeManual" GroupName="mode"/><RadioButton x:Name="ModeRead" GroupName="mode"/>
-                        </WrapPanel>
+                        <StackPanel Grid.Row="1" Margin="4,10">
+                            <WrapPanel>
+                                <RadioButton x:Name="ModeAuto" GroupName="mode"/><RadioButton x:Name="ModeVoice" GroupName="mode"/>
+                                <RadioButton x:Name="ModeManual" GroupName="mode"/><RadioButton x:Name="ModeRead" GroupName="mode"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="ModeHelp" Style="{StaticResource Dim}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
                         <Border Grid.Row="2" Background="{DynamicResource Surface}" CornerRadius="8" Padding="4">
                             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ItemPanel"/></ScrollViewer>
                         </Border>

@@ -1,5 +1,17 @@
 # CheckerenList Codex ilerlemesi
 
+## 07.12.2026 · 0.6.20 Checklist ses benzerleri
+
+- Standart checklist cevaplarına ve sayısal okumalara sesçe yakın Vosk yazımları eklendi. Örneğin `auto break for` AUTOBRAKE FOUR, `flaps won plus eff` CONF 1+F, `gear dawn` GEAR DOWN olarak işlenir. Tam ifade açık maddeye bağlanır. Dolgu sesleri ve sayı olabilen kısa sözcükler ekipman adıyla birlikte aranır. [Ses benzerleri](CHECKLIST_SES_BENZERLERI.md)
+- Vosk önce standart sözlükle çözümler. İlk sonuç düşük güvenli veya tanınmamışsa aynı ses bellekteki kısa tampon üzerinden ses benzerleri sözlüğüyle yeniden değerlendirilir. Geçerli bir ilk sonuç korunur.
+- Ana penceredeki dört checklist modunun adı ve seçili modun ne yaptığına ilişkin kısa açıklama güncellendi.
+- .NET SDK 10.0.115 ile 219 Release testi geçti. Windows x64 paketi uygulama, Vosk modeli, SimConnect.dll ve .NET 10 çalışma zamanını içerir. ZIP’te 750 dosyanın SHA-256 özeti doğrulandı ve çıkarılan uygulama yalıtılmış Fenix örnek verisiyle açıldı. Fiziksel mikrofon ve canlı simülatör sınanmadı.
+
+## 07.12.2026 · Checklist yanıtlarındaki ses tanıma hataları
+
+- Vosk’un `now`, `arms` ve `idle descent` çıktıları, açık maddede karşılığı varsa sırasıyla NAV, ARMED veya IDLE DETENT olarak işlenir. Eşik değişikliği yalnız ölçülen NAV → `now` dönüşümüne uygulanır. Telemetri kontrolü mevcut onay yolundan geçer. [Ölçülen eşleşmeler](SESLI_CHECKLIST_YANIT_ONERILERI.md)
+- .NET SDK 10.0.115 ile derleme ve 217 otomatik test geçti. Fiziksel mikrofon ve canlı simülatör sınanmadı.
+
 ## 06.12.2026 · Securing the Aircraft
 
 - A32X ve A350 profillerinde Parking tamamlandıktan ve profil koşulları sağlandıktan sonraki otomatik bekleme 999 saniyeye çıkarıldı. “Securing the aircraft” tam adıyla süre dolmadan açılabilir. “Securing checklist” ve “last passenger left” komutları da kullanılabilir.

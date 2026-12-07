@@ -922,13 +922,12 @@ Test("legacy Boeing Tandır choice falls back to Normal without dropping timing 
     Check(preset.BaseTiming == "tandir", "loading rewrote the saved preset");
 });
 
-Test("speech grammar suppresses homophones only for their matching response and keeps radio and genuine opposites", () =>
+Test("speech grammar preserves transcript corrections, radio words and genuine opposites", () =>
 {
-    foreach (var (answer, filtered) in new (string, string[])[]
-        { ("Nav", ["now"]), ("Armed", ["arm", "arms"]), ("On", ["own"]) })
+    foreach (var (answer, variant) in new[] { ("Nav", "now"), ("Armed", "arms"), ("On", "own") })
     {
-        var grammar = VoiceCommands.Vocabulary(new ChecklistItem { Response = answer }).ToHashSet();
-        Check(filtered.All(word => !grammar.Contains(word)) && grammar.Contains(answer.ToLowerInvariant()),
+        var grammar = VoiceCommands.Vocabulary(new ChecklistItem { Response = answer }, contextualDecoys: false).ToHashSet();
+        Check(grammar.Contains(variant) && grammar.Contains(answer.ToLowerInvariant()),
             $"{answer}: expected response or homophone handling was wrong");
         Check(new[] { "off", "up", "down", "standby", "taxi", "via", "alpha", "bravo" }.All(grammar.Contains),
             $"{answer}: an opposite or radio guard disappeared");
@@ -936,6 +935,116 @@ Test("speech grammar suppresses homophones only for their matching response and 
     var neutral = VoiceCommands.Vocabulary(new ChecklistItem { Response = "Checked" }).ToHashSet();
     Check(neutral.IsSupersetOf(["now", "arm", "arms", "own"]), "unrelated item lost its decoys");
 });
+Test("observed Vosk transcript errors recover only their own checklist answer", () =>
+{
+    string? Correct(string text, double confidence, ChecklistItem item) =>
+        new CheckerenList.App.RecognizedSpeech(text, "test/item", confidence).CorrectedChecklistAnswer(item);
+    foreach (var profile in load.Profiles)
+    foreach (var item in profile.Checklists.SelectMany(list => list.Items))
+    {
+        var expected = item.Options.Count == 0 ? [item.Response] : item.Options.Select(o => o.Response).ToArray();
+        foreach (var (wrong, answer, confidence) in new[] { ("now", "nav", 0.53), ("arms", "armed", 0.87), ("idle descent", "idle detent", 1.0) })
+        {
+            bool applies = expected.Any(e => VoiceCommands.Normalize(e) == answer);
+            Check(Correct(wrong, confidence, item) == (applies ? answer : null), $"{profile.Id}/{item.Id}: {wrong}");
+            if (applies)
+            {
+                Check(VoiceCommands.Vocabulary(item).Contains(wrong) && VoiceCommands.Parse(answer, item) == VoiceCommandKind.Confirm,
+                    $"{item.Id}: not in grammar or canonical answer not accepted");
+                Check(Correct(wrong, 0.49, item) is null && Correct("[unk] " + wrong, 1, item) is null &&
+                    Correct("not " + wrong, 1, item) is null, $"{item.Id}: unclear or contradictory transcript recovered");
+            }
+        }
+        Check(Correct("no", 1, item) is null && Correct("ah", 1, item) is null &&
+            Correct("conf three one plus f", 1, item) is null, $"{item.Id}: an ambiguous transcript recovered");
+    }
+    var pmdg = load.Profiles.Single(p => p.Id == "pmdg-737");
+    var irs = pmdg.Checklists.SelectMany(c => c.Items).Single(i => i.Id == "irs_shutdown");
+    string corrected = Correct("now", 0.53, irs) ?? throw new Exception("PMDG NAV was not recovered");
+    var (verifier, _, _) = NewVerifier();
+    var engine = new CopilotEngine(new FakeSpeaker(), verifier);
+    engine.SetProfile(pmdg);
+    engine.SetMode(CopilotMode.Voice);
+    var values = new Dictionary<string, double> { ["b737.irs1"] = 0, ["b737.irs2"] = 0 };
+    engine.Observe(Live(0, values) with { Replay = true }, epoch);
+    engine.Start(new ChecklistDefinition { Id = "shutdown", Items = [irs] });
+    void Tick(int second) => engine.Tick(Live(second, values) with { Replay = true }, epoch.AddSeconds(second));
+    Tick(1);
+    Tick(2);
+    Check(!engine.Confirm(true, epoch.AddSeconds(3), corrected) &&
+        !engine.Confirm(true, epoch.AddSeconds(4), corrected), "corrected NAV overrode trusted OFF");
+    values["b737.irs1"] = values["b737.irs2"] = 20;
+    Tick(5);
+    Tick(6);
+    var itemRun = engine.Current!;
+    Check(engine.Confirm(true, epoch.AddSeconds(7), corrected) &&
+        itemRun is { Status: ItemStatus.PilotVoice, Option.Response: "Nav" }, "corrected NAV did not select the NAV option");
+});
+Test("checklist sound-alikes name their option and keep different choices separate", () =>
+{
+    ChecklistItem Item(params string[] answers) => new()
+    {
+        Options = answers.Select(answer => new ResponseOption { Response = answer }).ToList()
+    };
+    var cases = new[]
+    {
+        (Item("Nav", "Off"), "knave", "nav"),
+        (Item("On", "Off"), "own", "on"),
+        (Item("On", "Off"), "of", "off"),
+        (Item("Auto brake two", "Auto brake four"), "auto break for", "auto brake four"),
+        (Item("Config one", "Config one plus F", "Config three"), "flaps won plus eff", "config one plus f"),
+        (Item("T A", "T A R A"), "tee ay", "t a"),
+        (Item("T A", "T A R A"), "tee ay are ay", "t a r a"),
+        (Item("B T V", "Auto brake off"), "break to vacate", "b t v"),
+        (Item("Down", "Up"), "gear done", "down"),
+        (Item("Down", "Up"), "gear cup", "up"),
+        (Item("Landing no blue"), "landing no blew", "landing no blue")
+    };
+    foreach (var (item, transcript, expected) in cases)
+        Check(VoiceCommands.CorrectedAnswer(transcript, item) == expected &&
+            VoiceCommands.SpeechVariantVocabulary(item).Contains(transcript), $"missing {transcript} → {expected}");
+
+    var contradictory = Item("Config one plus F", "Config three");
+    Check(!VoiceCommands.Vocabulary(Item("Nav")).Contains("knave") &&
+        VoiceCommands.SpeechVariantVocabulary(Item("Nav")).Contains("knave"), "rare candidates entered the first-pass vocabulary");
+    Check(VoiceCommands.CorrectedAnswer("conf three one plus f", contradictory) is null &&
+        VoiceCommands.CorrectedAnswer("now", Item("Off")) is null &&
+        VoiceCommands.CorrectedAnswer("one", Item("On", "Off")) is null &&
+        VoiceCommands.CorrectedAnswer("done", Item("Down", "Up")) is null &&
+        VoiceCommands.CorrectedAnswer("uh", Item("Down", "Up")) is null &&
+        VoiceCommands.CorrectedAnswer("not armed", Item("Armed", "Disarm")) is null, "ambiguous or unrelated answer was recovered");
+    Check(new CheckerenList.App.RecognizedSpeech("knave", "test", 0.55).CorrectedChecklistAnswer(Item("Nav")) is null,
+        "a new NAV alias inherited the special threshold for the measured now transcript");
+    var active = Item("On", "Off");
+    var knownOff = new CheckerenList.App.RecognizedSpeech("off", "test", 0.99);
+    var doubtful = new CheckerenList.App.RecognizedSpeech("[unk]", "test", 1);
+    var heardOwn = new CheckerenList.App.RecognizedSpeech("own", "test", 0.82);
+    Check(CheckerenList.App.VoiceInput.PreferVariant(knownOff, active, () => throw new Exception("rechecked a clear answer")) == knownOff &&
+        CheckerenList.App.VoiceInput.PreferVariant(doubtful, active, () => heardOwn) == heardOwn &&
+        CheckerenList.App.VoiceInput.PreferVariant(doubtful, Item("Off"), () => heardOwn) == doubtful, "fallback changed a clear or unrelated answer");
+});
+
+Test("numeric sound-alikes preserve the parsed values, units, direction and complete readback", () =>
+{
+    var cases = new[]
+    {
+        (NumericReadback.Fuel, "six thousand kilo grams, pumps own", "six thousand kilograms, pumps on"),
+        (NumericReadback.TakeoffSpeeds, "vee won one tree five, vee are one four zero, vee too one four five",
+            "v one one three five, v r one four zero, v two one four five"),
+        (NumericReadback.TakeoffRunway, "run way two seven write intersection bravo too", "runway two seven right intersection bravo two"),
+        (NumericReadback.PitchTrim, "tram -0.5 percent", "trim -0.5 percent"),
+        (NumericReadback.RunwayCondition, "runway condition code for", "runway condition code four")
+    };
+    foreach (var (kind, heard, expected) in cases)
+    {
+        var item = new ChecklistItem { Readback = kind, Response = "Checked" };
+        Check(VoiceCommands.CorrectedAnswer(heard, item) == expected && NumericReadbacks.Matches(kind, expected), $"missing {heard}");
+    }
+    var runway = new ChecklistItem { Readback = NumericReadback.TakeoffRunway };
+    Check(VoiceCommands.CorrectedAnswer("runway four seven write", runway) is null &&
+        VoiceCommands.CorrectedAnswer("runway two seven left", runway) is null, "invalid runway or already valid readback was rewritten");
+});
+
 Test("speech dictionary filters complete utterances and retains supported safety decoys and Checked", () =>
 {
     var words = new HashSet<string>(["two", "flaps", "checked", "own", "off", "engines", "started"]);

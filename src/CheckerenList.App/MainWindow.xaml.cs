@@ -305,10 +305,11 @@ public partial class MainWindow : Window
         // Flow sentences are only listened for with push-to-talk: an open microphone must not open checklists.
         if (!pushed)
         {
-            var grammar = VoiceCommands.Vocabulary(session.Engine.Current?.Item, session.Profile,
+            var item = session.Engine.Current?.Item;
+            var grammar = VoiceCommands.Vocabulary(item, session.Profile,
                 Settings.PushToTalk ? session.FlowsNow : null, voice.UsesContextualDecoys);
             if (Settings.PushToTalk) grammar = grammar.Concat(session.TimingVoicePhrases).Append(timingPreviewPhrase).Where(phrase => phrase.Length > 0).Distinct();
-            voice.SetVocabulary(grammar);
+            voice.SetVocabulary(grammar, item);
         }
     }
 
@@ -333,6 +334,7 @@ public partial class MainWindow : Window
         if (timingVoicePreview is { } preview) { preview(new RecognizedSpeech(text, "", Math.Min(confidence, 0.79))); return; }
         if (closed || session.RadioPttHeld || RadioDown() || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
         if (about != VoiceContext()) return;
+        if (TryApplyChecklistCorrection(result)) return;
         bool unknown = text.Contains("[unk]");
         // An open microphone hears the whole room: there, only a doubtful match is worth telling.
         if (unknown && !Settings.PushToTalk) return;
@@ -350,6 +352,19 @@ public partial class MainWindow : Window
 
     private string VoiceContext() =>
         session.Engine.Current is { } run ? session.Engine.Checklist!.Id + "/" + run.Item.Id : "";
+
+    private bool TryApplyChecklistCorrection(RecognizedSpeech result)
+    {
+        if (result.Context != VoiceContext() ||
+            result.CorrectedChecklistAnswer(session.Engine.Current?.Item) is not { } answer) return false;
+        unsureUntil = default;
+        miniVoiceFeedback = default;
+        heard = $"{L("Duyulan", "Heard")}: “{result.Text}” → {answer.ToUpperInvariant()}";
+        Log.Flight(FormattableString.Invariant($"voice corrected: {LogValue(result.Text)} -> {answer} {result.Confidence:0.00} while asking {result.Context}"));
+        session.Command(VoiceCommandKind.Confirm, true, DateTimeOffset.UtcNow, answer);
+        rendering = true;
+        return true;
+    }
 
     private void OnHeard(RecognizedSpeech result)
     {
@@ -395,6 +410,7 @@ public partial class MainWindow : Window
             rendering = true;
             return;
         }
+        if (TryApplyChecklistCorrection(result)) return;
         var command = VoiceCommands.Parse(text, session.Engine.Current?.Item);
         if (command == VoiceCommandKind.None && about == VoiceContext()) ShowMiniVoiceFeedback(text, about);
         heard = $"{L("Duyulan", "Heard")}: “{text}”" + (command == VoiceCommandKind.None ? " — " + L("komut değil", "not a command") : "");

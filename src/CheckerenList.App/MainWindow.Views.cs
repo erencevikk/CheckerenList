@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -56,7 +57,14 @@ public partial class MainWindow
         foreach (var (button, mode) in new[] { (ModeAuto, CopilotMode.Auto), (ModeVoice, CopilotMode.Voice), (ModeManual, CopilotMode.Manual), (ModeRead, CopilotMode.ReadOnly) })
         {
             button.IsChecked = Settings.Mode == mode;
-            button.Checked += (_, _) => { Settings.Mode = mode; session.Engine.SetMode(mode); heard = ""; rendering = true; };
+            button.Checked += (_, _) =>
+            {
+                Settings.Mode = mode;
+                session.Engine.SetMode(mode);
+                ModeHelp.Text = AutomationProperties.GetHelpText(button);
+                heard = "";
+                rendering = true;
+            };
         }
         ProfileBox.SelectionChanged += (_, _) =>
         {
@@ -124,10 +132,27 @@ public partial class MainWindow
             "Clears post-flight offers after landing/parking and re-arms pre-departure checklists for the next leg.");
         OfferAccept.Content = L("Başlat", "Start");
         OfferDismiss.Content = L("Şimdi değil", "Not now");
-        ModeAuto.Content = L("Otomatik yardımcı pilot", "Auto copilot");
-        ModeVoice.Content = L("Sesli karşılıklı", "Voice");
-        ModeManual.Content = L("Manuel", "Manual");
-        ModeRead.Content = L("Yalnız oku", "Read only");
+        foreach (var (button, label, help) in new[]
+        {
+            (ModeAuto, L("Otomatik doğrula", "Auto-check"),
+                L("Uygulama simülatörden doğrulayabildiği maddeleri kendi geçer. Kalanları sen onaylarsın.",
+                    "The app advances through items it can verify in the simulator. You confirm the rest.")),
+            (ModeVoice, L("Sesle yanıtla", "Answer by voice"),
+                L("Her soruya sesle yanıt ver. Bas-konuş açıksa tuşu kullan.",
+                    "Answer each question aloud. Use the push-to-talk key if enabled.")),
+            (ModeManual, L("Elle onayla", "Confirm manually"),
+                L("Her maddeyi ekrandaki Onayla düğmesi, klavye veya joystick ile onayla.",
+                    "Confirm each item with the on-screen Confirm button, a keyboard key or a joystick button.")),
+            (ModeRead, L("Sadece dinle", "Listen only"),
+                L("Uygulama soruyu ve cevabı okuyup ilerler. Maddeler geçmişe okundu olarak işlenir.",
+                    "The app reads the question and answer and moves on. Items are logged as read aloud."))
+        })
+        {
+            button.Content = label;
+            button.ToolTip = help;
+            AutomationProperties.SetHelpText(button, help);
+            if (button.IsChecked == true) ModeHelp.Text = help;
+        }
         SignalHelp.Text = L(
             "Bir eşleme canlı simde doğrulanana kadar maddeyi kendiliğinden kapatmaz. Kokpitte kumandayı iki yöne oynat; değer her seferinde doğru yönde değişiyorsa “Doğru çalışıyor” de. Onay, simülatör + profil bazında saklanır (MSFS 2020 ve 2024 ayrı). Düğme en az iki farklı değer görülünce açılır.",
             "A mapping never closes an item by itself until confirmed in a live sim. Move the control both ways; if the value follows correctly, press “Works correctly”. Confirmation is stored per simulator and profile. The button unlocks after two different values were seen.");

@@ -12,6 +12,17 @@ namespace CheckerenList.App;
 public sealed record RecognizedSpeech(string Text, string Context, double Confidence)
 {
     public bool ClearForFlow => Confidence >= VoiceInput.FlowConfidence;
+    internal bool IsClear => Confidence >= VoiceInput.MinimumConfidence && !Text.Contains("[unk]") &&
+        !string.IsNullOrWhiteSpace(Text);
+
+    internal string? CorrectedChecklistAnswer(ChecklistItem? item)
+    {
+        if (Text.Contains("[unk]")) return null;
+        var corrected = VoiceCommands.CorrectedAnswer(Text, item);
+        // The shipped NAV clip repeatedly returns "now" at 0.53–0.57.
+        double minimum = corrected == "nav" && VoiceCommands.Normalize(Text) == "now" ? 0.50 : VoiceInput.MinimumConfidence;
+        return Confidence >= minimum ? corrected : null;
+    }
 }
 
 /// <summary>
@@ -29,6 +40,12 @@ public sealed class VoiceInput : IDisposable
     private Model? model;
     private readonly Dictionary<string, bool> knownWords = new(StringComparer.Ordinal);
     private VoskRecognizer? recognizer;
+    private VoskRecognizer? variantRecognizer;
+    private ChecklistItem? variantItem;
+    private string variantGrammar = "";
+    private readonly MemoryStream phraseAudio = new();
+    private bool phraseTooLong;
+    private const int MaxPhraseBytes = 16_000 * 2 * 15;
     private string grammar = "", loadedModel = "", openDevice = "";
     private bool wasOpen;
     private long retryAfter;
@@ -112,6 +129,10 @@ public sealed class VoiceInput : IDisposable
             {
                 recognizer?.Dispose();
                 recognizer = null;
+                variantRecognizer?.Dispose();
+                variantRecognizer = null;
+                variantGrammar = "";
+                ClearPhraseAudio();
                 model?.Dispose();
                 model = null;
                 loadedModel = "";
@@ -179,17 +200,35 @@ public sealed class VoiceInput : IDisposable
         lock (sync) return model is null ? [] : SayablePhrases(phrases, KnowsWord).ToArray();
     }
 
+    internal static string VariantGrammar(ChecklistItem? item, string[] primary, Func<string, bool> knowsWord)
+    {
+        string[] extra = item is null ? [] : SayablePhrases(VoiceCommands.SpeechVariantVocabulary(item), knowsWord)
+            .Except(primary).ToArray();
+        return extra.Length == 0 ? "" : JsonSerializer.Serialize(primary.Concat(extra));
+    }
+
     /// <summary>Limits recognition to complete phrases the installed model can recognize.</summary>
-    public void SetVocabulary(IEnumerable<string> phrases)
+    public void SetVocabulary(IEnumerable<string> phrases, ChecklistItem? item = null)
     {
         lock (sync)
         {
             if (model is null || clock() < grammarRetryAfter) return;
             // Vosk silently drops unknown tokens from a grammar. Filter entire phrases before that can happen.
-            string next = JsonSerializer.Serialize(SayablePhrases(phrases, KnowsWord).Append("[unk]"));
+            var primary = SayablePhrases(phrases, KnowsWord).Append("[unk]").ToArray();
+            string next = JsonSerializer.Serialize(primary);
+            string nextVariant = VariantGrammar(item, primary, KnowsWord);
+            if (variantGrammar != nextVariant || !ReferenceEquals(item, variantItem))
+            {
+                variantRecognizer?.Dispose();
+                variantRecognizer = null;
+                variantGrammar = nextVariant;
+                variantItem = item;
+                ClearPhraseAudio();
+            }
             if (recognizer is not null && next == grammar) return;
             recognizer?.Dispose();
             recognizer = null;
+            ClearPhraseAudio();
             try
             {
                 recognizer = new VoskRecognizer(model, 16000f, next);
@@ -244,9 +283,14 @@ public sealed class VoiceInput : IDisposable
             {
                 if (!wasOpen) phraseContext = Context;
                 wasOpen = true;
+                if (variantGrammar.Length > 0 && !phraseTooLong)
+                {
+                    if (phraseAudio.Length + count <= MaxPhraseBytes) phraseAudio.Write(buffer, 0, count);
+                    else phraseTooLong = true;
+                }
                 if (recognizer.AcceptWaveform(buffer, count))
                 {
-                    result = Decode(recognizer.Result(), phraseContext ?? Context);
+                    result = FinishPhrase(recognizer.Result());
                     phraseContext = null;
                 }
                 else phraseContext ??= Context;
@@ -257,13 +301,56 @@ public sealed class VoiceInput : IDisposable
                 wasOpen = false;
                 string final = recognizer.FinalResult();
                 recognizer.Reset();
-                if (!SuppressedBySpeech) result = Decode(final, phraseContext ?? Context);
+                if (!SuppressedBySpeech) result = FinishPhrase(final);
+                else ClearPhraseAudio();
                 phraseContext = null;
             }
         }
         if (result is null || string.IsNullOrWhiteSpace(result.Text)) return;
-        if (result.Confidence >= MinimumConfidence && !result.Text.Contains("[unk]")) Heard?.Invoke(result);
+        if (result.IsClear) Heard?.Invoke(result);
         else Unsure?.Invoke(result);
+    }
+
+    internal static RecognizedSpeech PreferVariant(RecognizedSpeech primary, ChecklistItem? item, Func<RecognizedSpeech> secondPass)
+    {
+        if (item is null || primary.IsClear || primary.CorrectedChecklistAnswer(item) is not null) return primary;
+        var alternate = secondPass();
+        return alternate.CorrectedChecklistAnswer(item) is not null ? alternate : primary;
+    }
+
+    private RecognizedSpeech FinishPhrase(string json)
+    {
+        var primary = Decode(json, phraseContext ?? Context);
+        try
+        {
+            if (phraseTooLong || phraseAudio.Length == 0 || variantGrammar.Length == 0 || model is null) return primary;
+            return PreferVariant(primary, variantItem, () =>
+            {
+                if (variantRecognizer is null)
+                {
+                    variantRecognizer = new VoskRecognizer(model, 16000f, variantGrammar);
+                    variantRecognizer.SetWords(true);
+                }
+                variantRecognizer.Reset();
+                variantRecognizer.AcceptWaveform(phraseAudio.GetBuffer(), checked((int)phraseAudio.Length));
+                return Decode(variantRecognizer.FinalResult(), primary.Context);
+            });
+        }
+        catch (Exception e)
+        {
+            Log.Write("voice variant recognition", e);
+            return primary;
+        }
+        finally
+        {
+            ClearPhraseAudio();
+        }
+    }
+
+    private void ClearPhraseAudio()
+    {
+        phraseAudio.SetLength(0);
+        phraseTooLong = false;
     }
 
     /// <summary>Something was said but not accepted: too uncertain, or not among the words asked for.</summary>
@@ -273,7 +360,7 @@ public sealed class VoiceInput : IDisposable
     public volatile bool SuppressedBySpeech;
 
     /// <summary>Measured with synthetic voices: correct answers 0.77 and up, a mumble taken for "up" 0.44.</summary>
-    private const double MinimumConfidence = 0.6;
+    internal const double MinimumConfidence = 0.6;
     /// <summary>Opening a checklist by a flow sentence asks for more certainty than answering an item.</summary>
     public const double FlowConfidence = 0.8;
     internal static RecognizedSpeech Decode(string json, string context)
@@ -303,6 +390,7 @@ public sealed class VoiceInput : IDisposable
         Level = 0;
         wasOpen = false;
         phraseContext = null;
+        ClearPhraseAudio();
         recognizer?.Reset();
     }
 
@@ -321,6 +409,8 @@ public sealed class VoiceInput : IDisposable
         {
             recognizer?.Dispose();
             recognizer = null;
+            variantRecognizer?.Dispose();
+            variantRecognizer = null;
             model?.Dispose();
             model = null;
         }

@@ -65,6 +65,27 @@ public static class VoiceCommands
         ? item.Options.SelectMany(o => o.Accept.Prepend(o.Response)).Concat(UniversalConfirms)
         : item.Accept.Prepend(item.Response).Concat(UniversalConfirms);
 
+    private static IEnumerable<string> ResponsesFor(ChecklistItem item) =>
+        item.Options.Count > 0 ? item.Options.Select(option => option.Response) : [item.Response];
+
+    public static string? CorrectedAnswer(string transcript, ChecklistItem? item)
+    {
+        if (item is null) return null;
+        string heard = Normalize(transcript);
+        if (heard.Length == 0 || IsControlPhrase(heard) ||
+            AcceptedFor(item).Any(phrase => Normalize(phrase) == heard) || NumericReadbacks.Matches(item.Readback, transcript))
+            return null;
+
+        var expected = ChecklistSpeechVariants.For(item).Where(c => c.Heard == heard)
+            .Select(c => c.Answer).Distinct().Take(2).ToArray();
+        return expected.Length switch
+        {
+            0 => ReadbackSpeechVariants.Correct(item.Readback, transcript),
+            1 => expected[0],
+            _ => null
+        };
+    }
+
     /// <summary>
     /// Opposite answers and sound-alikes. A restricted recogniser forces what it hears onto the closest word it
     /// knows (measured: "off" came out as "on"), so it needs these as competitors. They never confirm anything
@@ -111,21 +132,31 @@ public static class VoiceCommands
     public static IEnumerable<string> Vocabulary(ChecklistItem? current, AircraftProfile? profile = null,
         IEnumerable<ChecklistDefinition>? flows = null, bool contextualDecoys = true) =>
         Phrases.Values.SelectMany(x => x).Concat(current is null ? [] : AcceptedFor(current))
+            .Concat(current is null ? [] : ObservedTranscriptVocabulary(current))
             .Concat(NumericReadbacks.Vocabulary(current?.Readback ?? NumericReadback.None))
             .Concat(contextualDecoys ? DecoysFor(current) : Decoys)
             .Concat(profile?.Checklists.SelectMany(NamesFor) ?? [])
             .Concat(flows?.SelectMany(c => c.Trigger!.FlowPhrases) ?? [])
             .Select(Normalize).Where(x => x.Length > 0).Distinct();
 
+    private static IEnumerable<string> ObservedTranscriptVocabulary(ChecklistItem item)
+    {
+        var responses = ResponsesFor(item).Select(Normalize).ToHashSet();
+        if (responses.Contains("nav")) yield return "now";
+        if (responses.Contains("armed")) yield return "arms";
+        if (responses.Contains("idle detent")) yield return "idle descent";
+    }
+
+    public static IEnumerable<string> SpeechVariantVocabulary(ChecklistItem item) =>
+        ChecklistSpeechVariants.For(item).Select(c => c.Heard).Concat(ReadbackSpeechVariants.Vocabulary(item.Readback));
+
     private static IEnumerable<string> DecoysFor(ChecklistItem? item)
     {
         if (item is null) return Decoys;
-        var responses = (item.Options.Count > 0 ? item.Options.Select(option => option.Response) : [item.Response])
-            .Select(Normalize).ToHashSet();
+        var responses = ResponsesFor(item).Select(Normalize).ToHashSet();
         return Decoys.Where(word => word switch
         {
-            "now" => !responses.Contains("nav"),
-            "arm" or "arms" => !responses.Contains("armed"),
+            "arm" => !responses.Contains("armed"),
             "own" => !responses.Contains("on"),
             _ => true
         });

@@ -1,4 +1,4 @@
-﻿CheckerenList 0.6.19 • Windows x64 • Yalnız uçuş simülasyonu için
+CheckerenList 0.6.20 • Windows x64 • Yalnız uçuş simülasyonu için
 Geliştiren: Eren Çevik
 
 ENGLISH
