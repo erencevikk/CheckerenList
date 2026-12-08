@@ -5023,16 +5023,32 @@ Test("I18n locale dictionaries share exact keys, non-empty values and matching p
 
 Test("ReleaseNotes selects notes only for updates and localizes lines", () =>
 {
-    var v0623 = new AppVersion(0, 6, 23);
-    Check(ReleaseNotes.ToShow("", v0623, firstRun: true).Count == 0, "first run must not show release notes");
-    Check(ReleaseNotes.ToShow("0.6.23", v0623, firstRun: false).Count == 0, "same version must not show release notes");
-    var shown = ReleaseNotes.ToShow("0.6.22", v0623, firstRun: false);
-    Check(shown.Count == 1 && shown[0].Version.Equals(v0623), "upgrade from 0.6.22 must show 0.6.23 notes");
+    var v0624 = new AppVersion(0, 6, 24);
+    Check(ReleaseNotes.ToShow("", v0624, firstRun: true).Count == 0, "first run must not show release notes");
+    Check(ReleaseNotes.ToShow("0.6.24", v0624, firstRun: false).Count == 0, "same version must not show release notes");
+    var shown = ReleaseNotes.ToShow("0.6.23", v0624, firstRun: false);
+    Check(shown.Count == 1 && shown[0].Version.Equals(v0624), "upgrade from 0.6.23 must show 0.6.24 notes");
     foreach (var (lang, _) in I18n.Languages)
     {
         var lines = shown[0].Lines(lang);
-        Check(lines.Count >= 2 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty release note line for {lang}");
+        Check(lines.Count >= 1 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty release note line for {lang}");
     }
+});
+
+Test("Voice-requested checklist continues through all items even while ATC audio is active", () =>
+{
+    var speaker = new FakeSpeaker();
+    var session = new CopilotSession(speaker, new MemoryTrustStore(), new SessionChoices()) { Profiles = [fenix] };
+    session.Choose(fenix);
+    Check(session.StartByName("start approach checklist"), "voice start failed");
+    session.SetAtcAudio(true, autoResume: true);
+    Check(session.Engine.State == RunState.Running && !session.HeldByAtc, "ATC audio paused a voice-requested checklist");
+    for (int t = 1; t <= 40 && session.Engine.Active; t++)
+    {
+        session.Command(VoiceCommandKind.Confirm, byVoice: true, epoch.AddSeconds(t), "checked");
+        session.Tick(new Snapshot { Time = epoch.AddSeconds(t), Connected = true }, epoch.AddSeconds(t));
+    }
+    Check(!session.Engine.Active, "voice-requested checklist did not complete through all items");
 });
 
 Console.WriteLine($"\n{passed} passed, {failed} failed");

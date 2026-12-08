@@ -343,6 +343,7 @@
   "Next startup selection": "Sélection au prochain démarrage",
   "Next →": "Suiv. →",
   "Night": "Nuit",
+  "No ATC pause during voice-requested checklists: Once you start or answer a checklist by voice, it continues through all items without pausing for incoming ATC audio.": "Aucune pause ATC pendant les checklists lancées à la voix : dès que vous démarrez ou répondez à une checklist à la voix, elle se poursuit sur tous les points sans pause pour l'audio ATC.",
   "No GPS track points recorded.": "Aucun point GPS enregistré.",
   "No Pilot ID set.": "Aucun Pilot ID défini.",
   "No active checklist": "Aucune checklist active",

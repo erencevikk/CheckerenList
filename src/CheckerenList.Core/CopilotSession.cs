@@ -579,6 +579,8 @@ public sealed class CopilotSession
     public bool RadioPttHeld { get; private set; }
     public bool AtcAudioActive { get; private set; }
     public bool HeldByAtc { get; private set; }
+    private bool suppressAtcHold;
+    public bool AtcHoldSuppressed => suppressAtcHold && Engine.Active;
     private bool RadioBusy => RadioPttHeld || AtcAudioActive;
 
     public void SetRadioPtt(bool held)
@@ -598,6 +600,11 @@ public sealed class CopilotSession
         AtcAudioActive = active;
         if (active)
         {
+            if (AtcHoldSuppressed)
+            {
+                HeldByAtc = false;
+                return;
+            }
             if (Engine.State == RunState.Running)
             {
                 Engine.Hold();
@@ -628,6 +635,7 @@ public sealed class CopilotSession
     {
         if (RadioPttHeld) return;
         HeldByAtc = false;
+        suppressAtcHold = false;
         if (byHand) Note($"read {list.Id} (opened by the pilot)", list);
         openedByHand = byHand;
         openedFromCard = false;
@@ -703,7 +711,10 @@ public sealed class CopilotSession
     {
         var meant = VoiceCommands.ParseFlow(utterance, Profile).ToList();
         if (meant.Count == 0) return FlowResult.NotAFlow;
-        return meant.FirstOrDefault(FlowValid) is { } list ? Flow(list) : FlowResult.NotNow;
+        if (meant.FirstOrDefault(FlowValid) is not { } list) return FlowResult.NotNow;
+        var result = Flow(list);
+        if (result == FlowResult.Started) suppressAtcHold = true;
+        return result;
     }
 
     public IEnumerable<string> TimingVoicePhrases =>
@@ -800,9 +811,18 @@ public sealed class CopilotSession
     public bool StartByName(string utterance)
     {
         if (RadioPttHeld || VoiceCommands.ParseChecklist(utterance, Profile) is not { } list) return false;
-        if (ReferenceEquals(Engine.Checklist, list) && Engine.Active) Engine.Repeat();
+        if (ReferenceEquals(Engine.Checklist, list) && Engine.Active)
+        {
+            suppressAtcHold = true;
+            if (HeldByAtc && Engine.State == RunState.Holding) { HeldByAtc = false; Engine.Resume(); }
+            else Engine.Repeat();
+        }
         else if (RuleFor(list) is { HasVoice: true }) return false;
-        else Start(list);
+        else
+        {
+            Start(list);
+            suppressAtcHold = true;
+        }
         return true;
     }
 
@@ -810,6 +830,15 @@ public sealed class CopilotSession
     public void Command(VoiceCommandKind command, bool byVoice, DateTimeOffset now, string said = "")
     {
         if (RadioPttHeld) return;
+        if (byVoice && command != VoiceCommandKind.Hold)
+        {
+            suppressAtcHold = true;
+            if (HeldByAtc && Engine.State == RunState.Holding)
+            {
+                HeldByAtc = false;
+                Engine.Resume();
+            }
+        }
         switch (command)
         {
             case VoiceCommandKind.Confirm:
@@ -818,16 +847,26 @@ public sealed class CopilotSession
                 Trace?.Invoke($"answer {(accepted ? "accepted" : "rejected")} ({(byVoice ? "voice" : "manual")}) {item ?? "no active item"}");
                 break;
             case VoiceCommandKind.Repeat: Engine.Repeat(); break;
-            case VoiceCommandKind.Hold: HeldByAtc = false; Engine.Hold(); break;
+            case VoiceCommandKind.Hold: HeldByAtc = false; suppressAtcHold = false; Engine.Hold(); break;
             case VoiceCommandKind.Resume:
                 HeldByAtc = false;
                 if (Engine.State == RunState.Holding) Engine.Resume();
-                else if (!Engine.Active) AcceptOffer();
+                else if (!Engine.Active)
+                {
+                    AcceptOffer();
+                    if (byVoice && Engine.Active) suppressAtcHold = true;
+                }
                 break;
             case VoiceCommandKind.Undo: Engine.Undo(now); break;
             case VoiceCommandKind.Skip: Engine.Skip(now); break;
-            case VoiceCommandKind.Start: AcceptOffer(); break;
-            case VoiceCommandKind.Restart: Restart(); break;
+            case VoiceCommandKind.Start:
+                AcceptOffer();
+                if (byVoice && Engine.Active) suppressAtcHold = true;
+                break;
+            case VoiceCommandKind.Restart:
+                Restart();
+                if (byVoice && Engine.Active) suppressAtcHold = true;
+                break;
         }
     }
 }

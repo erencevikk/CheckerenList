@@ -343,6 +343,7 @@
   "Next startup selection": "下次启动选择",
   "Next →": "下一条 →",
   "Night": "夜间",
+  "No ATC pause during voice-requested checklists: Once you start or answer a checklist by voice, it continues through all items without pausing for incoming ATC audio.": "语音请求检查单期间不因 ATC 暂停：一旦通过语音启动或回答检查单，即使有传入的 ATC 语音，也会连续完成所有项目而不暂停。",
   "No GPS track points recorded.": "未记录 GPS 轨迹点。",
   "No Pilot ID set.": "未设置 Pilot ID。",
   "No active checklist": "无活动 Checklist",

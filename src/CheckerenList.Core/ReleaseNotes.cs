@@ -14,6 +14,11 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 24),
+        [
+            ("Sesle istenen checklistlerde ATC duraklatması yok: Mikrofonla başlattığın veya yanıtladığın bir checklist, tüm maddeleri bitene kadar arkada ATC konuşuyor olsa bile duraklamadan devam eder.",
+             "No ATC pause during voice-requested checklists: Once you start or answer a checklist by voice, it continues through all items without pausing for incoming ATC audio.")
+        ]),
         new(new AppVersion(0, 6, 23),
         [
             ("Daha doğal sesli checklist başlatma: \"start <liste> checklist\", \"request <liste> checklist\", \"start the checklist\" ve \"begin checklist\" komutları eklendi.",

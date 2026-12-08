@@ -134,7 +134,7 @@ public partial class MainWindow
         if (atcActive != session.AtcAudioActive)
         {
             session.SetAtcAudio(atcActive, autoResume);
-            if (atcActive) voice.Stop();
+            if (atcActive && !session.AtcHoldSuppressed && !PushDown()) voice.Stop();
             rendering = true;
         }
 

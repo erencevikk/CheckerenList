@@ -343,6 +343,7 @@
   "Next startup selection": "Выбор при следующем запуске",
   "Next →": "След. →",
   "Night": "Ночь",
+  "No ATC pause during voice-requested checklists: Once you start or answer a checklist by voice, it continues through all items without pausing for incoming ATC audio.": "Без паузы на ATC для чек-листов, запущенных голосом: после запуска или ответа голосом чек-лист проходит все пункты без остановки на входящий звук ATC.",
   "No GPS track points recorded.": "GPS-точки трека не записаны.",
   "No Pilot ID set.": "Pilot ID не задан.",
   "No active checklist": "Нет активного Checklist",
