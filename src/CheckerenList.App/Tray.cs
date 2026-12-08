@@ -1,3 +1,4 @@
+using CheckerenList.Core;
 using System.Drawing;
 using Forms = System.Windows.Forms;
 
@@ -29,32 +30,42 @@ public sealed class TrayIcon : IDisposable
         };
         icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) show(); };
         icon.BalloonTipClicked += (_, _) => show();
-        Language(true);
+        Language("en");
     }
 
-    public void Language(bool turkish)
+    public void Language(bool turkish) => Language(turkish ? "tr" : "en");
+
+    public void Language(string? language)
     {
-        open.Text = turkish ? "CheckerenList'i aç" : "Open CheckerenList";
-        mini.Text = turkish ? "Mini panel" : "Mini panel";
-        quit.Text = turkish ? "Çıkış" : "Quit";
+        open.Text = I18n.T(language, "CheckerenList'i aç", "Open CheckerenList");
+        mini.Text = I18n.T(language, "Mini panel", "Mini panel");
+        quit.Text = I18n.T(language, "Çıkış", "Quit");
     }
 
     /// <summary>Said once per run, the first time the window goes to the tray.</summary>
-    public void ExplainOnce(bool turkish)
+    public void ExplainOnce(bool turkish) => ExplainOnce(turkish ? "tr" : "en");
+
+    /// <summary>Said once per run, the first time the window goes to the tray.</summary>
+    public void ExplainOnce(string? language)
     {
         if (explained) return;
         explained = true;
         icon.ShowBalloonTip(5000, "CheckerenList",
-            turkish ? "Saatin yanındaki simgede çalışmaya devam ediyor. Kapatmak için simgeye sağ tıkla ▸ Çıkış."
-                    : "Still running next to the clock. To close it, right-click the icon and choose Quit.",
+            I18n.T(language,
+                "Saatin yanındaki simgede çalışmaya devam ediyor. Kapatmak için simgeye sağ tıkla ▸ Çıkış.",
+                "Still running next to the clock. To close it, right-click the icon and choose Quit."),
             Forms.ToolTipIcon.Info);
     }
 
-    public void NotifyUpdate(string version, bool turkish)
+    public void NotifyUpdate(string version, bool turkish) => NotifyUpdate(version, turkish ? "tr" : "en");
+
+    public void NotifyUpdate(string version, string? language)
     {
         icon.ShowBalloonTip(8000, "CheckerenList",
-            turkish ? $"Yeni sürüm yayınlandı: v{version}. İndirmek için tıkla."
-                    : $"New version available: v{version}. Click to open.",
+            I18n.F(language,
+                "Yeni sürüm yayınlandı: v{0}. İndirmek için tıkla.",
+                "New version available: v{0}. Click to open.",
+                version),
             Forms.ToolTipIcon.Info);
     }
 

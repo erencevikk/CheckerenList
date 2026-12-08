@@ -60,7 +60,7 @@ public partial class MainWindow
         {
             if (bannerFlight is null) return;
             var full = journalStore?.Read(bannerFlight.Header.Id) ?? bannerFlight;
-            Clipboard.SetText(LandingReportFormatter.Plain(full, Math.Max(0, full.Landings.Length - 1), Settings.Language == "tr"));
+            Clipboard.SetText(LandingReportFormatter.Plain(full, Math.Max(0, full.Landings.Length - 1), Settings.Language));
         };
         LandingBannerDismiss.Click += (_, _) =>
         {
@@ -198,12 +198,11 @@ public partial class MainWindow
     private string LatestLandingSummaryLine()
     {
         if (bannerFlight is not { } f) return "";
-        bool tr = Settings.Language == "tr";
-        var culture = CultureInfo.GetCultureInfo(tr ? "tr-TR" : "en-US");
+        var culture = I18n.Culture(Settings.Language);
         var l = f.Landings.LastOrDefault();
         var a = l?.Assessment;
         var parts = new List<string>();
-        if (a?.Score is { } sc) parts.Add($"{LandingReportFormatter.ScoreMark(sc)} {sc}/100 ({LandingReportFormatter.ScoreLabel(sc, tr)})");
+        if (a?.Score is { } sc) parts.Add($"{LandingReportFormatter.ScoreMark(sc)} {sc}/100 ({LandingReportFormatter.ScoreLabel(sc, Settings.Language)})");
         if (a?.Runway is { } rwy) parts.Add(rwy);
         if (l?.Rate is { } vs && vs < 0) parts.Add($"{vs.ToString("F0", culture).Replace('-', '−')} fpm");
         if (a?.PeakG is { } g) parts.Add($"{g.ToString("F2", culture)} G");
@@ -257,7 +256,7 @@ public partial class MainWindow
         var importBtn = new Button
         {
             Content = ppAvail > 0
-                ? L($"📥 PilotPing'den içe aktar ({ppAvail})", $"📥 Import PilotPing ({ppAvail})")
+                ? LF("📥 PilotPing'den içe aktar ({0})", "📥 Import PilotPing ({0})", ppAvail)
                 : L("📥 PilotPing'den içe aktar", "📥 Import PilotPing"),
             Margin = new Thickness(6, 0, 0, 0),
             Padding = new Thickness(10, 4, 10, 4)
@@ -315,7 +314,7 @@ public partial class MainWindow
             selectedLandingIndex = Math.Max(0, (selectedFlight?.Landings.Length ?? 1) - 1);
         }
 
-        leftNav.Children.Add(NavBtn(L($"📋 Uçuş listesi ({allHeaders.Length})", $"📋 Flights ({allHeaders.Length})"), LogbookSubView.List));
+        leftNav.Children.Add(NavBtn(LF("📋 Uçuş listesi ({0})", "📋 Flights ({0})", allHeaders.Length), LogbookSubView.List));
         leftNav.Children.Add(NavBtn(L("🛬 İniş & checklist karnesi", "🛬 Landing & checklist report"), LogbookSubView.Detail, selectedFlight is not null));
         leftNav.Children.Add(NavBtn(L("📊 İstatistikler", "📊 Statistics"), LogbookSubView.Stats));
         LogbookToolbar.Children.Add(leftNav);
@@ -348,7 +347,7 @@ public partial class MainWindow
         if (journalStore is null) return;
         int count = journalStore.ImportFromPilotPing();
         logbookToast = count > 0
-            ? L($"✓ PilotPing klasöründen {count} uçuş kaydı salt-okunur kopyalandı.", $"✓ Imported {count} flight(s) from PilotPing (read-only).")
+            ? LF("✓ PilotPing klasöründen {0} uçuş kaydı salt-okunur kopyalandı.", "✓ Imported {0} flight(s) from PilotPing (read-only).", count)
             : L("PilotPing klasöründe yeni aktarılacak tamamlanmış uçuş bulunamadı.", "No new completed flights found in PilotPing folder.");
         logbookView = LogbookSubView.List;
         RenderLogbook();
@@ -367,13 +366,13 @@ public partial class MainWindow
         };
         if (dlg.ShowDialog(this) != true) return;
         journalStore.ExportCsv(dlg.FileName, rows);
-        logbookToast = L($"✓ {rows.Length} uçuş CSV olarak kaydedildi: {dlg.FileName}", $"✓ Saved {rows.Length} flight(s) to {dlg.FileName}");
+        logbookToast = LF("✓ {0} uçuş CSV olarak kaydedildi: {1}", "✓ Saved {0} flight(s) to {1}", rows.Length, dlg.FileName);
         RenderLogbook();
     }
 
     private void BuildLogbookList(JournalHeader[] allHeaders, int ppAvail, bool tr)
     {
-        var culture = CultureInfo.GetCultureInfo(tr ? "tr-TR" : "en-US");
+        var culture = I18n.Culture(Settings.Language);
         string N(double v, string fmt) => v.ToString(fmt, culture).Replace('-', '−');
 
         // Filter row
@@ -460,7 +459,7 @@ public partial class MainWindow
             {
                 var bImport = new Button
                 {
-                    Content = L($"📥 PilotPing'deki {ppAvail} uçuşu tek tıkla içe aktar", $"📥 Import {ppAvail} PilotPing flight(s)"),
+                    Content = LF("📥 PilotPing'deki {0} uçuşu tek tıkla içe aktar", "📥 Import {0} PilotPing flight(s)", ppAvail),
                     Margin = new Thickness(0, 0, 8, 0),
                     Padding = new Thickness(12, 6, 12, 6),
                     FontWeight = FontWeights.Bold
@@ -493,7 +492,7 @@ public partial class MainWindow
             string arr = string.IsNullOrWhiteSpace(h.Arrival) ? "—" : h.Arrival;
             string cs = string.IsNullOrWhiteSpace(h.Callsign) ? "" : $"  ·  {h.Callsign}";
             int mins = Math.Max(1, (int)Math.Round(h.AirSeconds / 60));
-            string dur = mins >= 60 ? (tr ? $"{mins / 60} sa {mins % 60:D2} dk" : $"{mins / 60}h {mins % 60:D2}m") : (tr ? $"{mins} dk" : $"{mins}m");
+            string dur = mins >= 60 ? LF("{0} sa {1:D2} dk", "{0}h {1:D2}m", mins / 60, mins % 60) : LF("{0} dk", "{0}m", mins);
 
             var col0 = new StackPanel();
             col0.Children.Add(Text($"{dep}  →  {arr}{cs}", 16, false, FontWeights.Bold));
@@ -504,13 +503,13 @@ public partial class MainWindow
             var col1 = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             if (h.Score is { } sc)
             {
-                var scoreTxt = Text($"{LandingReportFormatter.ScoreMark(sc)} {sc}/100 · {LandingReportFormatter.ScoreLabel(sc, tr)}", 14.5, false, FontWeights.Bold);
+                var scoreTxt = Text($"{LandingReportFormatter.ScoreMark(sc)} {sc}/100 · {LandingReportFormatter.ScoreLabel(sc, Settings.Language)}", 14.5, false, FontWeights.Bold);
                 scoreTxt.Foreground = ScoreBrush(sc);
                 col1.Children.Add(scoreTxt);
             }
             else
             {
-                col1.Children.Add(Text(StateText(h.State, tr), 13.5, true, FontWeights.SemiBold));
+                col1.Children.Add(Text(StateText(h.State, Settings.Language), 13.5, true, FontWeights.SemiBold));
             }
             var metrics = new List<string>();
             if (h.Rate is { } vs && vs < 0) metrics.Add($"{N(vs, "F0")} fpm");
@@ -534,7 +533,7 @@ public partial class MainWindow
             var delBtn = new Button { Content = L("Sil", "Delete"), Padding = new Thickness(8, 5, 8, 5) };
             delBtn.Click += (_, _) =>
             {
-                if (MessageBox.Show(this, L($"{dep} → {arr} uçuş kaydı silinsin mi?", $"Delete {dep} → {arr} flight record?"),
+                if (MessageBox.Show(this, LF("{0} → {1} uçuş kaydı silinsin mi?", "Delete {0} → {1} flight record?", dep, arr),
                         "CheckerenList", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
                 {
                     journalStore?.Delete(id);
@@ -557,7 +556,7 @@ public partial class MainWindow
 
     private void BuildLogbookDetail(JournalFlight flight, bool tr)
     {
-        var culture = CultureInfo.GetCultureInfo(tr ? "tr-TR" : "en-US");
+        var culture = I18n.Culture(Settings.Language);
         string N(double v, string fmt) => v.ToString(fmt, culture).Replace('-', '−');
 
         var h = flight.Header;
@@ -604,7 +603,7 @@ public partial class MainWindow
                 int idx = i;
                 var lb = new Button
                 {
-                    Content = L($"İniş #{i + 1}", $"Landing #{i + 1}") + (flight.Landings[i].Assessment?.Score is { } s ? $" ({s}/100)" : ""),
+                    Content = LF("İniş #{0}", "Landing #{0}", i + 1) + (flight.Landings[i].Assessment?.Score is { } s ? $" ({s}/100)" : ""),
                     Margin = new Thickness(0, 0, 6, 0),
                     Padding = new Thickness(10, 3, 10, 3),
                     FontWeight = idx == ldgIdx ? FontWeights.Bold : FontWeights.Normal
@@ -623,12 +622,12 @@ public partial class MainWindow
         var tiles = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 8) };
         string scoreVal = a?.Score is { } sc ? $"{LandingReportFormatter.ScoreMark(sc)} {sc}/100" : "—";
         string scoreSub = a?.Score is { } sc2
-            ? LandingReportFormatter.ScoreLabel(sc2, tr) + (a.WindBonus > 0 ? (tr ? $" (+{a.WindBonus} rüzgâr)" : $" (+{a.WindBonus} wind)") : "")
+            ? LandingReportFormatter.ScoreLabel(sc2, Settings.Language) + (a.WindBonus > 0 ? LF(" (+{0} rüzgâr)", " (+{0} wind)", a.WindBonus) : "")
             : L("Ölçüm yok", "No score");
         tiles.Children.Add(MetricTile(L("İNİŞ PUANI", "LANDING SCORE"), scoreVal, scoreSub, a?.Score is { } sc3 ? ScoreBrush(sc3) : null));
 
         string rwyVal = a?.Runway ?? "—";
-        string rwySub = a?.ThresholdM is { } th ? (tr ? $"Eşikten {N(th, "F0")} m" : $"{N(th, "F0")} m past threshold") : L("Pist eşleşmesi", "Runway match");
+        string rwySub = a?.ThresholdM is { } th ? LF("Eşikten {0} m", "{0} m past threshold", N(th, "F0")) : L("Pist eşleşmesi", "Runway match");
         tiles.Children.Add(MetricTile(L("PİST & BÖLGE", "RUNWAY & TDZ"), rwyVal, rwySub));
 
         string vsVal = ldg?.Rate is { } vs && vs < 0 ? $"{N(vs, "F0")} fpm" : "—";
@@ -642,7 +641,7 @@ public partial class MainWindow
         string clVal = a?.CenterlineM is { } cl
             ? $"{N(Math.Abs(cl), "F1")} m " + (Math.Abs(cl) < 0.2 ? "✓" : cl > 0 ? L("sağ", "R") : L("sol", "L"))
             : "—";
-        string clSub = a?.AlignmentDeg is { } al ? (tr ? $"Burun açısı {N(Math.Abs(al), "F1")}°" : $"Crab/align {N(Math.Abs(al), "F1")}°") : "Centerline";
+        string clSub = a?.AlignmentDeg is { } al ? LF("Burun açısı {0}°", "Crab/align {0}°", N(Math.Abs(al), "F1")) : "Centerline";
         tiles.Children.Add(MetricTile(L("MERKEZ HATTI", "CENTERLINE"), clVal, clSub));
 
         string attVal = ldg?.Pitch is { } pt ? $"{N(pt, "F1")}° pitch" : "—";
@@ -651,13 +650,13 @@ public partial class MainWindow
 
         string windVal = a?.CrosswindKt is { } xw ? $"{N(Math.Abs(xw), "F0")} kt " + L("yan", "xwind") : "—";
         string windSub = a?.HeadwindKt is { } hw
-            ? (hw >= 0 ? (tr ? $"{N(hw, "F0")} kt kafa rüzgârı" : $"{N(hw, "F0")} kt headwind") : (tr ? $"{N(-hw, "F0")} kt arka rüzgâr" : $"{N(-hw, "F0")} kt tailwind"))
+            ? (hw >= 0 ? LF("{0} kt kafa rüzgârı", "{0} kt headwind", N(hw, "F0")) : LF("{0} kt arka rüzgâr", "{0} kt tailwind", N(-hw, "F0")))
             : L("Pist rüzgâr bileşeni", "Runway wind");
         tiles.Children.Add(MetricTile(L("RÜZGÂR BİLEŞENİ", "RUNWAY WIND"), windVal, windSub));
 
         string chkVal = h.ChecklistsTotal > 0 ? $"{h.ChecklistsDone}/{h.ChecklistsTotal}" : "—";
         string chkSub = h.ChecklistsTotal > 0
-            ? (tr ? $"{h.VerifiedItems} telemetri · {h.Mismatches} uyuşmazlık" : $"{h.VerifiedItems} verified · {h.Mismatches} mismatch")
+            ? LF("{0} telemetri · {1} uyuşmazlık", "{0} verified · {1} mismatch", h.VerifiedItems, h.Mismatches)
             : L("Checklist kaydı yok", "No checklist stats");
         tiles.Children.Add(MetricTile(L("CHECKLIST KARNESİ", "CHECKLIST DEBRIEF"), chkVal, chkSub,
             h.ChecklistsTotal > 0 && h.Mismatches == 0 && h.ChecklistsDone >= h.ChecklistsTotal ? Theme.Brush("Ok") : null));
@@ -677,7 +676,7 @@ public partial class MainWindow
             : h.ChecklistsTotal > 0
                 ? Math.Clamp((int)Math.Round(100.0 * Math.Min(h.ChecklistsDone, h.ChecklistsTotal) / h.ChecklistsTotal) - h.Mismatches * 5 - h.SkippedItems * 3, 0, 100)
                 : 0;
-        var sopScoreLabel = Text(h.ChecklistsTotal > 0 ? L($"SOP Uyumu: %{sopPct}", $"SOP Compliance: {sopPct}%") : L("Checklist verisi yok", "No checklist data"),
+        var sopScoreLabel = Text(h.ChecklistsTotal > 0 ? LF("SOP Uyumu: %{0}", "SOP Compliance: {0}%", sopPct) : L("Checklist verisi yok", "No checklist data"),
             14, false, FontWeights.Bold);
         sopScoreLabel.Foreground = Theme.Brush(sopPct >= 90 ? "Ok" : sopPct >= 60 ? "Accent" : "TextDim");
         DockPanel.SetDock(sopScoreLabel, Dock.Right);
@@ -732,12 +731,12 @@ public partial class MainWindow
             int manualOnly = Math.Max(0, h.PilotItems - h.VoiceItems);
             var statsParts = new List<string>
             {
-                L($"Tamamlanan liste: {h.ChecklistsDone}/{h.ChecklistsTotal}", $"Completed lists: {h.ChecklistsDone}/{h.ChecklistsTotal}"),
-                L($"Telemetri: {h.VerifiedItems}", $"Telemetry: {h.VerifiedItems}"),
-                L($"Sesli: {h.VoiceItems}", $"Voice: {h.VoiceItems}"),
-                L($"Elle: {manualOnly}", $"Manual: {manualOnly}"),
-                L($"Atlanan: {h.SkippedItems}", $"Skipped: {h.SkippedItems}"),
-                L($"Uyuşmazlık: {h.Mismatches}", $"Mismatches: {h.Mismatches}")
+                LF("Tamamlanan liste: {0}/{1}", "Completed lists: {0}/{1}", h.ChecklistsDone, h.ChecklistsTotal),
+                LF("Telemetri: {0}", "Telemetry: {0}", h.VerifiedItems),
+                LF("Sesli: {0}", "Voice: {0}", h.VoiceItems),
+                LF("Elle: {0}", "Manual: {0}", manualOnly),
+                LF("Atlanan: {0}", "Skipped: {0}", h.SkippedItems),
+                LF("Uyuşmazlık: {0}", "Mismatches: {0}", h.Mismatches)
             };
             sopStack.Children.Add(Text(string.Join("  ·  ", statsParts), 12.5, true));
         }
@@ -807,7 +806,7 @@ public partial class MainWindow
             }
             if (a.BaseScore is { } bs && a.Score is { } fin && bs != fin)
             {
-                var pen = Text(L($"⚠ Güvenlik çarpanı cezası: {bs} → {fin}", $"⚠ Safety multiplier penalty: {bs} → {fin}"), 12.5, false, FontWeights.SemiBold);
+                var pen = Text(LF("⚠ Güvenlik çarpanı cezası: {0} → {1}", "⚠ Safety multiplier penalty: {0} → {1}", bs, fin), 12.5, false, FontWeights.SemiBold);
                 pen.Foreground = Theme.Brush("Warn");
                 pen.Margin = new Thickness(0, 10, 0, 0);
                 compStack.Children.Add(pen);
@@ -837,7 +836,7 @@ public partial class MainWindow
 
         if (flight.Timeline.Length > 0)
         {
-            string eventsLine = string.Join("   →   ", flight.Timeline.Select(ev => $"{ev.Time.ToLocalTime():HH:mm} {MarkLabel(ev.Kind, tr)}"));
+            string eventsLine = string.Join("   →   ", flight.Timeline.Select(ev => $"{ev.Time.ToLocalTime():HH:mm} {MarkLabel(ev.Kind, Settings.Language)}"));
             var evTxt = Text(eventsLine, 11.5, true);
             evTxt.Margin = new Thickness(0, 6, 0, 0);
             chartStack.Children.Add(evTxt);
@@ -873,17 +872,17 @@ public partial class MainWindow
 
     private void BuildLogbookStats(JournalHeader[] allHeaders, bool tr)
     {
-        var culture = CultureInfo.GetCultureInfo(tr ? "tr-TR" : "en-US");
+        var culture = I18n.Culture(Settings.Language);
         string N(double v, string fmt) => v.ToString(fmt, culture).Replace('-', '−');
         var s = JournalStatistics.Create(allHeaders);
 
         var tiles = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 10) };
         double hours = s.Seconds / 3600.0;
-        tiles.Children.Add(MetricTile(L("TOPLAM UÇUŞ", "TOTAL FLIGHTS"), s.Flights.ToString(culture), L($"{s.Touchdowns} teker koyma", $"{s.Touchdowns} touchdown(s)")));
-        tiles.Children.Add(MetricTile(L("HAVADA SÜRE", "AIR TIME"), $"{N(hours, "F1")} sa", L("Toplam uçuş saati", "Total flight hours")));
+        tiles.Children.Add(MetricTile(L("TOPLAM UÇUŞ", "TOTAL FLIGHTS"), s.Flights.ToString(culture), LF("{0} teker koyma", "{0} touchdown(s)", s.Touchdowns)));
+        tiles.Children.Add(MetricTile(L("HAVADA SÜRE", "AIR TIME"), LF("{0} sa", "{0} h", N(hours, "F1")), L("Toplam uçuş saati", "Total flight hours")));
         tiles.Children.Add(MetricTile(L("ORTALAMA PUAN", "AVERAGE SCORE"),
             s.AverageScore is { } avg ? $"{N(avg, "F1")} / 100" : "—",
-            s.AverageScore is { } avg2 ? LandingReportFormatter.ScoreLabel((int)Math.Round(avg2), tr) : "—",
+            s.AverageScore is { } avg2 ? LandingReportFormatter.ScoreLabel((int)Math.Round(avg2), Settings.Language) : "—",
             s.AverageScore is { } avg3 ? ScoreBrush((int)Math.Round(avg3)) : null));
         tiles.Children.Add(MetricTile(L("ORTALAMA DİKEY HIZ", "AVG TOUCHDOWN VS"),
             s.AverageRate is { } rate ? $"{N(rate, "F0")} fpm" : "—", L("Tüm puanlı inişler", "Across scored landings")));
@@ -892,7 +891,7 @@ public partial class MainWindow
         var medalsCard = LogCard(new Thickness(16, 12, 16, 14));
         var medalsStack = new StackPanel();
         var medalsHeader = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var streakText = Text(L($"Güncel SOP Serisi: {s.CurrentSopStreak}  ·  En İyi Seri: {s.BestSopStreak}", $"Current SOP Streak: {s.CurrentSopStreak}  ·  Best Streak: {s.BestSopStreak}"),
+        var streakText = Text(LF("Güncel SOP Serisi: {0}  ·  En İyi Seri: {1}", "Current SOP Streak: {0}  ·  Best Streak: {1}", s.CurrentSopStreak, s.BestSopStreak),
             13, false, FontWeights.Bold);
         streakText.Foreground = Theme.Brush(s.CurrentSopStreak > 0 ? "Ok" : "TextDim");
         DockPanel.SetDock(streakText, Dock.Right);
@@ -1095,7 +1094,7 @@ public partial class MainWindow
         Canvas.SetTop(botLbl, padT + plotH - 10);
         canvas.Children.Add(botLbl);
 
-        var legend = Text(tr ? "━ İrtifa (AGL ft)   ━ Hız (IAS kt)   ┆ Teker koyma (TD)" : "━ Altitude (AGL ft)   ━ IAS (kt)   ┆ Touchdown (TD)", 11, true);
+        var legend = Text(L("━ İrtifa (AGL ft)   ━ Hız (IAS kt)   ┆ Teker koyma (TD)", "━ Altitude (AGL ft)   ━ IAS (kt)   ┆ Touchdown (TD)"), 11, true);
         var wrap = new StackPanel();
         wrap.Children.Add(canvas);
         wrap.Children.Add(legend);
@@ -1179,27 +1178,27 @@ public partial class MainWindow
         _ => "Danger"
     });
 
-    private static string StateText(JournalState state, bool tr) => state switch
+    private static string StateText(JournalState state, string? language) => state switch
     {
-        JournalState.Completed => tr ? "Tamamlandı" : "Completed",
-        JournalState.Incomplete => tr ? "Kısmi kayıt" : "Partial",
-        JournalState.Interrupted => tr ? "Yarıda kesildi" : "Interrupted",
-        JournalState.InProgress => tr ? "Uçuş sürüyor" : "In flight",
+        JournalState.Completed => I18n.T(language, "Tamamlandı", "Completed"),
+        JournalState.Incomplete => I18n.T(language, "Kısmi kayıt", "Partial"),
+        JournalState.Interrupted => I18n.T(language, "Yarıda kesildi", "Interrupted"),
+        JournalState.InProgress => I18n.T(language, "Uçuş sürüyor", "In flight"),
         _ => "—"
     };
 
-    private static string MarkLabel(JournalMark mark, bool tr) => mark switch
+    private static string MarkLabel(JournalMark mark, string? language) => mark switch
     {
-        JournalMark.Parked => tr ? "Park" : "Parked",
-        JournalMark.Takeoff => tr ? "Kalkış" : "Take-off",
-        JournalMark.ObservedAirborne => tr ? "Havada başlangıç" : "Airborne",
-        JournalMark.Cruise => tr ? "Seyir" : "Cruise",
-        JournalMark.Descent => tr ? "Alçalma" : "Descent",
-        JournalMark.Approach => tr ? "Yaklaşma" : "Approach",
-        JournalMark.GoAround => tr ? "Pas geçme" : "Go-around",
-        JournalMark.Touchdown => tr ? "Teker koyma" : "Touchdown",
-        JournalMark.Finished => tr ? "Bitti" : "Finished",
-        JournalMark.Interrupted => tr ? "Kesildi" : "Interrupted",
+        JournalMark.Parked => I18n.T(language, "Park", "Parked"),
+        JournalMark.Takeoff => I18n.T(language, "Kalkış", "Take-off"),
+        JournalMark.ObservedAirborne => I18n.T(language, "Havada başlangıç", "Airborne"),
+        JournalMark.Cruise => I18n.T(language, "Seyir", "Cruise"),
+        JournalMark.Descent => I18n.T(language, "Alçalma", "Descent"),
+        JournalMark.Approach => I18n.T(language, "Yaklaşma", "Approach"),
+        JournalMark.GoAround => I18n.T(language, "Pas geçme", "Go-around"),
+        JournalMark.Touchdown => I18n.T(language, "Teker koyma", "Touchdown"),
+        JournalMark.Finished => I18n.T(language, "Bitti", "Finished"),
+        JournalMark.Interrupted => I18n.T(language, "Kesildi", "Interrupted"),
         _ => mark.ToString()
     };
 }

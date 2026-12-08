@@ -24,8 +24,8 @@ public partial class MainWindow
                 ? string.Join(" / ", run.Item.Options.Select(option => option.Response).Where(value => value.Length > 0).Distinct().Take(2))
                 : run.Answer;
             if (string.IsNullOrWhiteSpace(expected)) expected = "checked";
-            if (words.Length == 0) return L($"Anlaşılmadı · Beklenen {expected}", $"Unclear · Expected {expected}");
-            return L($"Duyulan “{words}” · Beklenen {expected}", $"Heard “{words}” · Expected {expected}");
+            if (words.Length == 0) return LF("Anlaşılmadı · Beklenen {0}", "Unclear · Expected {0}", expected);
+            return LF("Duyulan “{0}” · Beklenen {1}", "Heard “{0}” · Expected {1}", words, expected);
         }
         if (!Settings.MiniHudConfirmFeedback || miniConfirmation is not { } entry || now >= entry.Time.AddSeconds(3))
             return "";

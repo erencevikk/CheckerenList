@@ -258,8 +258,8 @@ public partial class MainWindow
         if (reason != TurnaroundReason.SimBriefNewLeg)
             NotifySimBriefTurnaround();
 
-        string desc = AutoTurnaroundDetector.Describe(reason, Settings.Language == "tr");
-        autoTurnaroundNotice = L($"↻ Yeni bacak otomatik algılandı ({desc})", $"↻ New leg auto-detected ({desc})");
+        string desc = AutoTurnaroundDetector.Describe(reason, Settings.Language);
+        autoTurnaroundNotice = LF("↻ Yeni bacak otomatik algılandı ({0})", "↻ New leg auto-detected ({0})", desc);
         autoTurnaroundUntil = now.AddSeconds(25);
         session.Tick(latest, now);
         rendering = true;
@@ -270,14 +270,14 @@ public partial class MainWindow
         if (!session.AtcAudioActive && !session.HeldByAtc) return null;
         string client = atcAudio?.ActiveClient is { Length: > 0 } c ? $" ({c})" : "";
         return Settings.AtcListen == AtcListenMode.AutoResume
-            ? L($"ATC dinleniyor{client} — konuşma bitince kendiliğinden devam edecek.",
-                $"Listening to ATC{client} — will resume automatically.")
-            : L($"ATC konuştuğu için beklemeye alındı{client}. Devam et de veya düğmeye bas.",
-                $"Held for ATC{client}. Say Resume or press the button.");
+            ? LF("ATC dinleniyor{0} — konuşma bitince kendiliğinden devam edecek.",
+                "Listening to ATC{0} — will resume automatically.", client)
+            : LF("ATC konuştuğu için beklemeye alındı{0}. Devam et de veya düğmeye bas.",
+                "Held for ATC{0}. Say Resume or press the button.", client);
     }
 
     private (string Text, bool Warn)? CurrentSimBriefHint() =>
-        simBriefPlan?.ItemHint(session.Engine.Current?.Item, latest, session.Phase.Phase, Settings.Language == "tr");
+        simBriefPlan?.ItemHint(session.Engine.Current?.Item, latest, session.Phase.Phase, Settings.Language);
 
     private void RenderExtensions()
     {
@@ -299,7 +299,7 @@ public partial class MainWindow
         if (simBriefPlan is not null)
         {
             SimBriefBar.Visibility = Visibility.Visible;
-            SimBriefText.Text = "✈ SimBrief · " + simBriefPlan.SummaryLine(Settings.Language == "tr");
+            SimBriefText.Text = "✈ SimBrief · " + simBriefPlan.SummaryLine(Settings.Language);
         }
         else if (simBriefStatus.Length > 0 && hasSbId)
         {
@@ -369,9 +369,29 @@ public partial class MainWindow
             aircraft = AircraftText.Text,
             radioBusy = session.RadioPttHeld || session.AtcAudioActive,
             radioLabel,
-            ofpSummary = simBriefPlan?.SummaryLine(Settings.Language == "tr") ?? "",
+            ofpSummary = simBriefPlan?.SummaryLine(Settings.Language) ?? "",
             landingSummary = LatestLandingSummaryLine(),
-            offer = session.Offer is { } off ? L($"{off.TitleTr} ({off.Title}) hazır", $"{off.Title} ready") : "",
+            offer = session.Offer is { } off ? LF("{0} ({1}) hazır", "{1} ready", off.TitleTr, off.Title) : "",
+            ui = new
+            {
+                title = L("CheckerenList · Mobil Checklist", "CheckerenList · Mobile Checklist"),
+                tabLive = L("Canlı Checklist", "Live Checklist"),
+                tabCard = L("Checklist Kartı", "Checklist Card"),
+                start = L("Başlat", "Start"),
+                confirm = L("✓ Onayla / Başlat", "✓ Confirm / Start"),
+                hold = L("⏸ Bekle", "⏸ Hold"),
+                resume = L("▶ Devam et", "▶ Resume"),
+                repeat = L("↺ Tekrarla", "↺ Repeat"),
+                undo = L("↶ Geri al", "↶ Undo"),
+                skip = L("» Atla", "» Skip"),
+                turnaround = L("Yeni bacak (Turnaround)", "New leg (Turnaround)"),
+                empty = L("Açık checklist yok — yukarıdan seç veya otomatik tetiklenmesini bekle.", "No active checklist — pick one above or wait for auto-trigger."),
+                errConflict = L("Bu işlem şu anda yapılamıyor. Açık checklisti bitir veya masaüstünden değiştir.", "Action unavailable right now. Finish the open checklist or switch on desktop."),
+                errCmd = L("Komut gönderilemedi. QR kodunu yeniden okut.", "Command failed. Rescan the QR code."),
+                errLost = L("Masaüstü bağlantısı kesildi.", "Desktop connection lost."),
+                landingPrefix = L("🛬 İniş · ", "🛬 Landing · "),
+                radioFallback = L("Telsiz / ATC", "Radio / ATC")
+            },
             listTitle = ListTitle.Text,
             challenge = ChallengeText.Text,
             response = ResponseText.Text,
@@ -442,7 +462,7 @@ public partial class MainWindow
             var fetched = await SimBriefClient.FetchAsync(id, lifetime.Token);
             string nextKey = $"{fetched.RequestId}|{fetched.GeneratedUtc:O}";
             simBriefPlan = fetched;
-            simBriefStatus = L("OFP yüklendi: ", "OFP loaded: ") + simBriefPlan.SummaryLine(Settings.Language == "tr");
+            simBriefStatus = L("OFP yüklendi: ", "OFP loaded: ") + simBriefPlan.SummaryLine(Settings.Language);
             if (manual || prevKey != nextKey)
                 Log.Flight($"simbrief loaded: {simBriefPlan.Callsign} {simBriefPlan.Origin}->{simBriefPlan.Destination} block={simBriefPlan.BlockFuelKg}kg");
         }
@@ -771,7 +791,7 @@ public partial class MainWindow
         Row(L("Otomatik yenileme (10 dk)", "Auto refresh (every 10 min)"), Toggle(
             L("Açılışta, yeni uçuşta, yeni bacakta ve her 10 dakikada bir son SimBrief OFP'sini kendiliğinden çek", "Automatically fetch latest OFP on start, new flight, turnaround, and every 10 minutes"),
             Settings.AutoFetchSimBrief, v => { Settings.AutoFetchSimBrief = v; if (v) lastSimBriefFetchUtc = default; }));
-        string sbInfo = simBriefPlan is not null ? simBriefPlan.SummaryLine(Settings.Language == "tr")
+        string sbInfo = simBriefPlan is not null ? simBriefPlan.SummaryLine(Settings.Language)
             : simBriefStatus.Length > 0 ? simBriefStatus
             : L("Şifre veya ek program gerekmez; SimBrief Pilot ID veya kullanıcı adını sıfırdan yazabilirsin. Blok yakıt, kalkış flapı, V1/VR/V2 ve geçiş irtifasını (TA/TL) checklist sırasında karşılaştırır.",
                 "No password or extra app needed; enter your SimBrief Pilot ID or username directly. Compares block fuel, takeoff flaps, V-speeds and transition altitudes.");
@@ -803,7 +823,7 @@ public partial class MainWindow
                 if (rep.State == PmdgBroadcastState.NoIniFound) continue;
                 if (rep.State == PmdgBroadcastState.AllEnabled)
                 {
-                    string okTxt = L($"✓ Açık ({rep.EnabledFiles.Count} kurulum doğrulandı)", $"✓ Enabled ({rep.EnabledFiles.Count} package(s))");
+                    string okTxt = LF("✓ Açık ({0} kurulum doğrulandı)", "✓ Enabled ({0} package(s))", rep.EnabledFiles.Count);
                     Row(label, Text(okTxt, 12, true));
                 }
                 else

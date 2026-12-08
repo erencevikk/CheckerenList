@@ -61,7 +61,7 @@ public sealed class ReplayStep
 }
 
 /// <summary>Plays recorded or example telemetry through the same pipeline as a live simulator.</summary>
-public sealed class ReplaySource(ReplayScript script, Func<DateTimeOffset>? clock = null) : ISimSource
+public sealed class ReplaySource(ReplayScript script, Func<DateTimeOffset>? clock = null, Func<string?>? language = null) : ISimSource
 {
     private readonly Func<DateTimeOffset> now = clock ?? (() => DateTimeOffset.UtcNow);
     private readonly string session = "replay-" + Guid.NewGuid().ToString("N");
@@ -71,7 +71,7 @@ public sealed class ReplaySource(ReplayScript script, Func<DateTimeOffset>? cloc
     public bool Frozen { get; set; }
     public double Speed { get; set; } = 1;
     public ReplayScript Script => script;
-    public string Status => $"ÖRNEK VERİ • {script.Name} • {Position:0}/{script.Length:0} sn";
+    public string Status => I18n.F(language?.Invoke(), "ÖRNEK VERİ • {0} • {1:0}/{2:0} sn", "EXAMPLE • {0} • {1:0}/{2:0} s", script.Name, Position, script.Length);
     public string Label => script.Steps.Where(s => s.T <= Position && s.Label.Length > 0).OrderBy(s => s.T).LastOrDefault()?.Label ?? "";
 
     public void SetProfile(AircraftProfile? profile) { }

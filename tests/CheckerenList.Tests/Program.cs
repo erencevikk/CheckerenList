@@ -4362,7 +4362,7 @@ Test("local kneeboard server enforces QR token, serves live state JSON, and disp
     Check(forbidden.StatusCode == HttpStatusCode.Forbidden, "invalid token was not rejected with 403");
 
     var html = http.GetStringAsync($"http://127.0.0.1:{server.Port}/?k={server.Token}").Result;
-    Check(html.Contains("Mobil Checklist"), "HTML page missing");
+    Check(html.Contains("Mobile Checklist"), "HTML page missing");
 
     var state = http.GetStringAsync($"http://127.0.0.1:{server.Port}/api/state?k={server.Token}").Result;
     Check(state.Contains("Flaps?"), "state JSON missing");
@@ -4956,6 +4956,76 @@ Test("microphone selection uses the explicit device and reports a disconnected d
         throw new Exception("disconnected microphone silently fell back");
     }
     catch (InvalidOperationException error) { Check(error.Message.Contains("USB Mic"), "missing device was not named"); }
+});
+
+Test("I18n supports all 10 languages with roundtrip normalization and format templates", () =>
+{
+    Check(I18n.Languages.Length == 10, $"expected 10 languages, got {I18n.Languages.Length}");
+    Check(new CheckerenList.App.AppSettings().Language == "en", "default language must be en");
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        Check(I18n.CodeFromNative(I18n.NativeName(lang)) == lang, $"roundtrip failed for {lang}");
+        Check(!string.IsNullOrWhiteSpace(I18n.Culture(lang).Name), $"culture missing for {lang}");
+        var settingsText = I18n.T(lang, "Ayarlar", "Settings");
+        var logbookText = I18n.T(lang, "Uçuş kayıtları", "Flight logbook");
+        Check(!string.IsNullOrWhiteSpace(settingsText) && (lang == "en" || settingsText != "Settings"), $"untranslated Settings for {lang}");
+        Check(!string.IsNullOrWhiteSpace(logbookText) && (lang == "en" || logbookText != "Flight logbook"), $"untranslated Flight logbook for {lang}");
+        var fmt = I18n.F(lang, "Yeni sürüm var: v{0}", "New version available: v{0}", "0.6.22");
+        Check(fmt.Contains("0.6.22") && (lang == "en" || fmt != "New version available: v0.6.22"), $"format failed for {lang}: {fmt}");
+    }
+    Check(I18n.Normalize("pt-br") == "pt-BR", "pt-br normalize failed");
+    Check(I18n.Normalize("zh-cn") == "zh-CN", "zh-cn normalize failed");
+    Check(I18n.Normalize("unknown-xx") == "en", "unknown fallback failed");
+});
+
+Test("I18n locale dictionaries share exact keys, non-empty values and matching placeholders", () =>
+{
+    string[] extra = ["de", "es", "fr", "pt-BR", "it", "pl", "ru", "zh-CN"];
+    var asm = typeof(I18n).Assembly;
+    var maps = new Dictionary<string, Dictionary<string, string>>();
+    var phRegex = new System.Text.RegularExpressions.Regex(@"\{(\d+)(?:[^}]*)\}");
+    foreach (var lang in extra)
+    {
+        using var stream = asm.GetManifestResourceStream($"CheckerenList.Core.locales.{lang}.json");
+        Check(stream is not null, $"missing embedded locale {lang}");
+        var dict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(stream!)!;
+        Check(dict.Count >= 700, $"too few keys in {lang}: {dict.Count}");
+        maps[lang] = dict;
+    }
+    var baseline = maps["de"].Keys.ToHashSet(StringComparer.Ordinal);
+    foreach (var (lang, dict) in maps)
+    {
+        var keys = dict.Keys.ToHashSet(StringComparer.Ordinal);
+        Check(keys.SetEquals(baseline), $"key set mismatch in {lang}: missing={baseline.Except(keys).Count()}, extra={keys.Except(baseline).Count()}");
+        foreach (var k in baseline)
+        {
+            string v = dict[k];
+            Check(!string.IsNullOrWhiteSpace(v), $"empty translation in {lang} for '{k}'");
+            string expectedPh = string.Join(",", phRegex.Matches(k).Select(m => m.Groups[1].Value).OrderBy(x => x));
+            string actualPh = string.Join(",", phRegex.Matches(v).Select(m => m.Groups[1].Value).OrderBy(x => x));
+            Check(expectedPh == actualPh, $"placeholder mismatch in {lang} for '{k}': {expectedPh} vs {actualPh}");
+        }
+    }
+    var demo = LandingReportFormatter.CreateDemoFlight(epoch);
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        string plain = LandingReportFormatter.Plain(demo, 0, lang);
+        Check(plain.Contains("LTFM") && plain.Contains("LTFJ"), $"demo report failed for {lang}");
+    }
+});
+
+Test("ReleaseNotes selects notes only for updates and localizes lines", () =>
+{
+    var v0622 = new AppVersion(0, 6, 22);
+    Check(ReleaseNotes.ToShow("", v0622, firstRun: true).Count == 0, "first run must not show release notes");
+    Check(ReleaseNotes.ToShow("0.6.22", v0622, firstRun: false).Count == 0, "same version must not show release notes");
+    var shown = ReleaseNotes.ToShow("0.6.21", v0622, firstRun: false);
+    Check(shown.Count == 1 && shown[0].Version.Equals(v0622), "upgrade from 0.6.21 must show 0.6.22 notes");
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        var lines = shown[0].Lines(lang);
+        Check(lines.Count >= 3 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty release note line for {lang}");
+    }
 });
 
 Console.WriteLine($"\n{passed} passed, {failed} failed");

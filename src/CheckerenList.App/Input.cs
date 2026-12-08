@@ -78,20 +78,24 @@ public sealed class VoiceInput : IDisposable
 
     private IWaveIn CreateCapture()
     {
-        int number = CaptureDevice(Devices(), settings().InputDevice, settings().Language == "tr");
+        int number = CaptureDevice(Devices(), settings().InputDevice, settings().Language);
         return new WaveInEvent { DeviceNumber = number, WaveFormat = new WaveFormat(16000, 16, 1), BufferMilliseconds = 60 };
     }
 
-    internal static int CaptureDevice(IReadOnlyList<(int Number, string Name)> devices, string selected, bool turkish)
+    internal static int CaptureDevice(IReadOnlyList<(int Number, string Name)> devices, string selected, bool turkish) =>
+        CaptureDevice(devices, selected, turkish ? "tr" : "en");
+
+    internal static int CaptureDevice(IReadOnlyList<(int Number, string Name)> devices, string selected, string? language)
     {
         if (devices.Count == 0)
-            throw new InvalidOperationException(turkish ? "Mikrofon bulunamadı." : "No microphone found.");
+            throw new InvalidOperationException(I18n.T(language, "Mikrofon bulunamadı.", "No microphone found."));
         if (selected.Length == 0) return -1; // Windows default input device
         foreach (var (number, name) in devices)
             if (name == selected) return number;
-        throw new InvalidOperationException(turkish
-            ? $"Seçili mikrofon bağlı değil: {selected}. Ayarlar'dan bir mikrofon seç."
-            : $"The selected microphone is disconnected: {selected}. Select a microphone in Settings.");
+        throw new InvalidOperationException(I18n.F(language,
+            "Seçili mikrofon bağlı değil: {0}. Ayarlar'dan bir mikrofon seç.",
+            "The selected microphone is disconnected: {0}. Select a microphone in Settings.",
+            selected));
     }
 
     public string? ModelFolder() =>

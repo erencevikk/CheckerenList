@@ -1,3 +1,4 @@
+using CheckerenList.Core;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -26,8 +27,11 @@ public sealed class CreatorCard : Window
     private Uri? releasePage;
 
     public CreatorCard(bool compact, bool turkish, string version, Action? openMain = null)
+        : this(compact, turkish ? "tr" : "en", version, openMain) { }
+
+    public CreatorCard(bool compact, string? language, string version, Action? openMain = null)
     {
-        string L(string tr, string en) => turkish ? tr : en;
+        string L(string tr, string en) => I18n.T(language, tr, en);
         Title = "CheckerenList";
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -66,7 +70,7 @@ public sealed class CreatorCard : Window
             var text = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             text.Children.Add(Line("Eren Çevik", 17, bold: true));
             text.Children.Add(Line("@eren_cevik", 13, dim: true));
-            text.Children.Add(Line($"CheckerenList v{version} " + L("çalışıyor", "is running"), 13, margin: new Thickness(0, 4, 0, 2)));
+            text.Children.Add(Line(I18n.F(language, "CheckerenList v{0} çalışıyor", "CheckerenList v{0} is running", version), 13, margin: new Thickness(0, 4, 0, 2)));
             text.Children.Add(update);
             var row = new DockPanel { Margin = new Thickness(16, 10, 14, 10) };
             var photo = Photo(78);

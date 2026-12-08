@@ -245,7 +245,7 @@ public partial class MainWindow
         var touchdown = new CheckBox { Content = runwayExit
             ? L("Pist çıkışından 60 sn sonra veya pist verisi yoksa temastan 90 sn sonra", "60 s after runway exit, or 90 s after touchdown without runway data")
             : rule.AfterTouchdownSeconds > 0
-            ? L($"Piste temastan {rule.AfterTouchdownSeconds:g} sn sonra", $"{rule.AfterTouchdownSeconds:g} s after touchdown")
+            ? LF("Piste temastan {0:g} sn sonra", "{0:g} s after touchdown", rule.AfterTouchdownSeconds)
             : L("Piste temastan sonra", "After touchdown"),
             IsChecked = runwayExit || rule.AfterTouchdown || rule.AfterTouchdownSeconds > 0, IsEnabled = !runwayExit };
         var rearm = new CheckBox { Content = L("Pas geçince veya touch-and-go sonrası yeniden hazırla", "Rearm after go-around or touch-and-go"), IsChecked = rule.RearmOnGoAround };
@@ -290,7 +290,7 @@ public partial class MainWindow
         Field(root, L("Başlatma biçimi", "Start mode"), mode);
         Field(root, L("Geçerli uçuş safhaları", "Eligible flight phases"), activePhases);
         Field(root, L("Koşul sağlandıktan sonra bekleme (sn)", "Delay after condition becomes true (s)"), delay);
-        Field(voiceFields, L($"Sesli komut (boşsa “{VoiceCommands.NamesFor(list).First()}”)", $"Voice command (default “{VoiceCommands.NamesFor(list).First()}”)"), phrase);
+        Field(voiceFields, LF("Sesli komut (boşsa “{0}”)", "Voice command (default “{0}”)", VoiceCommands.NamesFor(list).First()), phrase);
         voiceFields.Children.Add(voiceInPhase);
         voiceFields.Children.Add(wordStatus);
         ButtonAt(voiceFields, L("Mikrofonu dene", "Test microphone"), () =>
@@ -422,8 +422,8 @@ public partial class MainWindow
                 _ => L("Tetik koşulları uygun. Bekleme ve liste sırası ayrıca uygulanır.", "Trigger conditions are met. Hold time and checklist order still apply.")
             };
             string time = draftTrigger.AfterTouchdownSeconds > 0 && check.TouchdownElapsed is { } elapsed
-                ? L($" · Temastan {elapsed:0.#} sn geçti, {check.TouchdownRemaining:0.#} sn kaldı.",
-                    $" · {elapsed:0.#} s since touchdown, {check.TouchdownRemaining:0.#} s remaining.") : "";
+                ? LF(" · Temastan {0:0.#} sn geçti, {1:0.#} sn kaldı.",
+                    " · {0:0.#} s since touchdown, {1:0.#} s remaining.", elapsed, check.TouchdownRemaining) : "";
             liveStatus.Text = $"{PhaseName(currentPhase)} · {reason}{time}" +
                 (check.Detail.Length > 0 ? $" ({check.Detail})" : "");
         });

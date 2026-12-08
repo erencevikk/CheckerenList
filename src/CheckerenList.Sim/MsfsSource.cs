@@ -8,7 +8,7 @@ namespace CheckerenList.Sim;
 /// There is deliberately no client event, key event or data write in this class.
 /// Poll must be called from one thread at a time.
 /// </summary>
-public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
+public sealed partial class MsfsSource(Func<string> configuredPath, Func<string?>? language = null) : ISimSource
 {
     private const uint CoreDefinition = 1, ModelDefinition = 2, FirstSignalDefinition = 100;
     private const uint AircraftStateRequest = 20, SimStateRequest = 21;
@@ -82,7 +82,8 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
     private bool slew, haveCore, simStopped;
     private uint nextDefinition = FirstSignalDefinition;
 
-    public string Status { get; private set; } = "MSFS bekleniyor";
+    private Func<string> status = () => "MSFS waiting";
+    public string Status => status();
     public IReadOnlyCollection<string> RejectedSignals => rejected;
 
     static MsfsSource() => NativeLibrary.SetDllImportResolver(typeof(MsfsSource).Assembly,
@@ -151,7 +152,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
             bool stoppedOnPurpose = haveCore && (simStopped || pause.IsPaused(now) || OnLoadingScreen);
             if (now - lastPacket > (stoppedOnPurpose ? TimeSpan.FromMinutes(30) : TimeSpan.FromSeconds(30)))
             {
-                Disconnect("SimConnect veri akışı durdu; yeniden bağlanılacak");
+                Disconnect("SimConnect veri akışı durdu; yeniden bağlanılacak", "SimConnect data stopped; reconnecting");
                 return new() { Time = now };
             }
             if (now - lastIdentityRequest > TimeSpan.FromSeconds(10)) RequestIdentity(now);
@@ -183,12 +184,13 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
         catch (DllNotFoundException)
         {
             nextAttempt = now.AddSeconds(30);
-            Status = "SimConnect.dll bulunamadı. MSFS SDK'yı kurup Ayarlar → Simülatör'den resmi x64 DLL'yi seçin.";
+            SetStatus("SimConnect.dll bulunamadı. MSFS SDK'yı kurup Ayarlar → Simülatör'den resmi x64 DLL'yi seçin.",
+                "SimConnect.dll not found. Install MSFS SDK and select the official x64 DLL in Settings → Simulator.");
             return new() { Time = now };
         }
         catch (Exception e) when (e is EntryPointNotFoundException or BadImageFormatException or COMException or IOException or UnauthorizedAccessException)
         {
-            Disconnect("MSFS bağlantısı kurulamadı: " + e.GetType().Name);
+            Disconnect("MSFS bağlantısı kurulamadı: {0}", "MSFS connection failed: {0}", e.GetType().Name);
             return new() { Time = now };
         }
     }
@@ -199,7 +201,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
         if (Native.Open(out connection, "CheckerenList", 0, 0, 0, 0) < 0)
         {
             connection = 0;
-            Status = "MSFS bekleniyor (simülatör kapalı)";
+            SetStatus("MSFS bekleniyor (simülatör kapalı)", "MSFS waiting (simulator closed)");
             return;
         }
         session = Guid.NewGuid().ToString("N");
@@ -235,7 +237,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
         ResetLanding();
         RegisterLanding();
         RequestIdentity(now);
-        Status = "SimConnect açıldı; uçuş verisi bekleniyor";
+        SetStatus("SimConnect açıldı; uçuş verisi bekleniyor", "SimConnect opened; waiting for flight data");
     }
 
     private void RequestIdentity(DateTimeOffset now)
@@ -423,7 +425,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
                     version = $"{application} {major}.{minor}";
                     break;
                 case 3:
-                    Disconnect("MSFS kapandı");
+                    Disconnect("MSFS kapandı", "MSFS closed");
                     nextAttempt = now.AddSeconds(5);
                     break;
                 case 4 when size >= 24:
@@ -528,7 +530,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
             {
                 lastPacket = now;
                 haveCore = false;
-                Status = "SimConnect açık; uçuş yüklenmedi";
+                SetStatus("SimConnect açık; uçuş yüklenmedi", "SimConnect open; no flight loaded");
                 return;
             }
             if (title.Length > 0 && aircraft != title)
@@ -545,7 +547,7 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
             pause.Sample(latitude, longitude, values[1], values[0] != 0, values[10], now);
             lastPacket = now;
             haveCore = true;
-            Status = $"{kind.Display()} • canlı";
+            SetStatus("{0} • canlı", "{0} • live", kind.Display());
         }
         else if (request == ModelDefinition)
         {
@@ -579,19 +581,25 @@ public sealed partial class MsfsSource(Func<string> configuredPath) : ISimSource
 
     private static double Flag(double raw) => raw != 0 ? 1 : 0;
 
-    private void Disconnect(string status)
+    private string Lang() => language?.Invoke() ?? "en";
+
+    private void SetStatus(string tr, string en) => status = () => I18n.T(Lang(), tr, en);
+    private void SetStatus(string trFmt, string enFmt, params object?[] args) => status = () => I18n.F(Lang(), trFmt, enFmt, args);
+
+    private void Disconnect(string tr, string en, params object?[] args)
     {
         ResetLanding();
         if (connection != 0) _ = Native.Close(connection);
         connection = 0;
         haveCore = false;
         signals.Clear();
-        Status = status;
+        if (args.Length > 0) SetStatus(tr, en, args);
+        else SetStatus(tr, en);
     }
 
     private static void Check(int result) { if (result < 0) Marshal.ThrowExceptionForHR(result); }
 
-    public void Dispose() => Disconnect("Durduruldu");
+    public void Dispose() => Disconnect("Durduruldu", "Stopped");
 
     private static class Native
     {

@@ -1,0 +1,39 @@
+namespace CheckerenList.Core;
+
+/// <summary>One version's user-facing changes, localized via I18n.</summary>
+public sealed record ReleaseNote(AppVersion Version, IReadOnlyList<(string Turkish, string English)> Entries)
+{
+    public IReadOnlyList<string> Lines(string? language) =>
+        Entries.Select(e => I18n.T(language, e.Turkish, e.English)).ToList();
+}
+
+/// <summary>
+/// The "What's new" window shown once after an update.
+/// </summary>
+public static class ReleaseNotes
+{
+    public static readonly IReadOnlyList<ReleaseNote> All =
+    [
+        new(new AppVersion(0, 6, 22),
+        [
+            ("10 dil desteği: Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Portekizce (Brezilya), İtalyanca, Lehçe, Rusça ve Basitleştirilmiş Çince. Varsayılan dil global kullanıcılar için İngilizce olarak ayarlandı; Ayarlar'dan seçildiğinde tüm arayüz anında güncellenir.",
+             "10-language support: Turkish, English, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, and Simplified Chinese. Default language is set to English for global users; switching in Settings updates the entire UI immediately."),
+            ("İlk kurulum sihirbazı ve Yenilikler penceresi: İlk açılışta dil, tema, mikrofon ve temel kontrolleri tek ekranda ayarlayabilirsin; güncelleme sonrası yenilikler seçtiğin dilde gösterilir.",
+             "First-run setup and What's New window: Configure language, theme, microphone, and primary controls on first launch; after an update, release notes are shown in your selected language."),
+            ("Tam yerelleştirilmiş Mobil Kneeboard, Ses Stüdyosu, tepsi menüsü, geliştirici kartı ve kültüre uygun sayı biçimleri.",
+             "Fully localized Mobile Kneeboard, Voice Studio, system tray menu, creator card, and culture-aware number formatting.")
+        ])
+    ];
+
+    public static IReadOnlyList<ReleaseNote> ToShow(string? lastSeen, AppVersion current, bool firstRun, IReadOnlyList<ReleaseNote>? notes = null)
+    {
+        notes ??= All;
+        if (firstRun) return [];
+        var from = AppVersion.Parse(lastSeen);
+        if (from is not null && from.CompareTo(current) >= 0) return [];
+        return notes
+            .Where(n => n.Version.CompareTo(current) <= 0 && (from is null ? n.Version.Equals(current) : n.Version.CompareTo(from) > 0))
+            .OrderByDescending(n => n.Version)
+            .ToList();
+    }
+}

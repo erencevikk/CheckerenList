@@ -26,14 +26,17 @@ public sealed record SimBriefPlan
     public int? V2 { get; init; }
     public DateTimeOffset? GeneratedUtc { get; init; }
 
-    public string SummaryLine(bool turkish)
+    public string SummaryLine(bool turkish) => SummaryLine(turkish ? "tr" : "en");
+
+    public string SummaryLine(string? language)
     {
+        var culture = I18n.Culture(language);
         string dep = OriginRunway.Length > 0 ? $"{Origin}/{OriginRunway}" : Origin;
         string arr = DestinationRunway.Length > 0 ? $"{Destination}/{DestinationRunway}" : Destination;
         var parts = new List<string>();
         if (Callsign.Length > 0) parts.Add(Callsign);
         if (Origin.Length > 0 || Destination.Length > 0) parts.Add($"{dep} → {arr}");
-        if (BlockFuelKg is { } fuel) parts.Add((turkish ? "Blok: " : "Block: ") + $"{fuel:N0} kg");
+        if (BlockFuelKg is { } fuel) parts.Add(I18n.T(language, "Blok: ", "Block: ") + $"{fuel.ToString("N0", culture)} kg");
         if (TakeoffFlaps.Length > 0) parts.Add("Flap " + TakeoffFlaps);
         if (V1 is { } v1 && Vr is { } vr && V2 is { } v2) parts.Add($"V1/VR/V2 {v1}/{vr}/{v2}");
         if (TransitionAltitudeFt is { } ta) parts.Add($"TA {ta} ft");
@@ -42,11 +45,16 @@ public sealed record SimBriefPlan
     }
 
     /// <summary>Contextual hint or discrepancy warning for the currently active checklist item.</summary>
-    public (string Text, bool Warn)? ItemHint(ChecklistItem? item, Snapshot snapshot, FlightPhase phase, bool turkish)
+    public (string Text, bool Warn)? ItemHint(ChecklistItem? item, Snapshot snapshot, FlightPhase phase, bool turkish) =>
+        ItemHint(item, snapshot, phase, turkish ? "tr" : "en");
+
+    /// <summary>Contextual hint or discrepancy warning for the currently active checklist item.</summary>
+    public (string Text, bool Warn)? ItemHint(ChecklistItem? item, Snapshot snapshot, FlightPhase phase, string? language)
     {
         if (item is null) return null;
         string id = item.Id.ToLowerInvariant();
         string ch = item.Challenge.ToLowerInvariant();
+        var culture = I18n.Culture(language);
 
         // 1. Fuel quantity check (exclude fuel pumps, fuel control switches, crossfeed)
         if ((id.Contains("fuel") || ch.Contains("fuel")) &&
@@ -55,13 +63,17 @@ public sealed record SimBriefPlan
             if (BlockFuelKg is not { } planned) return null;
             double? actual = snapshot.Read(Sig.FuelKg);
             if (actual is null)
-                return (turkish ? $"SimBrief OFP blok yakıt: {planned:N0} kg" : $"SimBrief OFP block fuel: {planned:N0} kg", false);
+                return (I18n.F(language, "SimBrief OFP blok yakıt: {0:N0} kg", "SimBrief OFP block fuel: {0:N0} kg", planned), false);
             double diff = actual.Value - planned;
             bool low = diff < -250;
             string sign = diff >= 0 ? "+" : "";
-            string msg = turkish
-                ? $"SimBrief: {planned:N0} kg · Uçakta: {actual.Value:N0} kg ({sign}{diff:N0} kg){(low ? " — OFP yakıtının altında!" : " ✓")}"
-                : $"SimBrief: {planned:N0} kg · On board: {actual.Value:N0} kg ({sign}{diff:N0} kg){(low ? " — Below OFP block fuel!" : " ✓")}";
+            string suffix = low
+                ? I18n.T(language, " — OFP yakıtının altında!", " — Below OFP block fuel!")
+                : " ✓";
+            string msg = I18n.F(language,
+                "SimBrief: {0:N0} kg · Uçakta: {1:N0} kg ({2}{3:N0} kg)",
+                "SimBrief: {0:N0} kg · On board: {1:N0} kg ({2}{3:N0} kg)",
+                planned, actual.Value, sign, diff) + suffix;
             return (msg, low);
         }
 
@@ -69,7 +81,7 @@ public sealed record SimBriefPlan
         if (phase <= FlightPhase.Takeoff && (id.Contains("flap") || ch.Contains("flap")))
         {
             var bits = new List<string>();
-            if (TakeoffFlaps.Length > 0) bits.Add((turkish ? "OFP Kalkış Flap: " : "OFP T/O Flaps: ") + TakeoffFlaps);
+            if (TakeoffFlaps.Length > 0) bits.Add(I18n.T(language, "OFP Kalkış Flap: ", "OFP T/O Flaps: ") + TakeoffFlaps);
             if (V1 is { } v1 && Vr is { } vr && V2 is { } v2) bits.Add($"V1 {v1} · VR {vr} · V2 {v2}");
             if (bits.Count == 0) return null;
             return ("SimBrief · " + string.Join(" · ", bits), false);
@@ -85,11 +97,13 @@ public sealed record SimBriefPlan
         if (id.Contains("altimeter") || id.Contains("baro") || ch.Contains("altimeter") || ch.Contains("baro"))
         {
             double? qnh = snapshot.Read(Sig.AltimeterHpa);
-            string qnhStr = qnh is { } hpa and > 800 ? $" · Kokpit: {hpa:0} hPa" : "";
+            string qnhStr = qnh is { } hpa and > 800
+                ? I18n.F(language, " · Kokpit: {0:0} hPa", " · Cockpit: {0:0} hPa", hpa)
+                : "";
             if (phase <= FlightPhase.Climb && TransitionAltitudeFt is { } ta)
-                return ((turkish ? $"SimBrief Kalkış ({Origin}): Geçiş irtifası (TA) {ta} ft" : $"SimBrief Dep ({Origin}): Transition Alt {ta} ft") + qnhStr, false);
+                return (I18n.F(language, "SimBrief Kalkış ({0}): Geçiş irtifası (TA) {1} ft", "SimBrief Dep ({0}): Transition Alt {1} ft", Origin, ta) + qnhStr, false);
             if (phase >= FlightPhase.Descent && TransitionLevelFt is { } tl)
-                return ((turkish ? $"SimBrief Varış ({Destination}): Geçiş seviyesi (TL) {tl} ft (FL{tl / 100:000})" : $"SimBrief Arr ({Destination}): Transition Level {tl} ft") + qnhStr, false);
+                return (I18n.F(language, "SimBrief Varış ({0}): Geçiş seviyesi (TL) {1} ft (FL{2:000})", "SimBrief Arr ({0}): Transition Level {1} ft (FL{2:000})", Destination, tl, tl / 100) + qnhStr, false);
         }
 
         return null;

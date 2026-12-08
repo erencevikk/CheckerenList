@@ -1,4 +1,4 @@
-# Test the source and publish a new, self-contained Windows x64 distribution.
+﻿# Test the source and publish a new, self-contained Windows x64 distribution.
 param(
     [string]$OutputDirectory = '',
     [string]$DotNetPath = 'dotnet',
@@ -85,9 +85,10 @@ try {
     if (($productVersion -split '\+', 2)[0] -ne $version) {
         throw 'EXE sürümü kaynak sürümüyle eşleşmiyor.'
     }
+    $stagePrefix = $stage.TrimEnd('\', '/').Length + 1
     $files = Get-ChildItem -LiteralPath $stage -Recurse -File | Sort-Object FullName | ForEach-Object {
         [ordered]@{
-            path = [IO.Path]::GetRelativePath($stage, $_.FullName).Replace('\', '/')
+            path = $_.FullName.Substring($stagePrefix).Replace('\', '/')
             bytes = $_.Length
             sha256 = (Get-FileHash -LiteralPath $_.FullName).Hash
         }

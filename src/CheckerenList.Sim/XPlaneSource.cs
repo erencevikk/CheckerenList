@@ -54,13 +54,17 @@ public sealed class XPlaneSource : ISimSource
     private double? previousFlightTime;
     private DateTimeOffset nextAttempt, nextMissingLookup, nextIdentityRead;
 
-    public string Status { get; private set; } = "X-Plane bekleniyor";
+    private readonly Func<string?>? language;
+    private Func<string> status;
+    public string Status => status();
     /// <summary>Datarefs the running simulator does not offer (a missing add-on, for example).</summary>
     public List<string> Missing { get; } = [];
 
-    public XPlaneSource(HttpMessageHandler? handler = null, int port = 8086, TimeProvider? clock = null)
+    public XPlaneSource(HttpMessageHandler? handler = null, int port = 8086, TimeProvider? clock = null, Func<string?>? language = null)
     {
         this.clock = clock ?? TimeProvider.System;
+        this.language = language;
+        status = () => I18n.T(language?.Invoke(), "X-Plane bekleniyor", "X-Plane waiting");
         http = handler is null ? new HttpClient() : new HttpClient(handler);
         http.BaseAddress = new Uri($"http://127.0.0.1:{port}");
         http.Timeout = TimeSpan.FromSeconds(2.5);
@@ -203,7 +207,8 @@ public sealed class XPlaneSource : ISimSource
                     flight = Guid.NewGuid().ToString("N");
                 previousFlightTime = missionTime.Value;
             }
-            Status = $"X-Plane 12 • canlı (Web API {api})";
+            string apiCopy = api;
+            status = () => I18n.F(language?.Invoke(), "X-Plane 12 • canlı (Web API {0})", "X-Plane 12 • live (Web API {0})", apiCopy);
             return new Snapshot
             {
                 Time = now,
@@ -227,11 +232,13 @@ public sealed class XPlaneSource : ISimSource
             aircraftPath = "";
             resolve = true;
             nextAttempt = clock.GetUtcNow().AddSeconds(5);
-            Status = e switch
+            status = e switch
             {
-                HttpRequestException { StatusCode: null } or TaskCanceledException => "X-Plane bekleniyor (kapalı ya da yerel Web API yanıt vermiyor)",
-                InvalidOperationException => "X-Plane okunamıyor: " + e.Message,
-                _ => "X-Plane okunamıyor: " + e.GetType().Name
+                HttpRequestException { StatusCode: null } or TaskCanceledException => () => I18n.T(language?.Invoke(),
+                    "X-Plane bekleniyor (kapalı ya da yerel Web API yanıt vermiyor)",
+                    "X-Plane waiting (closed or local Web API not responding)"),
+                InvalidOperationException => () => I18n.F(language?.Invoke(), "X-Plane okunamıyor: {0}", "X-Plane unreadable: {0}", e.Message),
+                _ => () => I18n.F(language?.Invoke(), "X-Plane okunamıyor: {0}", "X-Plane unreadable: {0}", e.GetType().Name)
             };
             return new() { Time = now };
         }

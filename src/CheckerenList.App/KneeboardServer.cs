@@ -289,12 +289,12 @@ public sealed class KneeboardServer : IDisposable
 
     private const string HtmlPage = """
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>CheckerenList · Mobil Checklist</title>
+<title>CheckerenList · Mobile Checklist</title>
 <style>
 :root{--bg:#0b0f17;--surf:#141b26;--surf2:#1c2636;--bdr:#28354a;--txt:#ecf2fa;--dim:#8ea0b8;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -331,39 +331,39 @@ button:active{transform:scale(.98)}
 </head>
 <body>
 <div class="hdr">
-  <span id="sim" class="badge">○ Bekleniyor</span>
+  <span id="sim" class="badge">○ Waiting</span>
   <span id="phase" class="badge">—</span>
   <span id="atc" class="badge" style="display:none;border-color:#f59e0b;color:#fcd34d">ATC</span>
 </div>
-<div id="ac" class="sub">CheckerenList · Mobil Checklist</div>
+<div id="ac" class="sub">CheckerenList · Mobile Checklist</div>
 <div id="ofp" class="ofp"></div>
 <div id="ldg" class="ofp" style="border-color:#22c55e;color:#bbf7d0"></div>
 <div id="commandStatus" class="sub" role="status"></div>
 
 <div class="tabs">
-  <div id="tLive" class="tab on" onclick="setTab(0)">Canlı Checklist</div>
-  <div id="tCard" class="tab" onclick="setTab(1)">Checklist Kartı</div>
+  <div id="tLive" class="tab on" onclick="setTab(0)">Live Checklist</div>
+  <div id="tCard" class="tab" onclick="setTab(1)">Checklist Card</div>
 </div>
 
 <div id="vLive">
   <div id="offer" class="offer">
     <div id="offerTxt" style="font-weight:700;font-size:16px"></div>
-    <button style="background:var(--ok);color:#051b0d;border:none;padding:10px 16px" onclick="cmd('confirm')">Başlat</button>
+    <button id="offerStartBtn" style="background:var(--ok);color:#051b0d;border:none;padding:10px 16px" onclick="cmd('confirm')">Start</button>
   </div>
   <div class="lists" id="lists"></div>
   <div class="hero">
     <div id="lt" class="ltitle">—</div>
-    <div id="ch" class="chal">Hazır</div>
+    <div id="ch" class="chal">Ready</div>
     <div id="re" class="resp"></div>
     <div id="rd" class="read"></div>
     <div id="sbHint" class="hint"></div>
     <div class="btns">
-      <button class="btn-ok" onclick="cmd('confirm')">✓ Onayla / Başlat</button>
-      <button id="holdBtn" onclick="cmd('hold')">⏸ Bekle / Devam</button>
-      <button onclick="cmd('repeat')">↺ Tekrarla</button>
-      <button onclick="cmd('undo')">↶ Geri al</button>
-      <button onclick="cmd('skip')">» Atla</button>
-      <button style="grid-column:span 2" onclick="cmd('turnaround')">Yeni bacak (Turnaround)</button>
+      <button id="confirmBtn" class="btn-ok" onclick="cmd('confirm')">✓ Confirm / Start</button>
+      <button id="holdBtn" onclick="cmd('hold')">⏸ Hold</button>
+      <button id="repeatBtn" onclick="cmd('repeat')">↺ Repeat</button>
+      <button id="undoBtn" onclick="cmd('undo')">↶ Undo</button>
+      <button id="skipBtn" onclick="cmd('skip')">» Skip</button>
+      <button id="turnaroundBtn" style="grid-column:span 2" onclick="cmd('turnaround')">New leg (Turnaround)</button>
     </div>
   </div>
   <div class="items" id="items"></div>
@@ -374,6 +374,17 @@ button:active{transform:scale(.98)}
 <script>
 const key = new URLSearchParams(location.search).get('k') || '';
 let tab = 0;
+let ui = {
+  title:'CheckerenList · Mobile Checklist', tabLive:'Live Checklist', tabCard:'Checklist Card',
+  start:'Start', confirm:'✓ Confirm / Start', hold:'⏸ Hold', resume:'▶ Resume',
+  repeat:'↺ Repeat', undo:'↶ Undo', skip:'» Skip', turnaround:'New leg (Turnaround)',
+  empty:'No active checklist — pick one above or wait for auto-trigger.',
+  errConflict:'Action unavailable right now. Finish the open checklist or switch on desktop.',
+  errCmd:'Command failed. Rescan the QR code.',
+  errLost:'Desktop connection lost.',
+  landingPrefix:'🛬 Landing · ',
+  radioFallback:'Radio / ATC'
+};
 function setTab(n){
   tab = n;
   document.getElementById('tLive').className = 'tab' + (n===0?' on':'');
@@ -388,12 +399,10 @@ async function cmd(action, id){
       method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action, id: id||''})
     });
-    status.textContent = response.ok ? '' : response.status === 409
-      ? 'Bu işlem şu anda yapılamıyor. Açık checklisti bitir veya masaüstünden değiştir.'
-      : 'Komut gönderilemedi. QR kodunu yeniden okut.';
+    status.textContent = response.ok ? '' : response.status === 409 ? ui.errConflict : ui.errCmd;
     if(response.ok && action === 'start') setTab(0);
     poll();
-  }catch(e){ status.textContent = 'Masaüstü bağlantısı kesildi.'; }
+  }catch(e){ status.textContent = ui.errLost; }
 }
 document.addEventListener('click', event => {
   const button = event.target.closest('button[data-checklist]');
@@ -405,19 +414,31 @@ async function poll(){
     const r = await fetch('/api/state?k='+encodeURIComponent(key));
     if(!r.ok) return;
     const s = await r.json();
+    if(s.ui){
+      ui = Object.assign(ui, s.ui);
+      document.title = ui.title;
+      document.getElementById('tLive').textContent = ui.tabLive;
+      document.getElementById('tCard').textContent = ui.tabCard;
+      document.getElementById('offerStartBtn').textContent = ui.start;
+      document.getElementById('confirmBtn').textContent = ui.confirm;
+      document.getElementById('repeatBtn').textContent = ui.repeat;
+      document.getElementById('undoBtn').textContent = ui.undo;
+      document.getElementById('skipBtn').textContent = ui.skip;
+      document.getElementById('turnaroundBtn').textContent = ui.turnaround;
+    }
     const sim = document.getElementById('sim');
     sim.textContent = s.simText || '';
     sim.style.color = s.connected ? '#22c55e' : '#8ea0b8';
     document.getElementById('phase').textContent = s.phase || '—';
     const atc = document.getElementById('atc');
-    if(s.radioBusy){ atc.style.display='inline-block'; atc.textContent = s.radioLabel || 'Telsiz / ATC'; }
+    if(s.radioBusy){ atc.style.display='inline-block'; atc.textContent = s.radioLabel || ui.radioFallback; }
     else atc.style.display='none';
     document.getElementById('ac').textContent = s.aircraft || '';
     const ofp = document.getElementById('ofp');
     if(s.ofpSummary){ ofp.style.display='block'; ofp.textContent = '✈ SimBrief · ' + s.ofpSummary; }
     else ofp.style.display='none';
     const ldg = document.getElementById('ldg');
-    if(s.landingSummary){ ldg.style.display='block'; ldg.textContent = '🛬 İniş · ' + s.landingSummary; }
+    if(s.landingSummary){ ldg.style.display='block'; ldg.textContent = ui.landingPrefix + s.landingSummary; }
     else ldg.style.display='none';
 
     const offer = document.getElementById('offer');
@@ -428,7 +449,7 @@ async function poll(){
     document.getElementById('ch').textContent = s.challenge || '';
     document.getElementById('re').textContent = s.response || '';
     document.getElementById('rd').textContent = s.reading || '';
-    document.getElementById('holdBtn').textContent = s.holding ? '▶ Devam et' : '⏸ Bekle';
+    document.getElementById('holdBtn').textContent = s.holding ? ui.resume : ui.hold;
 
     const sb = document.getElementById('sbHint');
     if(s.itemHint){
@@ -444,11 +465,11 @@ async function poll(){
 
     document.getElementById('items').innerHTML = (s.items||[]).map(it =>
       `<div class="row ${it.current?'cur':''}"><span>${esc(it.mark)} ${esc(it.challenge)}</span><span style="color:var(--acc)">${esc(it.answer)}</span></div>`
-    ).join('') || '<div class="sub" style="padding:6px">Açık checklist yok — yukarıdan seç veya otomatik tetiklenmesini bekle.</div>';
+    ).join('') || `<div class="sub" style="padding:6px">${esc(ui.empty)}</div>`;
 
     if(tab === 1){
       document.getElementById('vCard').innerHTML = (s.card||[]).map(c =>
-        `<div class="csec"><h4><span>${esc(c.title)}</span><button style="padding:5px 10px;font-size:12px" data-checklist="${esc(c.id)}">Başlat</button></h4>` +
+        `<div class="csec"><h4><span>${esc(c.title)}</span><button style="padding:5px 10px;font-size:12px" data-checklist="${esc(c.id)}">${esc(ui.start)}</button></h4>` +
         c.items.map(i => `<div class="row"><span>${esc(i.c)}</span><span style="color:var(--dim)">${esc(i.r)}</span></div>`).join('') +
         `</div>`
       ).join('');

@@ -7,7 +7,8 @@ namespace CheckerenList.App;
 public sealed class AppSettings
 {
     [System.Text.Json.Serialization.JsonExtensionData] public Dictionary<string, JsonElement> Extra { get; set; } = [];
-    public string Language { get; set; } = "tr";
+    public string Language { get; set; } = "en";
+    public string LastSeenVersion { get; set; } = "";
     public bool DayTheme { get; set; }
     public CopilotMode Mode { get; set; } = CopilotMode.Auto;
     /// <summary>auto | msfs | xplane</summary>
@@ -124,15 +125,18 @@ public sealed class SettingsStore : ITrustStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
     public AppSettings Current { get; private set; } = new();
+    public bool IsFirstRun { get; private set; }
 
     public SettingsStore()
     {
         try
         {
-            if (File.Exists(AppPaths.SettingsFile))
+            IsFirstRun = !File.Exists(AppPaths.SettingsFile);
+            if (!IsFirstRun)
                 Current = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppPaths.SettingsFile), Json)
                     ?? throw new JsonException("The settings root must be an object.");
             RecoverNulls(Current, new AppSettings(), "");
+            Current.Language = I18n.Normalize(Current.Language);
             if (!Enum.IsDefined(Current.Intercom)) Current.Intercom = IntercomEffect.Headset;
             if (!Enum.IsDefined(Current.AtcListen)) Current.AtcListen = AtcListenMode.AutoResume;
             if (!Enum.IsDefined(Current.MiniHudMode)) Current.MiniHudMode = MiniHudMode.Smart;

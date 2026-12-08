@@ -106,8 +106,8 @@ public partial class MainWindow
             start.Click += (_, _) =>
             {
                 if (!session.StartFromCard(list, current => MessageBox.Show(this,
-                    L($"{current.Title} açık. Onu kapatıp {list.Title} listesini başlatmak istiyor musun?",
-                        $"{current.Title} is open. Close it and start {list.Title}?"),
+                    LF("{0} açık. Onu kapatıp {1} listesini başlatmak istiyor musun?",
+                        "{0} is open. Close it and start {1}?", current.Title, list.Title),
                     "CheckerenList", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)) return;
                 if (session.Capture() is { } flight) flightStore.Save(flight);
                 rendering = true;

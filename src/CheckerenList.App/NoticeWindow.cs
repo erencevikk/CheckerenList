@@ -46,7 +46,7 @@ public sealed class NoticeWindow : Window
 
     public NoticeWindow()
     {
-        Title = "CheckerenList bildirim";
+        Title = "CheckerenList";
         Width = PanelWidth;
         SizeToContent = SizeToContent.Height;
         WindowStyle = WindowStyle.None;

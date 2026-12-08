@@ -160,11 +160,14 @@ public sealed class AutoTurnaroundDetector
         return TurnaroundReason.None;
     }
 
-    public static string Describe(TurnaroundReason reason, bool turkish) => reason switch
+    public static string Describe(TurnaroundReason reason, bool turkish) =>
+        Describe(reason, turkish ? "tr" : "en");
+
+    public static string Describe(TurnaroundReason reason, string? language) => reason switch
     {
-        TurnaroundReason.Refueling => turkish ? "yakıt ikmali (+300 kg)" : "refueling (+300 kg)",
-        TurnaroundReason.SimBriefNewLeg => turkish ? "yeni SimBrief OFP" : "new SimBrief OFP",
-        TurnaroundReason.DeparturePrep => turkish ? "kalkış hazırlığı (kemer / beacon / geri itme)" : "departure prep (belts / beacon / pushback)",
+        TurnaroundReason.Refueling => I18n.T(language, "yakıt ikmali (+300 kg)", "refueling (+300 kg)"),
+        TurnaroundReason.SimBriefNewLeg => I18n.T(language, "yeni SimBrief OFP", "new SimBrief OFP"),
+        TurnaroundReason.DeparturePrep => I18n.T(language, "kalkış hazırlığı (kemer / beacon / geri itme)", "departure prep (belts / beacon / pushback)"),
         _ => ""
     };
 

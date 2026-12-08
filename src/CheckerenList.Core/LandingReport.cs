@@ -34,23 +34,43 @@ public sealed record LandingAssessment(string Category, int? Score, string? Runw
     public double? CrosswindKt { get; init; }
     public double? HeadwindKt { get; init; }
 
-    public string MainIssue(bool tr)
+    public string MainIssue(bool tr) => MainIssue(tr ? "tr" : "en");
+
+    public string MainIssue(string? language)
     {
-        if (Runway is null) return tr ? "Pist eşleşmesi belirsiz" : "Runway match uncertain";
+        var culture = I18n.Culture(language);
+        if (Runway is null) return I18n.T(language, "Pist eşleşmesi belirsiz", "Runway match uncertain");
         if (Geometry is { } r && Math.Abs(CenterlineM ?? 0) > r.WidthM / 2)
-            return tr ? $"Pist dışında touchdown · centerline'dan {Math.Abs(CenterlineM!.Value):F1} m"
-                : $"Touchdown outside runway · {Math.Abs(CenterlineM!.Value):F1} m off centerline";
-        var missing = Components.Select((c, i) => (c, i)).Where(x => x.c.Points is null).Select(x => ComponentLabel(x.i, tr)).ToArray();
-        if (missing.Length > 0) return (tr ? "Eksik ölçüm · " : "Missing measurements · ") + string.Join(", ", missing);
+            return I18n.F(language,
+                "Pist dışında touchdown · centerline'dan {0:F1} m",
+                "Touchdown outside runway · {0:F1} m off centerline",
+                Math.Abs(CenterlineM!.Value));
+        var missing = Components.Select((c, i) => (c, i)).Where(x => x.c.Points is null).Select(x => ComponentLabel(x.i, language)).ToArray();
+        if (missing.Length > 0) return I18n.T(language, "Eksik ölçüm · ", "Missing measurements · ") + string.Join(", ", missing);
         if (Geometry is { } geometry && ThresholdM > 0.6 * (geometry.LengthM - geometry.DisplacedThresholdM))
-            return tr ? $"Geç touchdown · threshold'dan {ThresholdM:F0} m" : $"Late touchdown · {ThresholdM:F0} m from threshold";
+            return I18n.F(language,
+                "Geç touchdown · threshold'dan {0:F0} m",
+                "Late touchdown · {0:F0} m from threshold",
+                ThresholdM);
         var loss = Components.Select((c, i) => (Points: c.Weight - c.Points!.Value, Index: i)).OrderByDescending(x => x.Points).FirstOrDefault();
-        return loss.Points < 0.1 ? "" : (tr ? "En büyük puan kaybı · " : "Largest deduction · ") + ComponentLabel(loss.Index, tr) + $" −{loss.Points:F1}";
+        return loss.Points < 0.1
+            ? ""
+            : I18n.T(language, "En büyük puan kaybı · ", "Largest deduction · ") + ComponentLabel(loss.Index, language) + $" −{loss.Points.ToString("F1", culture)}";
     }
 
-    public static string ComponentLabel(int index, bool tr) => (tr
-        ? new[] { "Dikey hız", "G kuvveti", "Touchdown bölgesi", "Centerline", "Burun hizası", "Yatış (Bank)", "Yunuslama (Pitch)" }
-        : new[] { "Vertical speed", "G-force", "Touchdown zone", "Centerline", "Nose alignment", "Bank", "Pitch" })[index];
+    public static string ComponentLabel(int index, bool tr) => ComponentLabel(index, tr ? "tr" : "en");
+
+    public static string ComponentLabel(int index, string? language) => index switch
+    {
+        0 => I18n.T(language, "Dikey hız", "Vertical speed"),
+        1 => I18n.T(language, "G kuvveti", "G-force"),
+        2 => I18n.T(language, "Touchdown bölgesi", "Touchdown zone"),
+        3 => "Centerline",
+        4 => I18n.T(language, "Burun hizası", "Nose alignment"),
+        5 => I18n.T(language, "Yatış (Bank)", "Bank"),
+        6 => I18n.T(language, "Yunuslama (Pitch)", "Pitch"),
+        _ => ""
+    };
 }
 
 /// <summary>
@@ -185,14 +205,16 @@ public static class LandingReportFormatter
 {
     private const int BarLength = 10;
 
-    public static string ScoreLabel(int score, bool tr) => score switch
+    public static string ScoreLabel(int score, bool tr) => ScoreLabel(score, tr ? "tr" : "en");
+
+    public static string ScoreLabel(int score, string? language) => score switch
     {
-        >= 90 => tr ? "Mükemmel" : "Excellent",
-        >= 75 => tr ? "İyi" : "Good",
-        >= 60 => tr ? "Kabul edilebilir" : "Acceptable",
-        >= 40 => tr ? "Ortalamanın altında" : "Below average",
-        >= 20 => tr ? "Zayıf" : "Poor",
-        _ => tr ? "Tehlikeli" : "Dangerous"
+        >= 90 => I18n.T(language, "Mükemmel", "Excellent"),
+        >= 75 => I18n.T(language, "İyi", "Good"),
+        >= 60 => I18n.T(language, "Kabul edilebilir", "Acceptable"),
+        >= 40 => I18n.T(language, "Ortalamanın altında", "Below average"),
+        >= 20 => I18n.T(language, "Zayıf", "Poor"),
+        _ => I18n.T(language, "Tehlikeli", "Dangerous")
     };
 
     public static string ScoreMark(int score) => score switch
@@ -211,9 +233,12 @@ public static class LandingReportFormatter
         return new string('▰', filled) + new string('▱', BarLength - filled);
     }
 
-    public static string Plain(JournalFlight flight, int landingIndex, bool tr)
+    public static string Plain(JournalFlight flight, int landingIndex, bool tr) =>
+        Plain(flight, landingIndex, tr ? "tr" : "en");
+
+    public static string Plain(JournalFlight flight, int landingIndex, string? language)
     {
-        var culture = CultureInfo.GetCultureInfo(tr ? "tr-TR" : "en-US");
+        var culture = I18n.Culture(language);
         string N(double value, string format) => value.ToString(format, culture).Replace('-', '−');
         var h = flight.Header;
         var l = landingIndex >= 0 && landingIndex < flight.Landings.Length ? flight.Landings[landingIndex] : flight.Landings.LastOrDefault();
@@ -221,7 +246,7 @@ public static class LandingReportFormatter
 
         var sb = new StringBuilder();
         string cs = string.IsNullOrWhiteSpace(h.Callsign) ? "CheckerenList" : h.Callsign;
-        sb.Append("✈️ ").Append(tr ? "UÇUŞ & İNİŞ RAPORU · " : "FLIGHT & LANDING REPORT · ").Append(cs).Append('\n');
+        sb.Append("✈️ ").Append(I18n.T(language, "UÇUŞ & İNİŞ RAPORU · ", "FLIGHT & LANDING REPORT · ")).Append(cs).Append('\n');
         string dep = string.IsNullOrWhiteSpace(h.Departure) ? "—" : h.Departure;
         string arr = string.IsNullOrWhiteSpace(h.Arrival) ? "—" : h.Arrival;
         sb.Append(dep).Append(" → ").Append(arr);
@@ -230,8 +255,8 @@ public static class LandingReportFormatter
 
         if (a?.Score is { } score)
         {
-            sb.Append(ScoreMark(score)).Append(' ').Append($"{score}/100 · {ScoreLabel(score, tr)}");
-            if (a.WindBonus > 0) sb.Append(tr ? $"  +{a.WindBonus} rüzgâr bonusu" : $"  +{a.WindBonus} wind bonus");
+            sb.Append(ScoreMark(score)).Append(' ').Append($"{score}/100 · {ScoreLabel(score, language)}");
+            if (a.WindBonus > 0) sb.Append(I18n.F(language, "  +{0} rüzgâr bonusu", "  +{0} wind bonus", a.WindBonus));
             sb.Append('\n');
         }
         var headline = new List<string>();
@@ -243,43 +268,44 @@ public static class LandingReportFormatter
 
         if (a is not null)
         {
-            sb.Append('\n').Append(tr ? "Puan dağılımı" : "Score breakdown").Append('\n');
+            sb.Append('\n').Append(I18n.T(language, "Puan dağılımı", "Score breakdown")).Append('\n');
             for (int i = 0; i < a.Components.Length; i++)
             {
                 var comp = a.Components[i];
                 string val = comp.Points is { } p ? $"{N(Math.Round(p, MidpointRounding.AwayFromZero), "F0")}/{comp.Weight}" : $"—/{comp.Weight}";
                 sb.Append(Bar(comp.Points, comp.Weight)).Append(' ').Append(val).Append(" · ")
-                  .Append(LandingAssessment.ComponentLabel(i, tr)).Append('\n');
+                  .Append(LandingAssessment.ComponentLabel(i, language)).Append('\n');
             }
             if (a.BaseScore is { } bs && a.Score is { } fin && bs != fin)
-                sb.Append("⚠️ ").Append(tr ? $"Güvenlik cezası: {bs} → {fin}" : $"Safety penalty: {bs} → {fin}").Append('\n');
-            if (a.MainIssue(tr) is { Length: > 0 } issue)
+                sb.Append("⚠️ ").Append(I18n.F(language, "Güvenlik cezası: {0} → {1}", "Safety penalty: {0} → {1}", bs, fin)).Append('\n');
+            if (a.MainIssue(language) is { Length: > 0 } issue)
                 sb.Append("💡 ").Append(issue).Append('\n');
 
             var pos = new List<string>();
-            if (a.ThresholdM is { } th) pos.Add(tr ? $"threshold'dan {N(th, "F0")} m" : $"{N(th, "F0")} m past threshold");
-            if (a.CenterlineM is { } cl) pos.Add(tr ? $"centerline'dan {N(Math.Abs(cl), "F1")} m" : $"{N(Math.Abs(cl), "F1")} m off centerline");
+            if (a.ThresholdM is { } th) pos.Add(I18n.F(language, "threshold'dan {0} m", "{0} m past threshold", N(th, "F0")));
+            if (a.CenterlineM is { } cl) pos.Add(I18n.F(language, "centerline'dan {0} m", "{0} m off centerline", N(Math.Abs(cl), "F1")));
             if (a.FlightPathAngle is { } fpa) pos.Add($"FPA {N(fpa, "F1")}°");
-            if (a.CrosswindKt is { } xw && Math.Abs(xw) >= 1) pos.Add(tr ? $"yan rüzgâr {N(Math.Abs(xw), "F0")} kt" : $"crosswind {N(Math.Abs(xw), "F0")} kt");
+            if (a.CrosswindKt is { } xw && Math.Abs(xw) >= 1) pos.Add(I18n.F(language, "yan rüzgâr {0} kt", "crosswind {0} kt", N(Math.Abs(xw), "F0")));
             if (pos.Count > 0) sb.Append("Touchdown: ").Append(string.Join(" · ", pos)).Append('\n');
         }
 
         sb.Append('\n');
         int mins = (int)Math.Round(h.AirSeconds / 60);
-        string dur = mins >= 60 ? (tr ? $"{mins / 60} sa {mins % 60:D2} dk" : $"{mins / 60} h {mins % 60:D2} min")
-            : (tr ? $"{mins} dk" : $"{mins} min");
-        sb.Append(tr ? "Uçuş: " : "Flight: ").Append(dur);
+        string dur = mins >= 60
+            ? I18n.F(language, "{0} sa {1:D2} dk", "{0} h {1:D2} min", mins / 60, mins % 60)
+            : I18n.F(language, "{0} dk", "{0} min", mins);
+        sb.Append(I18n.T(language, "Uçuş: ", "Flight: ")).Append(dur);
         if (h.DistanceNm >= 1) sb.Append($" · {N(h.DistanceNm, "F0")} NM");
         sb.Append('\n');
 
         if (h.ChecklistsTotal > 0)
         {
-            sb.Append(tr ? "Checklist karnesi: " : "Checklist debrief: ")
+            sb.Append(I18n.T(language, "Checklist karnesi: ", "Checklist debrief: "))
               .Append($"{h.ChecklistsDone}/{h.ChecklistsTotal} checklist");
-            if (h.VerifiedItems > 0) sb.Append(tr ? $" · {h.VerifiedItems} telemetri doğrulaması" : $" · {h.VerifiedItems} telemetry-verified");
+            if (h.VerifiedItems > 0) sb.Append(I18n.F(language, " · {0} telemetri doğrulaması", " · {0} telemetry-verified", h.VerifiedItems));
             sb.Append(h.Mismatches == 0
-                ? (tr ? " · 0 uyuşmazlık ✓" : " · 0 mismatches ✓")
-                : (tr ? $" · {h.Mismatches} uyuşmazlık" : $" · {h.Mismatches} mismatch(es)"));
+                ? I18n.T(language, " · 0 uyuşmazlık ✓", " · 0 mismatches ✓")
+                : I18n.F(language, " · {0} uyuşmazlık", " · {0} mismatch(es)", h.Mismatches));
             sb.Append('\n');
         }
         return sb.ToString().TrimEnd('\n');

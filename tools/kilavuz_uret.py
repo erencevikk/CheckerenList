@@ -38,7 +38,7 @@ INTRO = ParagraphStyle("intro", fontName="Segoe", fontSize=12.2, leading=17, tex
 EN = {
     "language": "ENGLISH",
     "start": "Your first checklist",
-    "intro": "A free voice copilot for MSFS 2020/2024 and X-Plane 12 on Windows x64. Use it for flight simulation only.",
+    "intro": "A free voice copilot for MSFS 2020/2024 and X-Plane 12 on Windows x64, with 10 UI languages (English default) and instant switching. Use it for flight simulation only.",
     "steps": [
         ("Extract the archive", "Keep the whole folder together. Open <b>CheckerenList.exe</b>. The package contains the local speech model and SimConnect.dll. For X-Plane 12, enable the local Web API."),
         ("Assign your controls", "In <b>Settings</b>, assign <b>Confirm</b> and <b>Hold / Resume</b>. Choose a microphone and <b>Push-to-talk</b> for English voice responses."),
@@ -61,7 +61,7 @@ EN = {
 TR = {
     "language": "TÜRKÇE",
     "start": "İlk checklistin",
-    "intro": "Windows x64 üzerinde MSFS 2020/2024 ve X-Plane 12 için ücretsiz sesli yardımcı pilot. Yalnız uçuş simülasyonu içindir.",
+    "intro": "Windows x64 üzerinde MSFS 2020/2024 ve X-Plane 12 için 10 arayüz dilli (varsayılan İngilizce) ücretsiz sesli yardımcı pilot. Yalnız uçuş simülasyonu içindir.",
     "steps": [
         ("Arşivi çıkar", "Klasörün tamamını çıkar ve <b>CheckerenList.exe</b> dosyasını aç. Pakette yerel ses modeli ve SimConnect.dll bulunur. X-Plane 12 için yerel Web API’yi etkinleştir."),
         ("Tuşları ata", "<b>Ayarlar</b>’da <b>Onayla</b> ve <b>Bekle / Devam</b> tuşlarını ata. İngilizce sesli cevaplar için mikrofonu ve <b>Bas-konuş</b> tuşunu seç."),

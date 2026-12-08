@@ -48,7 +48,8 @@ public partial class MainWindow : Window
     private bool rendering = true, closed, quitting;
 
     private AppSettings Settings => store.Current;
-    private string L(string tr, string en) => Settings.Language == "tr" ? tr : en;
+    private string L(string tr, string en) => I18n.T(Settings.Language, tr, en);
+    private string LF(string trFmt, string enFmt, params object?[] args) => I18n.F(Settings.Language, trFmt, enFmt, args);
 
     public MainWindow(StartOptions options)
     {
@@ -119,7 +120,7 @@ public partial class MainWindow : Window
             try
             {
                 tray = new TrayIcon(ShowFromTray, () => ToggleMini(mini is null), Quit);
-                tray.Language(Settings.Language == "tr");
+                tray.Language(Settings.Language);
             }
             // Without an icon the window must not be able to hide: the X then quits.
             catch (Exception e) { Log.Write("tray icon", e); tray = null; }
@@ -132,6 +133,30 @@ public partial class MainWindow : Window
         // A short press must not fall between two screen ticks.
         controllerButtons.Tick += (_, _) => PollControllerButtons();
         controllerButtons.Start();
+        if (store.IsFirstRun && options.Screenshot is null && !options.Isolated && !options.FromMsfs)
+        {
+            var welcome = new WelcomeWindow(Settings, !LaunchControl.IsBuildOutput) { Owner = this };
+            welcome.ShowDialog();
+            Settings.LastSeenVersion = LaunchControl.Version.ToString();
+            store.Save();
+            Theme.Apply(Settings.DayTheme);
+            ApplyLanguage();
+        }
+        else if (options.Screenshot is null && !options.Isolated && !options.FromMsfs)
+        {
+            var notes = ReleaseNotes.ToShow(Settings.LastSeenVersion, LaunchControl.Version, store.IsFirstRun);
+            if (notes.Count > 0)
+            {
+                Settings.LastSeenVersion = LaunchControl.Version.ToString();
+                store.Save();
+                new WhatsNewWindow(this, notes, Settings.Language).Show();
+            }
+            else if (Settings.LastSeenVersion != LaunchControl.Version.ToString())
+            {
+                Settings.LastSeenVersion = LaunchControl.Version.ToString();
+                store.Save();
+            }
+        }
         if (options.Card) ShowCard(options.FromMsfs);
         UpdateBannerDismiss.Click += (_, _) => UpdateBanner.Visibility = Visibility.Collapsed;
         UpdateBannerOpen.Click += (_, _) =>
@@ -163,7 +188,7 @@ public partial class MainWindow : Window
     private void ShowCard(bool compact)
     {
         card?.Close();
-        var shown = new CreatorCard(compact, Settings.Language == "tr", LaunchControl.Version.ToString(),
+        var shown = new CreatorCard(compact, Settings.Language, LaunchControl.Version.ToString(),
             () => { WindowState = WindowState.Normal; Activate(); });
         if (!compact) { shown.Owner = this; shown.Topmost = Topmost; }
         shown.Closed += (_, _) => { if (ReferenceEquals(card, shown)) card = null; };
@@ -187,13 +212,10 @@ public partial class MainWindow : Window
         ShowCardUpdate();
         if (release?.State == ReleaseCheckState.NewRelease)
         {
-            UpdateBannerText.Text = L(
-                $"Yeni sürüm yayınlandı: v{release.Version} (şu anki v{LaunchControl.Version})",
-                $"New version available: v{release.Version} (current v{LaunchControl.Version})");
-            UpdateBannerOpen.Content = L("Yeni sürümü indir", "Download update");
+            RefreshUpdateBanner();
             UpdateBanner.Visibility = Visibility.Visible;
             if (release.Version is { } nextVersion)
-                tray?.NotifyUpdate(nextVersion.ToString(), Settings.Language == "tr");
+                tray?.NotifyUpdate(nextVersion.ToString(), Settings.Language);
             if (options.FromMsfs || WindowState == WindowState.Minimized || !IsVisible)
             {
                 card?.Close();
@@ -204,14 +226,24 @@ public partial class MainWindow : Window
         rendering = true;
     }
 
+    private void RefreshUpdateBanner()
+    {
+        if (release?.State != ReleaseCheckState.NewRelease) return;
+        UpdateBannerText.Text = LF(
+            "Yeni sürüm yayınlandı: v{0} (şu anki v{1})",
+            "New version available: v{0} (current v{1})",
+            release.Version, LaunchControl.Version);
+        UpdateBannerOpen.Content = L("Yeni sürümü indir", "Download update");
+    }
+
     private string UpdateText() => release?.State switch
     {
-        ReleaseCheckState.Current => L($"Güncel sürümü kullanıyorsun (v{LaunchControl.Version}).", $"You have the latest version (v{LaunchControl.Version})."),
-        ReleaseCheckState.NewRelease => L($"Yeni sürüm var: v{release.Version}", $"New version available: v{release.Version}"),
+        ReleaseCheckState.Current => LF("Güncel sürümü kullanıyorsun (v{0}).", "You have the latest version (v{0}).", LaunchControl.Version),
+        ReleaseCheckState.NewRelease => LF("Yeni sürüm var: v{0}", "New version available: v{0}", release.Version),
         ReleaseCheckState.NothingPublished => L("GitHub'da herkese açık bir sürüme erişilemedi.", "No public release could be reached on GitHub."),
         ReleaseCheckState.Unavailable => L("Güncelleme denetlenemedi (internet veya GitHub).", "Could not check for updates."),
         _ => checkingRelease ? L("Güncelleme denetleniyor…", "Checking for updates…")
-            : L($"Sürüm v{LaunchControl.Version}", $"Version {LaunchControl.Version}")
+            : LF("Sürüm v{0}", "Version {0}", LaunchControl.Version)
     };
 
     private void ShowCardUpdate() => card?.ShowUpdate(UpdateText(), release?.State == ReleaseCheckState.NewRelease ? release.Page : null);
@@ -371,8 +403,13 @@ public partial class MainWindow : Window
         heard = unknown && words.Length == 0
             ? L("Emin olamadım: söylediğin, beklenen sözlerden hiçbirine benzemedi. Tekrar söyle ya da Onayla tuşuna bas.",
                 "Not sure: that matched none of the expected words. Say it again or press Confirm.")
-            : L($"Emin olamadım: “{words}” gibi duydum (%{confidence * 100:0}){(unknown ? ", yanında tanımadığım söz var" : "")} — kabul edilmedi. Tekrar söyle ya da Onayla tuşuna bas.",
-                $"Not sure: it sounded like “{words}” ({confidence * 100:0}%) — not accepted. Say it again or press Confirm.");
+            : unknown
+                ? LF("Emin olamadım: “{0}” gibi duydum (%{1:0}), yanında tanımadığım söz var — kabul edilmedi. Tekrar söyle ya da Onayla tuşuna bas.",
+                    "Not sure: it sounded like “{0}” ({1:0}%) — not accepted. Say it again or press Confirm.",
+                    words, confidence * 100)
+                : LF("Emin olamadım: “{0}” gibi duydum (%{1:0}) — kabul edilmedi. Tekrar söyle ya da Onayla tuşuna bas.",
+                    "Not sure: it sounded like “{0}” ({1:0}%) — not accepted. Say it again or press Confirm.",
+                    words, confidence * 100);
         unsureUntil = DateTimeOffset.UtcNow.AddSeconds(8);
         ShowMiniVoiceFeedback(words, about);
         Log.Flight(FormattableString.Invariant($"voice not accepted: {LogValue(text)} {confidence:0.00} while asking {VoiceContext()}"));
@@ -594,7 +631,7 @@ public partial class MainWindow : Window
         {
             var script = ReplayScript.Load(file);
             loop?.Stop();
-            replay = new ReplaySource(script);
+            replay = new ReplaySource(script, language: () => Settings.Language);
             latest = new();
             session.Engine.Stop();
             session.Phase.Reset();
@@ -702,29 +739,29 @@ public partial class MainWindow : Window
         switch (notice.Kind)
         {
             case NoticeKind.Complete:
-                return new(prefix + notice.Checklist, "", L($"✓ {notice.Checklist} tamamlandı · {notice.Total}/{notice.Total}", $"✓ {notice.Checklist} complete · {notice.Total}/{notice.Total}"), "", "", "", false, 1.0, true);
+                return new(prefix + notice.Checklist, "", LF("✓ {0} tamamlandı · {1}/{1}", "✓ {0} complete · {1}/{1}", notice.Checklist, notice.Total), "", "", "", false, 1.0, true);
             case NoticeKind.AllSkipped:
                 return new(prefix + notice.Checklist, "", AllSkippedText(), "", "", "", true);
             case NoticeKind.Expired:
                 return new(prefix + notice.Checklist, "", L("Zamanı geçti, okunmadı", "Too late, not read"), "", "", "", true);
             case NoticeKind.Offer:
                 string start = Key("confirm");
-                return new(prefix + L("Sıradaki checklist", "Next checklist"), "", L($"{notice.Checklist} hazır", $"{notice.Checklist} ready"), "", "",
+                return new(prefix + L("Sıradaki checklist", "Next checklist"), "", LF("{0} hazır", "{0} ready", notice.Checklist), "", "",
                     unsure.Length > 0 ? unsure
-                    : start.Length > 0 ? L($"Başlatmak için: {start}", $"To start: {start}")
+                    : start.Length > 0 ? LF("Başlatmak için: {0}", "To start: {0}", start)
                     : L("Başlatmak için adını söyle ya da penceredeki Onayla'ya bas", "Say its name, or press Confirm in the window"), unsure.Length > 0);
         }
         bool readOnly = Settings.Mode == CopilotMode.ReadOnly;
         bool choose = session.Engine.Current?.Item.Options.Count > 0;
         string confirm = Key("confirm");
-        string note = notice.Holding ? L("Beklemede", "On hold") + (Key("hold") is { Length: > 0 } hold ? L($" — devam: {hold}", $" — resume: {hold}") : "")
+        string note = notice.Holding ? L("Beklemede", "On hold") + (Key("hold") is { Length: > 0 } hold ? LF(" — devam: {0}", " — resume: {0}", hold) : "")
             : unsure.Length > 0 ? unsure
             : notice.Mismatch ? L("Kokpit farklı gösteriyor, kontrol et", "The cockpit shows otherwise, please check")
             : readOnly ? ""
             : choose ? (confirm.Length > 0
-                ? L($"Geçerli seçeneği söyle veya onayla ({confirm})", $"Say the valid option or confirm ({confirm})")
+                ? LF("Geçerli seçeneği söyle veya onayla ({0})", "Say the valid option or confirm ({0})", confirm)
                 : L("Geçerli seçeneği söyle veya pencereden onayla", "Say the valid option or confirm in the window"))
-            : Settings.Mode == CopilotMode.Manual && confirm.Length > 0 ? L($"Onayla: {confirm}", $"Confirm: {confirm}")
+            : Settings.Mode == CopilotMode.Manual && confirm.Length > 0 ? LF("Onayla: {0}", "Confirm: {0}", confirm)
             : session.Engine.CanAutoAdvance ? L("Kokpitte doğru görülünce kendiliğinden geçer", "Moves on once the cockpit shows it") : "";
         return new(prefix + $"{notice.Checklist}  •  {notice.Number}/{notice.Total}",
             L("OKUNAN", "READING"), notice.Challenge,
@@ -786,7 +823,7 @@ public partial class MainWindow : Window
         if (closed) return;
         card?.Close();
         Hide();
-        tray?.ExplainOnce(Settings.Language == "tr");
+        tray?.ExplainOnce(Settings.Language);
     }
 
     private void OnClosing(object? sender, CancelEventArgs e)

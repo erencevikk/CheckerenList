@@ -218,6 +218,8 @@ public partial class MainWindow
         RenderHistory();
         RenderLogbook();
         RenderSounds();
+        RefreshUpdateBanner();
+        tray?.Language(Settings.Language);
         rendering = true;
     }
 
@@ -235,8 +237,8 @@ public partial class MainWindow
         if (session.RadioPttHeld || !session.CanStartNewLeg) return;
         if (confirmIfActive && session.Engine.Active && session.Engine.Checklist is { } current &&
             MessageBox.Show(this,
-                L($"{current.Title} açık. Onu kapatıp yeni bacak (turnaround) başlatmak istiyor musun?",
-                  $"{current.Title} is open. Close it and start a new leg (turnaround)?"),
+                LF("{0} açık. Onu kapatıp yeni bacak (turnaround) başlatmak istiyor musun?",
+                  "{0} is open. Close it and start a new leg (turnaround)?", current.Title),
                 "CheckerenList", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         if (!session.StartNewLeg()) return;
@@ -285,8 +287,10 @@ public partial class MainWindow
         if (Settings.PushToTalk && !PushToTalkAssigned) missing.Add(L("bas-konuş", "push-to-talk"));
         if (!ConfirmAssigned) missing.Add(L("Onayla", "confirm"));
         SetupBanner.Visibility = missing.Count > 0 && !Settings.SetupHintDismissed ? Visibility.Visible : Visibility.Collapsed;
-        SetupText.Text = L($"İlk kurulum: {string.Join(" ve ", missing)} için bir tuş ya da joystick düğmesi atanmadı. Uçarken fareye uzanmamak için Ayarlar’dan ata (Bekle de önerilir). Mikrofonsuz da kullanılır: Onayla tuşu ya da ekrandaki ✓ yeter.",
-            $"First setup: no key or controller button for {string.Join(" and ", missing)}. Assign them in Settings so you do not need the mouse in flight.");
+        string sep = L(" ve ", " and ");
+        SetupText.Text = LF("İlk kurulum: {0} için bir tuş ya da joystick düğmesi atanmadı. Uçarken fareye uzanmamak için Ayarlar’dan ata (Bekle de önerilir). Mikrofonsuz da kullanılır: Onayla tuşu ya da ekrandaki ✓ yeter.",
+            "First setup: no key or controller button for {0}. Assign them in Settings so you do not need the mouse in flight.",
+            string.Join(sep, missing));
         SetupOpen.Content = L("Ayarlar’a git", "Open settings");
         SetupDismiss.Content = L("Bir daha gösterme", "Do not show again");
     }
@@ -440,7 +444,7 @@ public partial class MainWindow
         if (!ReferenceEquals(ProfileBox.SelectedItem, session.Profile)) { filling = true; ProfileBox.SelectedItem = session.Profile; filling = false; }
 
         OfferBanner.Visibility = session.Offer is null ? Visibility.Collapsed : Visibility.Visible;
-        if (session.Offer is { } offer) OfferText.Text = L($"{offer.TitleTr} checklisti hazır ({offer.Title})", $"{offer.Title} checklist ready");
+        if (session.Offer is { } offer) OfferText.Text = LF("{0} checklisti hazır ({1})", "{1} checklist ready", offer.TitleTr, offer.Title);
 
         // checklist list
         ListPanel.Children.Clear();
@@ -573,8 +577,8 @@ public partial class MainWindow
         bool connected = latest.Usable(now) || latest.Connected && latest.Paused;
         var offer = connected ? session.Offer : null;
         var upcoming = connected ? session.UpcomingAutomaticChecklist : null;
-        string next = offer is not null ? L($"Hazır: {offer.Title}", $"Ready: {offer.Title}") :
-            upcoming is not null ? L($"Beklenen: {upcoming.Title}", $"Expected next: {upcoming.Title}") : "";
+        string next = offer is not null ? LF("Hazır: {0}", "Ready: {0}", offer.Title) :
+            upcoming is not null ? LF("Beklenen: {0}", "Expected next: {0}", upcoming.Title) : "";
         string reading = !connected ? L("Simülatör bağlantısı bekleniyor", "Waiting for simulator data") :
             engine.State == RunState.Holding ? L("Beklemede · aynı maddeden devam", "On hold · resume from this item") :
             ReadingLine();
@@ -582,7 +586,7 @@ public partial class MainWindow
             reading = reading.Length == 0 ? next : $"{next} · {reading}";
         string? ext = ExtensionStatusNote(now);
         string current = engine.Current is { } run ? MiniItemText(run.Item) :
-            offer is not null ? L($"Hazır: {offer.Title} · ✓ ile başlat", $"Ready: {offer.Title} · ✓ to start") :
+            offer is not null ? LF("Hazır: {0} · ✓ ile başlat", "Ready: {0} · ✓ to start", offer.Title) :
             ext ?? (engine.State == RunState.AllSkipped ? AllSkippedText() :
                 engine.State == RunState.Completed ? L("Checklist tamamlandı", "Checklist complete") :
                 L("Hazır checklist yok", "No checklist ready"));
@@ -838,10 +842,10 @@ public partial class MainWindow
         if (dialog.ShowDialog(this) != true) return;
         try
         {
-            int count = VoiceProfileManager.ExportZip(Settings.VoiceProfile, dialog.FileName);
+            int count = VoiceProfileManager.ExportZip(Settings.VoiceProfile, dialog.FileName, Settings.Language);
             MessageBox.Show(this,
-                L($"✓ {count} ses kaydı ZIP paketine aktarıldı:\n{dialog.FileName}",
-                  $"✓ Exported {count} voice recordings to:\n{dialog.FileName}"),
+                LF("✓ {0} ses kaydı ZIP paketine aktarıldı:\n{1}",
+                  "✓ Exported {0} voice recordings to:\n{1}", count, dialog.FileName),
                 "CheckerenList");
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
@@ -861,11 +865,11 @@ public partial class MainWindow
         try
         {
             var allowed = RecordingList.Build(session.Profiles).Select(l => l.AudioId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var (profileId, count) = VoiceProfileManager.ImportZip(dialog.FileName, allowed);
+            var (profileId, count) = VoiceProfileManager.ImportZip(dialog.FileName, allowed, language: Settings.Language);
             SelectVoiceProfile(profileId);
             MessageBox.Show(this,
-                L($"✓ “{profileId}” ses profili yüklendi ({count} kayıt).",
-                  $"✓ Imported voice profile “{profileId}” ({count} recordings)."),
+                LF("✓ “{0}” ses profili yüklendi ({1} kayıt).",
+                  "✓ Imported voice profile “{0}” ({1} recordings).", profileId, count),
                 "CheckerenList");
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
@@ -879,8 +883,8 @@ public partial class MainWindow
         if (!speech.IsCustomVoiceProfile) return;
         string target = Settings.VoiceProfile;
         if (MessageBox.Show(this,
-                L($"“{target}” ses profili ve içindeki kayıtların tümü silinsin mi?\n(Varsayılan Eren Çevik seslerine dokunulmaz.)",
-                  $"Delete voice profile “{target}” and all its recordings?\n(Default Eren Çevik recordings are untouched.)"),
+                LF("“{0}” ses profili ve içindeki kayıtların tümü silinsin mi?\n(Varsayılan Eren Çevik seslerine dokunulmaz.)",
+                  "Delete voice profile “{0}” and all its recordings?\n(Default Eren Çevik recordings are untouched.)", target),
                 "CheckerenList", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         try
@@ -1136,7 +1140,7 @@ public partial class MainWindow
         }
 
         Header(L("Hızlı kurulum", "Quick setup"));
-        Row(L("Dil", "Language"), Choice([("tr", "Türkçe"), ("en", "English")], Settings.Language, v => { Settings.Language = v; Dispatcher.BeginInvoke(ApplyLanguage); }));
+        Row(L("Dil", "Language"), Choice(I18n.Languages.Select(l => (l.Code, l.NativeName)), Settings.Language, v => { Settings.Language = v; Dispatcher.BeginInvoke(ApplyLanguage); }));
         Row(L("Tema", "Theme"), Choice([("night", L("Gece", "Night")), ("day", L("Gündüz", "Day"))], Settings.DayTheme ? "day" : "night", v => { Settings.DayTheme = v == "day"; Theme.Apply(Settings.DayTheme); }));
         var quickInputs = VoiceInput.Devices().Select(d => (Value: d.Name, Label: d.Name))
             .Prepend((Value: "", Label: L("Windows varsayılanı", "Windows default"))).ToList();

@@ -12,8 +12,8 @@ public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : ID
     private CancellationTokenSource? stop;
     private Task? task;
     private volatile AircraftProfile? profile;
-    private volatile string status = "";
-    public string Status => status;
+    private Func<string> status = () => "";
+    public string Status => status();
 
     public void SetProfile(AircraftProfile? value) => profile = value;
 
@@ -29,8 +29,8 @@ public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : ID
 
     private async Task Run(string choice, CancellationToken token)
     {
-        using var msfs = new MsfsSource(() => settings.SimConnectPath);
-        using var xplane = new XPlaneSource();
+        using var msfs = new MsfsSource(() => settings.SimConnectPath, () => settings.Language);
+        using var xplane = new XPlaneSource(language: () => settings.Language);
         ISimSource[] sources = choice switch { "msfs" => [msfs], "xplane" => [xplane], _ => [msfs, xplane] };
         ISimSource? active = null;
         bool wasConnected = false;
@@ -46,7 +46,8 @@ public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : ID
                     if (snapshot.Connected) { active = source; break; }
                 }
                 if (!snapshot.Connected) active = null;
-                status = active?.Status ?? string.Join("  |  ", sources.Select(s => s.Status));
+                var activeCopy = active;
+                status = () => activeCopy?.Status ?? string.Join("  |  ", sources.Select(s => s.Status));
                 // Disconnected states are only published once, so the screen is not woken for nothing.
                 if (snapshot.Connected || wasConnected) publish(snapshot);
                 wasConnected = snapshot.Connected;
@@ -56,7 +57,7 @@ public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : ID
             catch (Exception e)
             {
                 Log.Write("sim loop", e);
-                status = e.Message;
+                status = () => e.Message;
                 active = null;
                 if (wasConnected) publish(new Snapshot { Time = DateTimeOffset.UtcNow });
                 wasConnected = false;

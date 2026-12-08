@@ -79,11 +79,11 @@ public static class VoiceProfileManager
             number >= 2 && SanitizeName(name[..suffix]) == name[..suffix];
     }
 
-    public static string CreateProfile(string rawName)
+    public static string CreateProfile(string rawName, string? language = null)
     {
         string clean = SanitizeName(rawName);
         if (clean.Length == 0)
-            throw new InvalidDataException("Geçerli bir profil adı girin.");
+            throw new InvalidDataException(I18n.T(language, "Geçerli bir profil adı girin.", "Enter a valid profile name."));
         string folder = Path.Combine(AppPaths.VoiceProfiles, clean);
         Directory.CreateDirectory(folder);
         return clean;
@@ -96,17 +96,17 @@ public static class VoiceProfileManager
         return true;
     }
 
-    public static int ExportZip(string? profileId, string destinationZip)
+    public static int ExportZip(string? profileId, string destinationZip, string? language = null)
     {
         string folder = string.IsNullOrEmpty(profileId) ? AppPaths.DefaultRecordings()
-            : TryGetCustomFolder(profileId) ?? throw new InvalidDataException("Ses profili bulunamadı.");
+            : TryGetCustomFolder(profileId) ?? throw new InvalidDataException(I18n.T(language, "Ses profili bulunamadı.", "Voice profile not found."));
         string displayName = string.IsNullOrWhiteSpace(profileId) ? "Eren Çevik" : profileId!;
         if (!Directory.Exists(folder))
-            throw new InvalidDataException("Ses klasörü bulunamadı.");
+            throw new InvalidDataException(I18n.T(language, "Ses klasörü bulunamadı.", "Recordings folder not found."));
 
         var wavs = Directory.GetFiles(folder, "*.wav").Where(f => new FileInfo(f).Length > 1000).OrderBy(Path.GetFileName).ToList();
         if (wavs.Count == 0)
-            throw new InvalidDataException("Dışa aktarılacak kayıtlı .wav dosyası yok.");
+            throw new InvalidDataException(I18n.T(language, "Dışa aktarılacak kayıtlı .wav dosyası yok.", "No recorded .wav files to export."));
 
         string temp = destinationZip + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -130,10 +130,10 @@ public static class VoiceProfileManager
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 
-    public static (string ProfileId, int ImportedCount) ImportZip(string sourceZip, ISet<string> allowedAudioIds, string? preferredName = null)
+    public static (string ProfileId, int ImportedCount) ImportZip(string sourceZip, ISet<string> allowedAudioIds, string? preferredName = null, string? language = null)
     {
         if (!File.Exists(sourceZip))
-            throw new InvalidDataException("ZIP dosyası bulunamadı.");
+            throw new InvalidDataException(I18n.T(language, "ZIP dosyası bulunamadı.", "ZIP file not found."));
 
         using var zip = ZipFile.OpenRead(sourceZip);
         string? manifestName = null;
@@ -152,7 +152,7 @@ public static class VoiceProfileManager
 
         string baseName = SanitizeName(preferredName ?? manifestName ?? Path.GetFileNameWithoutExtension(sourceZip));
         if (baseName.Length == 0 || baseName.Equals("Eren Çevik", StringComparison.OrdinalIgnoreCase))
-            baseName = "İçe Aktarılan Ses";
+            baseName = I18n.T(language, "İçe Aktarılan Ses", "Imported Voice");
 
         Directory.CreateDirectory(AppPaths.VoiceProfiles);
         string staging = Path.Combine(AppPaths.VoiceProfiles, ".import-" + Guid.NewGuid().ToString("N"));
@@ -169,7 +169,7 @@ public static class VoiceProfileManager
                 if (!allowedAudioIds.Contains(audioId) || imported.Contains(audioId)) continue;
                 totalBytes += entry.Length;
                 if (totalBytes > MaxPackBytes)
-                    throw new InvalidDataException("Ses paketi izin verilen boyutu aşıyor. / Voice pack exceeds the size limit.");
+                    throw new InvalidDataException(I18n.T(language, "Ses paketi izin verilen boyutu aşıyor.", "Voice pack exceeds the size limit."));
 
                 string dst = Path.Combine(staging, audioId + ".wav");
                 entry.ExtractToFile(dst);
@@ -182,7 +182,7 @@ public static class VoiceProfileManager
             }
 
             if (imported.Count == 0)
-                throw new InvalidDataException("ZIP içinde çalınabilir CheckerenList WAV kaydı bulunamadı. / No playable CheckerenList WAV in the ZIP.");
+                throw new InvalidDataException(I18n.T(language, "ZIP içinde çalınabilir CheckerenList WAV kaydı bulunamadı.", "No playable CheckerenList WAV in the ZIP."));
 
             for (int suffix = 1; ; suffix++)
             {
@@ -395,8 +395,11 @@ internal sealed class StudioRecorderDialog : Window
     private readonly SpeechService speech;
     private readonly IReadOnlyList<RecordingLine> lines;
     private readonly Action onSaved;
-    private readonly bool tr;
+    private readonly string lang;
     private int index;
+
+    private string L(string trText, string enText) => I18n.T(lang, trText, enText);
+    private string LF(string trFmt, string enFmt, params object?[] args) => I18n.F(lang, trFmt, enFmt, args);
 
     private WaveInEvent? capture;
     private readonly List<float> captured = new(48000 * 8);
@@ -423,7 +426,7 @@ internal sealed class StudioRecorderDialog : Window
         this.speech = speech;
         this.lines = lines;
         this.onSaved = onSaved;
-        tr = settings.Language == "tr";
+        lang = settings.Language;
         index = Math.Clamp(startIndex, 0, Math.Max(0, lines.Count - 1));
 
         Owner = owner;
@@ -431,7 +434,7 @@ internal sealed class StudioRecorderDialog : Window
         Width = 650;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
-        Title = tr ? $"Ses Stüdyosu — {settings.VoiceProfile}" : $"Voice Studio — {settings.VoiceProfile}";
+        Title = LF("Ses Stüdyosu — {0}", "Voice Studio — {0}", settings.VoiceProfile);
         SetResourceReference(BackgroundProperty, "Bg");
         SetResourceReference(ForegroundProperty, "Text");
 
@@ -441,11 +444,11 @@ internal sealed class StudioRecorderDialog : Window
         var micRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10), VerticalAlignment = VerticalAlignment.Center };
         micRow.Children.Add(new TextBlock
         {
-            Text = tr ? "Mikrofon: " : "Microphone: ",
+            Text = L("Mikrofon: ", "Microphone: "),
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0)
         });
-        micBox.Items.Add(new ComboBoxItem { Content = tr ? "Varsayılan mikrofon" : "Default microphone", Tag = "" });
+        micBox.Items.Add(new ComboBoxItem { Content = L("Varsayılan mikrofon", "Default microphone"), Tag = "" });
         foreach (var (_, devName) in VoiceInput.Devices())
         {
             var item = new ComboBoxItem { Content = devName, Tag = devName };
@@ -456,7 +459,7 @@ internal sealed class StudioRecorderDialog : Window
         {
             var missing = new ComboBoxItem
             {
-                Content = settings.InputDevice + (tr ? " · Bağlı değil" : " · Disconnected"),
+                Content = settings.InputDevice + L(" · Bağlı değil", " · Disconnected"),
                 Tag = settings.InputDevice
             };
             micBox.Items.Add(missing);
@@ -485,15 +488,15 @@ internal sealed class StudioRecorderDialog : Window
         root.Children.Add(card);
 
         // Controls
-        autoNextCheck.Content = tr ? "Kaydedince sonrakine geç" : "Auto-advance on save";
+        autoNextCheck.Content = L("Kaydedince sonrakine geç", "Auto-advance on save");
         var actions = new WrapPanel { Margin = new Thickness(0, 14, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         recordBtn.Click += (_, _) => ToggleRecording();
         playOwnBtn.Click += (_, _) => PlayCurrent(ownOnly: true);
-        playRefBtn.Content = tr ? "Örnek okunuşu dinle" : "Play reference";
+        playRefBtn.Content = L("Örnek okunuşu dinle", "Play reference");
         playRefBtn.Click += (_, _) => PlayReference();
-        prevBtn.Content = tr ? "← Önceki" : "← Prev";
+        prevBtn.Content = L("← Önceki", "← Prev");
         prevBtn.Click += (_, _) => { StopCapture(discard: true); if (index > 0) { index--; RefreshView(); } };
-        nextBtn.Content = tr ? "Sonraki →" : "Next →";
+        nextBtn.Content = L("Sonraki →", "Next →");
         nextBtn.Click += (_, _) => { StopCapture(discard: true); if (index + 1 < lines.Count) { index++; RefreshView(); } };
 
         actions.Children.Add(recordBtn);
@@ -506,9 +509,9 @@ internal sealed class StudioRecorderDialog : Window
 
         var hint = new TextBlock
         {
-            Text = tr
-                ? "İpucu: Boşluk (Space) tuşuyla kaydı başlatıp durdurabilirsin. Baş ve sondaki sessizlik otomatik kırpılır, ses seviyesi dengelenir."
-                : "Tip: Press Space to start/stop recording. Silence is trimmed and volume is normalized automatically.",
+            Text = L(
+                "İpucu: Boşluk (Space) tuşuyla kaydı başlatıp durdurabilirsin. Baş ve sondaki sessizlik otomatik kırpılır, ses seviyesi dengelenir.",
+                "Tip: Press Space to start/stop recording. Silence is trimmed and volume is normalized automatically."),
             FontSize = 11.5,
             Opacity = 0.72,
             Margin = new Thickness(0, 10, 0, 0),
@@ -553,15 +556,17 @@ internal sealed class StudioRecorderDialog : Window
         var line = CurrentLine;
         bool hasOwn = speech.OwnRecording(line.AudioId) is not null;
         int recordedTotal = lines.Count(l => speech.OwnRecording(l.AudioId) is not null);
-        progressText.Text = tr
-            ? $"Cümle {index + 1} / {lines.Count}  •  Bu listede kayıtlı: {recordedTotal}/{lines.Count}  •  Durum: {(hasOwn ? "✓ Kaydedildi" : "Eksik")}"
-            : $"Line {index + 1} / {lines.Count}  •  Recorded: {recordedTotal}/{lines.Count}  •  Status: {(hasOwn ? "✓ Recorded" : "Missing")}";
+        string recStatus = hasOwn ? L("✓ Kaydedildi", "✓ Recorded") : L("Eksik", "Missing");
+        progressText.Text = LF(
+            "Cümle {0} / {1}  •  Bu listede kayıtlı: {2}/{1}  •  Durum: {3}",
+            "Line {0} / {1}  •  Recorded: {2}/{1}  •  Status: {3}",
+            index + 1, lines.Count, recordedTotal, recStatus);
         phraseText.Text = $"“{line.Text}”";
         metaText.Text = $"{line.FileName}  •  {line.Kind}" + (line.Note.Length > 0 ? $"  —  {line.Note}" : "");
         recordBtn.Content = capture is not null
-            ? (tr ? "■ Durdur ve Kaydet" : "■ Stop & Save")
-            : (tr ? "● Kaydet" : "● Record");
-        playOwnBtn.Content = tr ? "▶ Kaydımı Dinle" : "▶ Play Mine";
+            ? L("■ Durdur ve Kaydet", "■ Stop & Save")
+            : L("● Kaydet", "● Record");
+        playOwnBtn.Content = L("▶ Kaydımı Dinle", "▶ Play Mine");
         playOwnBtn.IsEnabled = capture is null && hasOwn;
         playRefBtn.IsEnabled = capture is null;
         prevBtn.IsEnabled = index > 0;
@@ -586,7 +591,7 @@ internal sealed class StudioRecorderDialog : Window
         {
             capture = new WaveInEvent
             {
-                DeviceNumber = VoiceInput.CaptureDevice(VoiceInput.Devices(), wantedMic, tr),
+                DeviceNumber = VoiceInput.CaptureDevice(VoiceInput.Devices(), wantedMic, lang),
                 WaveFormat = new WaveFormat(VoiceClipMastering.TargetSampleRate, 16, 1),
                 BufferMilliseconds = 50
             };
@@ -613,19 +618,19 @@ internal sealed class StudioRecorderDialog : Window
                 {
                     if (!ReferenceEquals(sender, capture)) return;
                     StopCapture(discard: true);
-                    statusText.Text = (tr ? "⚠ Kayıt durdu: " : "⚠ Recording stopped: ") + error.Message;
+                    statusText.Text = L("⚠ Kayıt durdu: ", "⚠ Recording stopped: ") + error.Message;
                 });
             };
             capture.StartRecording();
             meterTimer.Start();
-            statusText.Text = tr ? "🔴 Kaydediyor… Cümleyi net bir şekilde oku ve tekrar Boşluk / Durdur'a bas." : "🔴 Recording… Speak the phrase clearly, then press Space / Stop.";
+            statusText.Text = L("🔴 Kaydediyor… Cümleyi net bir şekilde oku ve tekrar Boşluk / Durdur'a bas.", "🔴 Recording… Speak the phrase clearly, then press Space / Stop.");
             RefreshView();
         }
         catch (Exception ex)
         {
             capture?.Dispose();
             capture = null;
-            statusText.Text = (tr ? "⚠ Mikrofon açılamadı: " : "⚠ Microphone error: ") + ex.Message;
+            statusText.Text = L("⚠ Mikrofon açılamadı: ", "⚠ Microphone error: ") + ex.Message;
         }
     }
 
@@ -649,7 +654,7 @@ internal sealed class StudioRecorderDialog : Window
         lock (bufGate) raw = [.. captured];
         if (!VoiceClipMastering.TryMaster(raw, VoiceClipMastering.TargetSampleRate, out var mastered, out var errTr, out var errEn))
         {
-            statusText.Text = "⚠ " + (tr ? errTr : errEn);
+            statusText.Text = "⚠ " + L(errTr, errEn);
             RefreshView();
             return;
         }
@@ -659,9 +664,10 @@ internal sealed class StudioRecorderDialog : Window
             string outFile = Path.Combine(speech.RecordingsFolder, CurrentLine.FileName);
             VoiceClipMastering.WritePcm16Wav(outFile, mastered, VoiceClipMastering.TargetSampleRate);
             double sec = mastered.Length / (double)VoiceClipMastering.TargetSampleRate;
-            statusText.Text = tr
-                ? $"✓ {CurrentLine.FileName} kaydedildi ({sec:0.00} sn, 48 kHz dengelendi)."
-                : $"✓ Saved {CurrentLine.FileName} ({sec:0.00} s, 48 kHz normalized).";
+            statusText.Text = LF(
+                "✓ {0} kaydedildi ({1:0.00} sn, 48 kHz dengelendi).",
+                "✓ Saved {0} ({1:0.00} s, 48 kHz normalized).",
+                CurrentLine.FileName, sec);
             onSaved();
             if (autoNextCheck.IsChecked == true && index + 1 < lines.Count)
                 index++;
@@ -669,7 +675,7 @@ internal sealed class StudioRecorderDialog : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            statusText.Text = (tr ? "⚠ Dosya yazılamadı: " : "⚠ Could not save file: ") + ex.Message;
+            statusText.Text = L("⚠ Dosya yazılamadı: ", "⚠ Could not save file: ") + ex.Message;
             RefreshView();
         }
     }
