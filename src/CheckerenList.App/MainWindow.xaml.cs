@@ -292,9 +292,8 @@ public partial class MainWindow : Window
         // With the key held the copilot has been told to be quiet, so a short pause for the echo is enough.
         // An open microphone waits longer, which includes the output device latency.
         bool talking = speech.SilentFor < (pushed ? 350 : 900);
-        bool radioOrAtc = radio || session.AtcAudioActive;
-        voice.SuppressedBySpeech = talking || radioOrAtc;
-        return !radioOrAtc && !talking && (!Settings.PushToTalk || pushed);
+        voice.SuppressedBySpeech = talking || radio;
+        return !radio && !talking && (!Settings.PushToTalk || pushed);
     }
 
     private bool pushWasDown;

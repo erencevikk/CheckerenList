@@ -10,12 +10,12 @@ public static class VoiceCommands
 {
     private static readonly Dictionary<VoiceCommandKind, string[]> Phrases = new()
     {
-        [VoiceCommandKind.Repeat] = ["repeat", "say again", "tekrarla", "tekrar"],
-        [VoiceCommandKind.Hold] = ["hold", "hold checklist", "stand by", "standby", "bekle"],
+        [VoiceCommandKind.Repeat] = ["repeat", "say again", "repeat item", "tekrarla", "tekrar"],
+        [VoiceCommandKind.Hold] = ["hold", "hold checklist", "stand by", "standby", "wait", "bekle"],
         [VoiceCommandKind.Resume] = ["continue", "resume", "resume checklist", "devam", "devam et"],
-        [VoiceCommandKind.Undo] = ["undo", "go back", "geri al"],
-        [VoiceCommandKind.Skip] = ["skip", "skip item", "atla"],
-        [VoiceCommandKind.Start] = ["start checklist", "run checklist", "checklist başlat"],
+        [VoiceCommandKind.Undo] = ["undo", "go back", "previous", "geri al"],
+        [VoiceCommandKind.Skip] = ["skip", "skip item", "pass", "atla"],
+        [VoiceCommandKind.Start] = ["start checklist", "start the checklist", "run checklist", "begin checklist", "request checklist", "checklist başlat"],
         // The whole phrase on purpose: it throws away the progress made so far.
         [VoiceCommandKind.Restart] = ["restart checklist"]
     };
@@ -154,12 +154,20 @@ public static class VoiceCommands
     /// <summary>The spoken names accepted for a checklist.</summary>
     public static IEnumerable<string> NamesFor(ChecklistDefinition list)
     {
-        yield return list.Title + " checklist";
+        string baseName = list.Title + " checklist";
+        yield return baseName;
+        yield return "start " + baseName;
+        yield return "request " + baseName;
+        yield return "run " + baseName;
+        yield return "read " + baseName;
         // "Securing the aircraft checklist" can also be requested by its bare title or short checklist name.
         int the = list.Title.IndexOf(" the ", StringComparison.OrdinalIgnoreCase);
         if (the > 0)
         {
-            yield return list.Title[..the] + " checklist";
+            string shortName = list.Title[..the] + " checklist";
+            yield return shortName;
+            yield return "start " + shortName;
+            yield return "request " + shortName;
             yield return list.Title;
         }
     }

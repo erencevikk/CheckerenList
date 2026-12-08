@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 23),
+        [
+            ("Daha doğal sesli checklist başlatma: \"start <liste> checklist\", \"request <liste> checklist\", \"start the checklist\" ve \"begin checklist\" komutları eklendi.",
+             "More natural voice checklist commands: added \"start <list> checklist\", \"request <list> checklist\", \"start the checklist\", and \"begin checklist\"."),
+            ("ATC sesi varken bas-konuş kesintisiz çalışır: Arka planda vPilot/IVAO/ATC sesi aktifken mikrofonun artık susturulmaz; bas-konuşa bastığın her an sesin doğrudan alınır.",
+             "Uninterrupted push-to-talk during ATC audio: Incoming vPilot/IVAO/ATC audio no longer mutes your microphone when you speak.")
+        ]),
         new(new AppVersion(0, 6, 22),
         [
             ("10 dil desteği: Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Portekizce (Brezilya), İtalyanca, Lehçe, Rusça ve Basitleştirilmiş Çince. Varsayılan dil global kullanıcılar için İngilizce olarak ayarlandı; Ayarlar'dan seçildiğinde tüm arayüz anında güncellenir.",

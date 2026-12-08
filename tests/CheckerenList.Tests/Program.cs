@@ -2979,6 +2979,13 @@ Test("saying a checklist's name starts it at any moment, whole phrase only", () 
     Check(session.StartByName("securing the aircraft") && session.Engine.Checklist!.Id == "securing", "bare Securing title");
     Check(session.StartByName("securing checklist") && session.Engine.Checklist!.Id == "securing", "short name");
     Check(session.StartByName("landing checklist") && session.Engine.Checklist!.Id == "landing", "landing");
+    Check(session.StartByName("start line up checklist") && session.Engine.Checklist!.Id == "line_up", "start prefix");
+    Check(session.StartByName("request approach checklist") && session.Engine.Checklist!.Id == "approach", "request prefix");
+    Check(session.StartByName("run before start checklist") && session.Engine.Checklist!.Id == "before_start", "run prefix");
+    Check(session.StartByName("read after start checklist") && session.Engine.Checklist!.Id == "after_start", "read prefix");
+    Check(VoiceCommands.Parse("start the checklist", session.Engine.Current?.Item) == VoiceCommandKind.Start, "start the checklist");
+    Check(VoiceCommands.Parse("request checklist", session.Engine.Current?.Item) == VoiceCommandKind.Start, "request checklist");
+    Check(VoiceCommands.Parse("begin checklist", session.Engine.Current?.Item) == VoiceCommandKind.Start, "begin checklist");
     foreach (var other in new[] { "before start", "request before start checklist now", "checklist", "set", "cleared to land" })
         Check(!session.StartByName(other), "started by '" + other + "'");
     foreach (var list in fenix.Checklists)
@@ -5016,15 +5023,15 @@ Test("I18n locale dictionaries share exact keys, non-empty values and matching p
 
 Test("ReleaseNotes selects notes only for updates and localizes lines", () =>
 {
-    var v0622 = new AppVersion(0, 6, 22);
-    Check(ReleaseNotes.ToShow("", v0622, firstRun: true).Count == 0, "first run must not show release notes");
-    Check(ReleaseNotes.ToShow("0.6.22", v0622, firstRun: false).Count == 0, "same version must not show release notes");
-    var shown = ReleaseNotes.ToShow("0.6.21", v0622, firstRun: false);
-    Check(shown.Count == 1 && shown[0].Version.Equals(v0622), "upgrade from 0.6.21 must show 0.6.22 notes");
+    var v0623 = new AppVersion(0, 6, 23);
+    Check(ReleaseNotes.ToShow("", v0623, firstRun: true).Count == 0, "first run must not show release notes");
+    Check(ReleaseNotes.ToShow("0.6.23", v0623, firstRun: false).Count == 0, "same version must not show release notes");
+    var shown = ReleaseNotes.ToShow("0.6.22", v0623, firstRun: false);
+    Check(shown.Count == 1 && shown[0].Version.Equals(v0623), "upgrade from 0.6.22 must show 0.6.23 notes");
     foreach (var (lang, _) in I18n.Languages)
     {
         var lines = shown[0].Lines(lang);
-        Check(lines.Count >= 3 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty release note line for {lang}");
+        Check(lines.Count >= 2 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty release note line for {lang}");
     }
 });
 
