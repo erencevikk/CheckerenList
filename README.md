@@ -33,7 +33,7 @@
 ### Your first checklist
 
 1. **Extract the complete archive** and open `CheckerenList.exe` from the extracted folder. Keep the folder together. The package includes the .NET runtime, the offline voice model, all aircraft profiles and SimConnect.dll. For X-Plane 12, enable the local Web API.
-2. **Set up your controls** in **Settings**. Assign **Confirm** and **Hold / Resume** (keyboard or joystick). For voice, choose a microphone and a **Push-to-talk** key. Spoken answers are in English.
+2. **Pick your language & controls** in the **First-run Setup** (10 UI languages; English default) or **Settings**. Assign **Confirm** and **Hold / Resume** (keyboard or joystick). For voice, choose a microphone and a **Push-to-talk** key. Spoken answers are in English (`"start checklist"`, `"start line up checklist"`, `"checked"`).
 3. **Try it with the simulator closed.** Open **Settings → Practice and silent observation → Open first-flight practice** to test the sound, say **checked**, and try your Confirm input. For a longer demo, open **Example data**, select **fenix-yer-akisi** and start it.
 4. **Fly.** Start the simulator. The aircraft is recognised from its folder and the profile is selected automatically.
 
@@ -71,7 +71,7 @@
 ### 🚀 İlk checklist
 
 1. **Arşivi tamamen çıkar** ve çıkan klasördeki `CheckerenList.exe` dosyasını aç. Klasörün içeriğini birlikte tut. Pakette .NET çalışma zamanı, çevrimdışı ses modeli, tüm uçak profilleri ve SimConnect.dll bulunur. X-Plane 12 için yerel Web API'yi etkinleştir.
-2. **Ayarlar**'da **Onayla** ve **Bekle / Devam** tuşlarını ata (klavye veya joystick). Sesli kullanım için mikrofonu ve **Bas-konuş** tuşunu seç. Sesli cevaplar İngilizcedir.
+2. İlk açılışta **İlk Kurulum** ekranından dilini, temanı ve mikrofonunu seç; **Ayarlar**'da **Onayla**, **Bekle / Devam** ve **Bas-konuş** tuşlarını ata. Sesli cevaplar İngilizcedir (`"start checklist"`, `"start line up checklist"`, `"checked"`).
 3. **Simülatör kapalıyken dene.** **Ayarlar → Prova ve sessiz izleme → İlk uçuş provasını aç** yoluyla sesi, **checked** yanıtını ve Onayla tuşunu dene. Daha uzun bir deneme için **Örnek veri** sekmesinde **fenix-yer-akisi** senaryosunu başlat.
 4. **Uç.** Simülatörü aç. Uçak klasör adından tanınır, profil kendiliğinden seçilir.
 
@@ -99,7 +99,7 @@
 | 🔬 | **Sinyal testi** | Eklenti değişkenlerini canlı simde doğrulayıp güvenilir işaretlersin. Doğrulanmamış eşleme maddeyi kendiliğinden kapatmaz |
 | 🛫 | **SimBrief OFP** | Blok yakıt, kalkış flapı, V1/VR/V2 ve geçiş irtifasını kokpit verisiyle karşılaştırır (isteğe bağlı) |
 | 🔁 | **Otomatik yeni bacak** | Yakıt ikmali, yeni OFP veya kemer/beacon/pushback sinyaliyle ikinci bacağı kendiliğinden kurar |
-| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken otomatik checklistler bekler. Uygulamanın bas-konuş tuşuna basmak açık checklistin ATC beklemesini kaldırır. Elle verilen **Bekle** için **Devam et** gerekir. Otomatik devam modu 40 saniye kesintisiz sessizlik bekler. |
+| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken otomatik checklistler bekler. Bas-konuş tuşuna bastığında ve sesle istediğin checklist bitene kadar ATC bekletmesi uygulanmaz; mikrofonun kesilmez. |
 | 🔗 | **Yerel yardımcı pilot bağlantısı** | Aynı bilgisayardaki bir yardımcı pilot uygulaması checklist durumunu okuyabilir, maddeleri onaylayabilir ve sunulan listeyi başlatabilir. Bağlantı yalnızca `127.0.0.1` üzerinde çalışır. |
 | 📱 | **Mobil checklist** | QR kodu okut, yerel ağdaki telefon veya tabletten canlı checklisti kullan |
 | 📓 | **Uçuş kayıtları, 3B ödüller ve rütbeler** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi, Tam SOP / Sıfır Uyuşmazlık / Kusursuz Uçuş 3B madalyaları, SOP serisi ve 3B kaptan rütbe rozetleri. PilotPing içe aktarma, CSV dışa aktarma |
@@ -107,7 +107,7 @@
 | 🤫 | **Sessiz izleme ve ilk uçuş provası** | Otomatik kararları yalnız günlüğe yazdır ya da simülatörsüz prova yap |
 | 🧩 | **Özel profil düzenleyici** | Kendi uçağın için profil yaz. Hatalı profil yüklenmez, nedeni gösterilir |
 | 🛡️ | **PMDG veri yayını denetimi** | 737/777 SDK veri yayını kapalıysa uyarır, tek tıkla `.bak` yedeğiyle açar |
-| 🌐 | **Arayüz dili** | Türkçe ve İngilizce arayüz (Ayarlar → Dil). Sesli konuşma şimdilik yalnız İngilizce |
+| 🌐 | **10 Arayüz dili** | İngilizce (varsayılan), Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince. Dil değişince arayüz anında güncellenir; sesli konuşma İngilizcedir |
 | 🔒 | **Gizlilik** | Ses kaydedilmez, veriler yerelde kalır, SimBrief ID varsayılan olarak maskelenir |
 
 Vosk’un sesçe yakın yazımları, açık checklist maddesinin yanıtına veya sayısal okuma kalıbına göre düzeltilir. [Sesçe benzer ifadeler](docs/CHECKLIST_SES_BENZERLERI.md) · [Önceki ses tanıma bulguları](docs/SESLI_CHECKLIST_YANIT_ONERILERI.md)
@@ -145,7 +145,7 @@ Hangi uçakta neyin **canlı doğrulandığı** [uyumluluk matrisinde](docs/UYUM
 
 ## 🎙️ Sesli kullanım
 
-**Bas-konuş tuşunu basılı tut, checklistin adını + "checklist" söyle, bırak.**
+**Bas-konuş tuşunu basılı tut, `"start checklist"` veya `"<liste> checklist"` / `"start <liste> checklist"` / `"request <liste> checklist"` söyle, bırak.**
 
 ```text
 preflight checklist (737/777)
@@ -240,7 +240,7 @@ flowchart LR
 | `profiles/` | Uçağa özel, sürümlü checklist ve sinyal eşlemeleri. **Yeni uçak = yeni JSON** |
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
-| `tests/` | Otomatik regresyon testleri (**220 test geçti**) |
+| `tests/` | Otomatik regresyon ve I18n testleri (**227 test geçti**) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 
@@ -275,7 +275,7 @@ Ayrıntı: [docs/MIMARI.md](docs/MIMARI.md).
 dotnet run --project tests\CheckerenList.Tests
 
 # Paketi hazırla (self-contained, Windows x64)
-pwsh tools\yayinla.ps1
+.\tools\yayinla.ps1
 ```
 
 ```text
@@ -300,6 +300,8 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] İlk checklist için 7 dakikalık bekleme (0.6.18)
 - [x] ATC sonrası sessizlik ve iniş sonrası checklist zamanlamaları (0.6.19)
 - [x] Esnek sesli onay, sadeleştirilmiş 4 sekmeli arayüz, 3B bildirim animasyonları ve checklist ödülleri/rütbeleri (0.6.21)
+- [x] 10 dil arayüz desteği, ilk kurulum sihirbazı, Yenilikler penceresi ve I18n eşlik testleri (0.6.22)
+- [x] Doğal sesli başlatma komutları (`start/request/run/read <liste> checklist`) ve ATC sırasında kesintisiz bas-konuş / checklist akışı (0.6.23 – 0.6.25)
 - [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu
 - [ ] A330, 777 ve A350 için tam uçuş canlı doğrulaması ([uyumluluk matrisi](docs/UYUMLULUK.md))
@@ -307,7 +309,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [ ] Türkçe sesli komut desteği
 - [ ] Kod imzalı EXE
 
-0.6.21 ile varsayılan esnek sesli onay, sadeleştirilmiş arayüz, Blender 3B köşe bildirimi animasyonları ve uçuş kayıtlarında 3B checklist madalyaları ile kaptan rütbeleri eklendi. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
+Son sürümlerde 10 dilli arayüz, ilk kurulum sihirbazı, doğal sesli başlatma komutları ve ATC sırasında kesintisiz bas-konuş desteği eklendi. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
 
 ## 📚 Belgeler
 
