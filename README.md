@@ -5,11 +5,11 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  [![Release 0.6.24](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
+  [![Release 0.6.25](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
-  ![224 tests passing](https://img.shields.io/badge/tests-224_passing-2e7d32?style=flat-square)
+  ![227 tests passing](https://img.shields.io/badge/tests-227_passing-2e7d32?style=flat-square)
   [![Source license GPL-3.0](https://img.shields.io/badge/Source-GPL--3.0-006b80?style=flat-square)](LICENSE)
 
   **[English](#-english) · [Türkçe](#-türkçe) · [⬇️ Download / İndir](https://github.com/erencevikk/CheckerenList/releases/latest) · [▶️ Video](https://youtu.be/vOq34GsPcb4) · [Illustrated guide / Görsel kılavuz](docs/CheckerenList_Kilavuz.pdf)**
@@ -26,7 +26,7 @@
 
 | Requirements | Download |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.24 public beta:** [`CheckerenList-0.6.24-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.21) and its SHA-256 file on the Releases page. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.25 public beta:** [`CheckerenList-0.6.25-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.25) and its SHA-256 file on the Releases page. |
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG). Other aircraft get a simple checklist that you confirm item by item.
 
@@ -47,9 +47,9 @@
 > [!IMPORTANT]
 > For flight simulation only. The executable is **not code-signed**, so Windows SmartScreen may warn you (**More info → Run anyway**). Check your download first:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.24-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.25-win-x64.zip -Algorithm SHA256
 > ```
-> If the value differs from `CheckerenList-0.6.24-win-x64.sha256.txt` on the Releases page, do not run it.
+> If the value differs from `CheckerenList-0.6.25-win-x64.sha256.txt` on the Releases page, do not run it.
 
 ➡️ The detailed sections below are in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
 
@@ -66,7 +66,7 @@
 
 | Gereksinimler | İndirme |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.24 herkese açık beta:** [`CheckerenList-0.6.24-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.21) ve SHA-256 dosyası Releases sayfasında. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.25 herkese açık beta:** [`CheckerenList-0.6.25-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.25) ve SHA-256 dosyası Releases sayfasında. |
 
 ### 🚀 İlk checklist
 
@@ -81,9 +81,9 @@
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.24-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.25-win-x64.zip -Algorithm SHA256
 > ```
-> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.24-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
+> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.25-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
 
 ## ✨ Özellikler
 
@@ -99,7 +99,7 @@
 | 🔬 | **Sinyal testi** | Eklenti değişkenlerini canlı simde doğrulayıp güvenilir işaretlersin. Doğrulanmamış eşleme maddeyi kendiliğinden kapatmaz |
 | 🛫 | **SimBrief OFP** | Blok yakıt, kalkış flapı, V1/VR/V2 ve geçiş irtifasını kokpit verisiyle karşılaştırır (isteğe bağlı) |
 | 🔁 | **Otomatik yeni bacak** | Yakıt ikmali, yeni OFP veya kemer/beacon/pushback sinyaliyle ikinci bacağı kendiliğinden kurar |
-| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken checklisti sessizce bekletir. Otomatik modda 40 saniye kesintisiz sessizlikten sonra kaldığı yerden devam eder. |
+| 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken otomatik checklistler bekler. Uygulamanın bas-konuş tuşuna basmak açık checklistin ATC beklemesini kaldırır. Elle verilen **Bekle** için **Devam et** gerekir. Otomatik devam modu 40 saniye kesintisiz sessizlik bekler. |
 | 🔗 | **Yerel yardımcı pilot bağlantısı** | Aynı bilgisayardaki bir yardımcı pilot uygulaması checklist durumunu okuyabilir, maddeleri onaylayabilir ve sunulan listeyi başlatabilir. Bağlantı yalnızca `127.0.0.1` üzerinde çalışır. |
 | 📱 | **Mobil checklist** | QR kodu okut, yerel ağdaki telefon veya tabletten canlı checklisti kullan |
 | 📓 | **Uçuş kayıtları, 3B ödüller ve rütbeler** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi, Tam SOP / Sıfır Uyuşmazlık / Kusursuz Uçuş 3B madalyaları, SOP serisi ve 3B kaptan rütbe rozetleri. PilotPing içe aktarma, CSV dışa aktarma |

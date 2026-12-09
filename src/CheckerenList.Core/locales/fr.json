@@ -1,4 +1,11 @@
 {
+  "Checklist push-to-talk releases an ATC hold immediately. A manual hold still requires Resume.": "La touche push-to-talk de la checklist lève immédiatement une pause ATC. Une pause manuelle exige toujours de sélectionner Reprendre.",
+  "Flight reports use the selected language. First-run setup completes when you select Start.": "Les rapports de vol utilisent la langue sélectionnée. La configuration initiale se termine lorsque vous sélectionnez Démarrer.",
+  "Heard": "Entendu",
+  "Voice confirmed": "Confirmé à la voix",
+  "missing": "manquant",
+  "button": "bouton",
+  "s": "s",
   "\n\nTo keep it running and only hide it, choose No and use the window's X.": "\n\nPour le laisser tourner en arrière-plan, choisissez Non et utilisez la croix X de la fenêtre.",
   "  (TELEMETRY DISAGREED)": "  (ÉCART TÉLÉMÉTRIE)",
   "  +{0} wind bonus": "  +{0} bonus vent",

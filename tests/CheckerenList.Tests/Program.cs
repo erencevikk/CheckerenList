@@ -312,6 +312,30 @@ Test("settings preserve unknown fields and recover invalid known fields in isola
     finally { CheckerenList.App.AppPaths.Data = previous; }
 });
 
+Test("initial setup survives an early save and preserves existing installations", () =>
+{
+    string previous = CheckerenList.App.AppPaths.Data;
+    var version = new AppVersion(0, 6, 24);
+    try
+    {
+        CheckerenList.App.AppPaths.Data = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var fresh = new CheckerenList.App.SettingsStore();
+        Check(fresh.IsFirstRun, "missing settings did not open initial setup");
+        fresh.Current.Language = "de";
+        fresh.Save();
+        var pending = new CheckerenList.App.SettingsStore();
+        Check(pending.IsFirstRun && pending.Current.LastSeenVersion == "" && pending.Current.Language == "de",
+            "saving during an incomplete setup marked it complete or lost the chosen language");
+        pending.CompleteInitialSetup(version);
+        var finished = new CheckerenList.App.SettingsStore();
+        Check(!finished.IsFirstRun && finished.Current.LastSeenVersion == version.ToString(), "completed setup opened again");
+        File.WriteAllText(CheckerenList.App.AppPaths.SettingsFile, "{\"Language\":\"tr\"}");
+        var legacy = new CheckerenList.App.SettingsStore();
+        Check(!legacy.IsFirstRun && legacy.Current.Language == "tr", "existing settings triggered initial setup");
+    }
+    finally { CheckerenList.App.AppPaths.Data = previous; }
+});
+
 Test("startup parser rejects unknown and isolated values before touching MSFS files", () =>
 {
     Check(CheckerenList.App.App.ParseStartupValue("ON", false) && !CheckerenList.App.App.ParseStartupValue("off", false),
@@ -5004,6 +5028,8 @@ Test("I18n locale dictionaries share exact keys, non-empty values and matching p
     {
         var keys = dict.Keys.ToHashSet(StringComparer.Ordinal);
         Check(keys.SetEquals(baseline), $"key set mismatch in {lang}: missing={baseline.Except(keys).Count()}, extra={keys.Except(baseline).Count()}");
+        foreach (var key in new[] { "Heard", "Voice confirmed", "missing", "button", "s" })
+            Check(keys.Contains(key), $"missing UI label in {lang}: {key}");
         foreach (var k in baseline)
         {
             string v = dict[k];
@@ -5023,6 +5049,9 @@ Test("I18n locale dictionaries share exact keys, non-empty values and matching p
 
 Test("ReleaseNotes selects notes only for updates and localizes lines", () =>
 {
+    var v0625 = new AppVersion(0, 6, 25);
+    var latest = ReleaseNotes.ToShow("0.6.24", v0625, firstRun: false).Single();
+    Check(latest.Version == v0625 && latest.Lines("de")[0] != latest.Lines("en")[0], "new release notes missing or not localized");
     var v0624 = new AppVersion(0, 6, 24);
     Check(ReleaseNotes.ToShow("", v0624, firstRun: true).Count == 0, "first run must not show release notes");
     Check(ReleaseNotes.ToShow("0.6.24", v0624, firstRun: false).Count == 0, "same version must not show release notes");
@@ -5048,7 +5077,89 @@ Test("Voice-requested checklist continues through all items even while ATC audio
         session.Command(VoiceCommandKind.Confirm, byVoice: true, epoch.AddSeconds(t), "checked");
         session.Tick(new Snapshot { Time = epoch.AddSeconds(t), Connected = true }, epoch.AddSeconds(t));
     }
-    Check(!session.Engine.Active, "voice-requested checklist did not complete through all items");
+    Check(session.Engine.State == RunState.Completed && session.Engine.Items.All(i => i.Status == ItemStatus.PilotVoice),
+        "voice-requested checklist did not complete through all items");
+    Check(!session.AtcHoldSuppressed, "completed checklist kept its ATC override");
+    session.Command(VoiceCommandKind.Undo, byVoice: false, epoch.AddSeconds(41));
+    Check(session.Engine.Active && !session.AtcHoldSuppressed, "reopening a completed checklist restored the ATC override");
+});
+
+Test("checklist PTT releases only an ATC hold, without needing a recognised phrase", () =>
+{
+    foreach (bool autoResume in new[] { true, false })
+    {
+        var (session, speaker, _, _) = NewSession();
+        var checklist = fenix.Checklists.First(l => l.Id == "approach");
+        int t = 0;
+        Run(session, ref t, 11, parkedValues);
+        session.PressChecklistPtt();
+        Check(!session.Engine.Active, "PTT started a checklist with no active request");
+        session.Start(checklist);
+        Run(session, ref t, 3, parkedValues);
+        session.SetAtcAudio(true, autoResume);
+        int index = session.Engine.Index;
+        int spoken = speaker.Said.Count;
+        session.Command(VoiceCommandKind.None, byVoice: true, epoch.AddSeconds(t), "unrelated speech");
+        session.Command(VoiceCommandKind.Confirm, byVoice: true, epoch.AddSeconds(t), "checked");
+        Check(session.Engine.State == RunState.Holding && session.HeldByAtc && !session.AtcHoldSuppressed,
+            "an unaccepted utterance released the ATC hold");
+        session.PressChecklistPtt();
+        Check(session.Engine.State == RunState.Running && session.AtcHoldSuppressed && !session.HeldByAtc &&
+            session.Engine.Index == index && speaker.Said.Count == spoken, "PTT did not resume the same item silently");
+        session.Command(VoiceCommandKind.None, byVoice: true, epoch.AddSeconds(t), "unrelated speech");
+        Check(session.Engine.Index == index, "unrecognised speech advanced the item");
+        session.Command(VoiceCommandKind.Hold, byVoice: false, epoch.AddSeconds(t));
+        session.PressChecklistPtt();
+        session.Command(VoiceCommandKind.Restart, byVoice: true, epoch.AddSeconds(t));
+        Check(session.Engine.State == RunState.Holding && !session.AtcHoldSuppressed, "PTT overrode a manual hold");
+        session.Command(VoiceCommandKind.Resume, byVoice: false, epoch.AddSeconds(t));
+        session.SetRadioPtt(true);
+        session.PressChecklistPtt();
+        Check(session.Engine.State == RunState.Holding && !session.AtcHoldSuppressed, "PTT overrode the radio transmit hold");
+        session.SetRadioPtt(false);
+        session.SetAtcAudio(false, autoResume);
+        session.Start(fenix.Checklists.First(l => l.Id == "landing"), byHand: false);
+        session.SetAtcAudio(true, autoResume);
+        Check(session.Engine.State == RunState.Holding && !session.AtcHoldSuppressed, "next non-voice checklist inherited the override");
+    }
+});
+
+Test("voice requests retain their ATC behaviour when a queued checklist starts", () =>
+{
+    var profile = CustomTiming.CopyForPreview(fenix);
+    var first = profile.Checklists.First(l => l.Id == "approach");
+    var taxi = profile.Checklists.First(l => l.Id == "taxi");
+    var timing = new TimingPreset { Name = "Voice", Rules = { [taxi.Id] = new()
+    {
+        Start = ChecklistStart.Voice, Phases = [FlightPhase.Taxi], VoiceInPhase = true, VoicePhrase = "read my taxi list"
+    } } };
+    var choices = new SessionChoices { TimingPresets = { [profile.Id] = [timing] }, ActiveTimingPreset = { [profile.Id] = timing.Name } };
+    foreach (string request in new[] { "name", "flow", "timing" })
+    {
+        var session = new CopilotSession(new FakeSpeaker(), new MemoryTrustStore(), request == "timing" ? choices : new());
+        session.Choose(profile);
+        int t = 0;
+        void Feed()
+        {
+            var sample = Live(t++, parkedValues) with { Aircraft = AircraftIdentity.None, Replay = true };
+            session.Tick(sample, sample.Time);
+        }
+        for (int i = 0; i < 8; i++) Feed();
+        session.SetPhase(FlightPhase.Taxi);
+        session.Start(first);
+        Check(request switch
+        {
+            "name" => session.StartByName("taxi checklist", queueIfActive: true),
+            "flow" => session.FlowByVoice("cabin report received") == FlowResult.Queued,
+            _ => session.TimingByVoice(taxi, session.Snapshot.Time) == FlowResult.Queued
+        }, $"{request} did not queue Taxi");
+        Check(session.Engine.Checklist == first && !session.AtcHoldSuppressed, $"{request} changed the running checklist");
+        session.SetAtcAudio(true);
+        session.Engine.Stop();
+        Feed();
+        Check(session.Engine.Checklist == taxi && session.Engine.State == RunState.Running && session.AtcHoldSuppressed,
+            $"{request} was not read under continuing ATC");
+    }
 });
 
 Console.WriteLine($"\n{passed} passed, {failed} failed");

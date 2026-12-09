@@ -1,4 +1,11 @@
 {
+  "Checklist push-to-talk releases an ATC hold immediately. A manual hold still requires Resume.": "Die Checklisten-Sprechtaste hebt eine ATC-Pause sofort auf. Eine manuelle Pause endet erst mit Fortsetzen.",
+  "Flight reports use the selected language. First-run setup completes when you select Start.": "Flugberichte verwenden die gewählte Sprache. Die Ersteinrichtung ist abgeschlossen, sobald du Start wählst.",
+  "Heard": "Verstanden",
+  "Voice confirmed": "Per Sprache bestätigt",
+  "missing": "fehlt",
+  "button": "Taste",
+  "s": "s",
   "\n\nTo keep it running and only hide it, choose No and use the window's X.": "\n\nUm weiterzulaufen und das Fenster nur auszublenden, wähle Nein und nutze das X des Fensters.",
   "  (TELEMETRY DISAGREED)": "  (TELEMETRIE WEICHT AB)",
   "  +{0} wind bonus": "  +{0} Windbonus",

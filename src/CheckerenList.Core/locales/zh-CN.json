@@ -1,4 +1,11 @@
 {
+  "Checklist push-to-talk releases an ATC hold immediately. A manual hold still requires Resume.": "按下检查单的按键通话键可立即解除 ATC 暂停。手动暂停后仍需选择继续。",
+  "Flight reports use the selected language. First-run setup completes when you select Start.": "飞行报告使用所选语言。选择开始后完成首次设置。",
+  "Heard": "听到",
+  "Voice confirmed": "已语音确认",
+  "missing": "缺失",
+  "button": "按钮",
+  "s": "秒",
   "\n\nTo keep it running and only hide it, choose No and use the window's X.": "\n\n如需保持后台运行仅隐藏窗口，请选择“否”并点击窗口右上角 X。",
   "  (TELEMETRY DISAGREED)": "  （遥测不一致）",
   "  +{0} wind bonus": "  +{0} 侧风奖励分",

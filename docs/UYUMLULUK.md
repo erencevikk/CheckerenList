@@ -1,5 +1,11 @@
 # Uyumluluk ve test matrisi
 
+## 09.12.2026 · v0.6.25
+
+- 227/227 Release testi geçti. Her iki ATC bekletme modunda uygulamanın bas-konuş girişinin beklemeyi kaldırdığı, tanınmayan girdinin maddeyi ilerletmediği ve elle bekletmenin korunduğu oturum testinde sınandı.
+- İsimle, akış cümlesiyle ve özel zamanlamayla sıraya alınan sesli istekler, ATC etkinliği kesilmeden çalıştırıldı. İlk kurulum işareti geçici veri dizininde dosyaya kaydedilip yeniden okundu. Sekiz ek yerel sözlüğün anahtar eşliği sınandı.
+- Canlı simülatör, fiziksel bas-konuş ve gerçek ATC sesi birlikte sınanmadı.
+
 ## 0.6.21 · 08.12.2026
 
 - `StrictVoiceConfirm` varsayılan olarak kapalı (`false`): bas-konuş ile aktif maddede olumsuz/karşı konum ve kontrol komutları dışındaki konuşmalar onay sayılır; Ayarlar'dan sıkı moda geçilebilir.

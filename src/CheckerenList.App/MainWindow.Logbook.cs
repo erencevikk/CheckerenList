@@ -245,7 +245,6 @@ public partial class MainWindow
     private void RenderLogbook()
     {
         if (journalStore is null) return;
-        bool tr = Settings.Language == "tr";
 
         LogbookToolbar.Children.Clear();
         LogbookContent.Children.Clear();
@@ -330,14 +329,14 @@ public partial class MainWindow
         switch (logbookView)
         {
             case LogbookSubView.Detail when selectedFlight is not null:
-                BuildLogbookDetail(selectedFlight, tr);
+                BuildLogbookDetail(selectedFlight);
                 break;
             case LogbookSubView.Stats:
-                BuildLogbookStats(allHeaders, tr);
+                BuildLogbookStats(allHeaders);
                 break;
             default:
                 logbookView = LogbookSubView.List;
-                BuildLogbookList(allHeaders, ppAvail, tr);
+                BuildLogbookList(allHeaders, ppAvail);
                 break;
         }
     }
@@ -370,7 +369,7 @@ public partial class MainWindow
         RenderLogbook();
     }
 
-    private void BuildLogbookList(JournalHeader[] allHeaders, int ppAvail, bool tr)
+    private void BuildLogbookList(JournalHeader[] allHeaders, int ppAvail)
     {
         var culture = I18n.Culture(Settings.Language);
         string N(double v, string fmt) => v.ToString(fmt, culture).Replace('-', '−');
@@ -496,7 +495,7 @@ public partial class MainWindow
 
             var col0 = new StackPanel();
             col0.Children.Add(Text($"{dep}  →  {arr}{cs}", 16, false, FontWeights.Bold));
-            col0.Children.Add(Text($"{h.Started.ToLocalTime():dd.MM.yyyy HH:mm}  ·  {h.Aircraft}  ·  {dur}" +
+            col0.Children.Add(Text($"{h.Started.ToLocalTime().ToString("g", culture)}  ·  {h.Aircraft}  ·  {dur}" +
                 (h.DistanceNm >= 1 ? $"  ·  {N(h.DistanceNm, "F0")} NM" : "") +
                 (string.IsNullOrWhiteSpace(h.Network) ? "" : $"  ·  {h.Network}"), 12.5, true));
 
@@ -554,7 +553,7 @@ public partial class MainWindow
         }
     }
 
-    private void BuildLogbookDetail(JournalFlight flight, bool tr)
+    private void BuildLogbookDetail(JournalFlight flight)
     {
         var culture = I18n.Culture(Settings.Language);
         string N(double v, string fmt) => v.ToString(fmt, culture).Replace('-', '−');
@@ -573,7 +572,7 @@ public partial class MainWindow
         var copyBtn = new Button { Content = L("📋 Raporu kopyala", "📋 Copy report"), Padding = new Thickness(12, 5, 12, 5), FontWeight = FontWeights.Bold };
         copyBtn.Click += (_, _) =>
         {
-            Clipboard.SetText(LandingReportFormatter.Plain(flight, ldgIdx, tr));
+            Clipboard.SetText(LandingReportFormatter.Plain(flight, ldgIdx, Settings.Language));
             logbookToast = L("✓ İniş ve checklist raporu panoya kopyalandı (Discord / WhatsApp'a yapıştırabilirsin).", "✓ Landing & checklist report copied to clipboard.");
             RenderLogbook();
         };
@@ -588,9 +587,9 @@ public partial class MainWindow
         string cs = string.IsNullOrWhiteSpace(h.Callsign) ? "" : $"  ·  {h.Callsign}";
         headLeft.Children.Add(Text($"✈️  {dep}  →  {arr}{cs}  ·  {h.Aircraft}", 18, false, FontWeights.Bold));
         int mins = Math.Max(1, (int)Math.Round(h.AirSeconds / 60));
-        string dur = mins >= 60 ? (tr ? $"{mins / 60} sa {mins % 60:D2} dk" : $"{mins / 60}h {mins % 60:D2}m") : (tr ? $"{mins} dk" : $"{mins}m");
+        string dur = mins >= 60 ? LF("{0} sa {1:D2} dk", "{0}h {1:D2}m", mins / 60, mins % 60) : LF("{0} dk", "{0}m", mins);
         headLeft.Children.Add(Text(
-            $"{h.Started.ToLocalTime():dd.MM.yyyy HH:mm}  ·  {dur}" +
+            $"{h.Started.ToLocalTime().ToString("g", culture)}  ·  {dur}" +
             (h.DistanceNm >= 1 ? $"  ·  {N(h.DistanceNm, "F1")} NM" : "") +
             (string.IsNullOrWhiteSpace(h.Network) ? "" : $"  ·  {h.Network}") +
             (string.IsNullOrWhiteSpace(h.Simulator) ? "" : $"  ·  {h.Simulator}"), 12.5, true));
@@ -787,7 +786,7 @@ public partial class MainWindow
                 var valTxt = Text(c.Points is { } pv ? $"{N(pv, "F1")} / {c.Weight}" : $"— / {c.Weight}", 12.5, false, FontWeights.SemiBold);
                 DockPanel.SetDock(valTxt, Dock.Right);
                 lblDock.Children.Add(valTxt);
-                lblDock.Children.Add(Text(LandingAssessment.ComponentLabel(i, tr), 13));
+                lblDock.Children.Add(Text(LandingAssessment.ComponentLabel(i, Settings.Language), 13));
                 row.Children.Add(lblDock);
 
                 var bar = new ProgressBar
@@ -811,7 +810,7 @@ public partial class MainWindow
                 pen.Margin = new Thickness(0, 10, 0, 0);
                 compStack.Children.Add(pen);
             }
-            if (a.MainIssue(tr) is { Length: > 0 } tip)
+            if (a.MainIssue(Settings.Language) is { Length: > 0 } tip)
             {
                 var tipTxt = Text("💡 " + tip, 12.5, true);
                 tipTxt.Margin = new Thickness(0, 8, 0, 0);
@@ -828,11 +827,11 @@ public partial class MainWindow
         var chartCard = LogCard(new Thickness(16, 12, 16, 12));
         var chartStack = new StackPanel();
         chartStack.Children.Add(Text(L("Son Yaklaşma & Palye Grafiği (AGL ft / IAS kt)", "Final Approach & Flare Profile (AGL ft / IAS kt)"), 15, false, FontWeights.Bold));
-        chartStack.Children.Add(BuildFlareCanvas(ldg?.Replay, tr));
+        chartStack.Children.Add(BuildFlareCanvas(ldg?.Replay));
 
         chartStack.Children.Add(new Border { Height = 10 });
         chartStack.Children.Add(Text(L("Uçuş Rotası İzi & Zaman Çizelgesi", "Ground Track & Flight Timeline"), 14, false, FontWeights.Bold));
-        chartStack.Children.Add(BuildRouteCanvas(flight.Track, tr));
+        chartStack.Children.Add(BuildRouteCanvas(flight.Track));
 
         if (flight.Timeline.Length > 0)
         {
@@ -853,7 +852,7 @@ public partial class MainWindow
         shareStack.Children.Add(Text(L("Paylaşılabilir İniş & Checklist Özeti", "Shareable Landing & Checklist Summary"), 14, false, FontWeights.Bold));
         var plainBox = new TextBox
         {
-            Text = LandingReportFormatter.Plain(flight, ldgIdx, tr),
+            Text = LandingReportFormatter.Plain(flight, ldgIdx, Settings.Language),
             IsReadOnly = true,
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
@@ -870,7 +869,7 @@ public partial class MainWindow
         LogbookContent.Children.Add(shareCard);
     }
 
-    private void BuildLogbookStats(JournalHeader[] allHeaders, bool tr)
+    private void BuildLogbookStats(JournalHeader[] allHeaders)
     {
         var culture = I18n.Culture(Settings.Language);
         string N(double v, string fmt) => v.ToString(fmt, culture).Replace('-', '−');
@@ -1042,7 +1041,7 @@ public partial class MainWindow
         LogbookContent.Children.Add(grid);
     }
 
-    private FrameworkElement BuildFlareCanvas(LandingReplayFrame[]? frames, bool tr)
+    private FrameworkElement BuildFlareCanvas(LandingReplayFrame[]? frames)
     {
         if (frames is not { Length: >= 3 })
             return Text(L("Yaklaşma tekrarı verisi bu kayıtta yok.", "No final approach replay samples in this record."), 12.5, true);
@@ -1101,7 +1100,7 @@ public partial class MainWindow
         return wrap;
     }
 
-    private FrameworkElement BuildRouteCanvas(JournalPoint[] pts, bool tr)
+    private FrameworkElement BuildRouteCanvas(JournalPoint[] pts)
     {
         if (pts is not { Length: >= 2 })
             return Text(L("GPS rota izi kaydı yok.", "No GPS track points recorded."), 12, true);

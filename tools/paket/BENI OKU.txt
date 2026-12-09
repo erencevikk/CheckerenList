@@ -1,4 +1,4 @@
-CheckerenList 0.6.21 • Windows x64 • Yalnız uçuş simülasyonu için
+CheckerenList 0.6.25 • Windows x64 • Yalnız uçuş simülasyonu için
 Geliştiren: Eren Çevik
 
 ENGLISH
@@ -9,6 +9,7 @@ ENGLISH
 5. For 737 flaps, say "five five five green light". For trim, say "five point two units".
 6. The 777 and Airbus profiles accept numeric readbacks. The active item shows an example.
 7. After Landing waits 60 seconds after a confirmed runway exit (90-second touchdown fallback).
+8. Press checklist Push-to-talk to resume from an ATC hold. Use Resume after a manual Hold.
 
 TÜRKÇE
 1. Arşivi tamamen çıkar. CheckerenList.exe dosyasını kendi klasöründen çalıştır.
@@ -19,6 +20,7 @@ TÜRKÇE
 6. 777 ve Airbus profilleri sayılı yanıtları kabul eder. Örnek söyleyiş etkin maddede görünür.
 7. After Landing, doğrulanan pist çıkışından 60 saniye (veya temastan 90 saniye) sonra açılır.
 8. Uçuş kayıtları → İstatistikler sekmesinde 3B Checklist madalyaları (Tam SOP, Sıfır Uyuşmazlık, Kusursuz Uçuş), SOP serisi ve 3B kaptan rütbeleri yer alır.
+9. ATC nedeniyle bekleyen checklisti bas-konuş tuşuyla sürdür. Elle Bekle dediysen Devam et komutunu kullan.
 
 - Ayarlar → Mini HUD: Akıllı, Sabit ve Yalnız gerektiğinde modları, arka plan opaklığı ve önizleme.
 - Mini HUD onay kaynağını ve kabul edilmeyen sesli yanıtta beklenen cevabı kısaca gösterir.

@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from xml.etree import ElementTree
 
 from PIL import Image
 from reportlab.lib.colors import HexColor, white
@@ -17,6 +18,10 @@ from reportlab.platypus import Paragraph
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = ROOT / "docs" / "images"
 GUIDE = ROOT / "docs" / "CheckerenList_Kilavuz.pdf"
+APP_PROJECT = ROOT / "src" / "CheckerenList.App" / "CheckerenList.App.csproj"
+VERSION = ElementTree.parse(APP_PROJECT).findtext("./PropertyGroup/Version")
+if not VERSION:
+    raise ValueError("Missing CheckerenList application version")
 FONTS = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 WIDTH, HEIGHT = A4
 MARGIN = 44
@@ -104,7 +109,7 @@ def header(pdf, language, title, intro):
     pdf.setFont("SegoeBold", 15)
     pdf.drawString(MARGIN + 24, HEIGHT - 39, "CheckerenList")
     pdf.setFont("Segoe", 9)
-    pdf.drawRightString(WIDTH - MARGIN, HEIGHT - 38, f"{language}  /  0.6.14")
+    pdf.drawRightString(WIDTH - MARGIN, HEIGHT - 38, f"{language}  /  {VERSION}")
     pdf.setFillColor(NAVY)
     pdf.setFont("SegoeBold", 33)
     pdf.drawString(MARGIN, HEIGHT - 115, title)
@@ -137,7 +142,7 @@ def footer(pdf, number, last_content):
 
 def create_guide():
     pdf = Canvas(str(GUIDE), pagesize=A4, invariant=True)
-    pdf.setTitle("CheckerenList 0.6.14 · Illustrated User Guide / Görsel Kullanıcı Kılavuzu")
+    pdf.setTitle(f"CheckerenList {VERSION} · Illustrated User Guide / Görsel Kullanıcı Kılavuzu")
     pdf.setAuthor("CheckerenList")
     for first_page, content in [(1, EN), (3, TR)]:
         pdf.bookmarkPage(content["language"])

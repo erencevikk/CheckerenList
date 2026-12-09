@@ -134,7 +134,7 @@ public partial class MainWindow
         if (atcActive != session.AtcAudioActive)
         {
             session.SetAtcAudio(atcActive, autoResume);
-            if (atcActive && !session.AtcHoldSuppressed && !PushDown()) voice.Stop();
+            if (VoiceBlockedByAtc) voice.Stop();
             rendering = true;
         }
 
@@ -267,9 +267,9 @@ public partial class MainWindow
 
     private string? ExtensionHoldingText()
     {
-        if (!session.AtcAudioActive && !session.HeldByAtc) return null;
+        if (!session.HeldByAtc) return null;
         string client = atcAudio?.ActiveClient is { Length: > 0 } c ? $" ({c})" : "";
-        return Settings.AtcListen == AtcListenMode.AutoResume
+        return session.AtcAudioActive && Settings.AtcListen == AtcListenMode.AutoResume
             ? LF("ATC dinleniyor{0} — konuşma bitince kendiliğinden devam edecek.",
                 "Listening to ATC{0} — will resume automatically.", client)
             : LF("ATC konuştuğu için beklemeye alındı{0}. Devam et de veya düğmeye bas.",

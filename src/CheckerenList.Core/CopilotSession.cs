@@ -60,8 +60,8 @@ public sealed class CopilotSession
     private readonly HashSet<ChecklistDefinition> reminders = [];
     private ChecklistDefinition? announcedOffer;
     /// <summary>Reported by a flow sentence while another checklist was being read: it starts right after.</summary>
-    private readonly HashSet<ChecklistDefinition> cued = [];
-    private readonly HashSet<ChecklistDefinition> voiceCued = [];
+    private enum CueSource { Manual, VoiceFlow, VoiceTiming, VoiceName }
+    private readonly Dictionary<ChecklistDefinition, CueSource> cued = [];
     /// <summary>When the reader last became free; null while a checklist is open.</summary>
     private DateTimeOffset? idleSince;
     /// <summary>
@@ -137,6 +137,12 @@ public sealed class CopilotSession
         Verifier = new Verifier(trust, memory);
         Scheduler = new ChecklistScheduler(Verifier);
         Engine = new CopilotEngine(speaker, Verifier);
+        Engine.Changed += () =>
+        {
+            if (Engine.Active) return;
+            HeldByAtc = false;
+            suppressAtcHold = false;
+        };
         Engine.NegativeIssued += (item, named, snapshot) =>
         {
             if (Trace is null) return;
@@ -241,7 +247,7 @@ public sealed class CopilotSession
         var update = Scheduler.Process(snapshot, Phase.Phase, events, now, Phase.TouchdownAt);
         foreach (var list in update.Withdrawn)
         {
-            Drop(list);
+            if (cued.GetValueOrDefault(list) != CueSource.VoiceName) Drop(list);
             // On a go-around the approach checklist still open belongs to the approach just abandoned, and would
             // keep the next one from being read. It is armed again, so closing it loses nothing even if the
             // "go-around" was a false alarm. One the pilot opened by hand stays.
@@ -254,7 +260,7 @@ public sealed class CopilotSession
         }
         foreach (var list in update.Expired)
         {
-            Drop(list);
+            if (cued.GetValueOrDefault(list) != CueSource.VoiceName) Drop(list);
             // Too late to read it: stop what was offered or auto-started. What the pilot opened by hand stays.
             if (!openedByHand && ReferenceEquals(Engine.Checklist, list) && Engine.Active &&
                 list.Trigger?.ExpiresOn.Contains(startedInPhase) == false)
@@ -277,7 +283,7 @@ public sealed class CopilotSession
         foreach (var list in update.Ready)
         {
             reminders.Remove(list);
-            if (ReferenceEquals(Engine.Checklist, list) && Engine.Active) continue;
+            if (cued.ContainsKey(list) || (ReferenceEquals(Engine.Checklist, list) && Engine.Active)) continue;
             if (ObserveAutomaticTiming)
             {
                 bool wouldRead = !shadowStartLogged && !RadioBusy && AutoStarts(list) && !Engine.Active &&
@@ -308,12 +314,13 @@ public sealed class CopilotSession
         // A checklist that had to wait its turn is read by itself only if its moment still stands and, unless the
         // pilot reported its flow as done, after a quiet stretch at least as long as its own waiting time.
         // A "ready" the pilot has not taken up must not hold back the ones behind it that read themselves.
-        if (!RadioBusy && !Engine.Active && snapshot.Usable(now) && now >= askUntil &&
-            offers.FirstOrDefault(list => ShouldAutoReadOffer(list) &&
-                (list.Trigger?.WaitForRunwayExit != true || snapshot.Read(Sig.OnRunway, now) != 1)) is { } queued)
+        if (!RadioPttHeld && !Engine.Active && snapshot.Usable(now) && now >= askUntil &&
+            offers.FirstOrDefault(list => ShouldAutoReadOffer(list) && (!AtcAudioActive || IsVoiceCue(list)) &&
+                (cued.GetValueOrDefault(list) == CueSource.VoiceName ||
+                    list.Trigger?.WaitForRunwayExit != true || snapshot.Read(Sig.OnRunway, now) != 1)) is { } queued)
         {
-            bool reported = cued.Contains(queued);
-            if ((voiceCued.Contains(queued) && !VoiceAllowed(queued, RuleFor(queued)!, now)) ||
+            bool reported = cued.TryGetValue(queued, out var source);
+            if ((source == CueSource.VoiceTiming && (RuleFor(queued) is not { } rule || !VoiceAllowed(queued, rule, now))) ||
                 (!reported && AutoStarts(queued) && !Scheduler.StillApplies(queued, snapshot, Phase.Phase, now)))
             {
                 Note($"dropped {queued.Id} (its moment passed while waiting)", queued);
@@ -324,7 +331,7 @@ public sealed class CopilotSession
                      (idleSince is { } idle && (now - idle).TotalSeconds >= QuietNeeded(queued)))
             {
                 Note($"read {queued.Id} " + (reported ? "(flow reported)" : "(waited its turn)"), queued);
-                Start(queued, byHand: false);
+                Start(queued, byHand: source == CueSource.VoiceName, byVoice: IsVoiceCue(queued));
                 Engine.Tick(snapshot, now);
             }
         }
@@ -346,7 +353,9 @@ public sealed class CopilotSession
     private int Order(ChecklistDefinition list) => Profile?.Checklists.IndexOf(list) ?? 0;
 
     private bool ShouldAutoReadOffer(ChecklistDefinition list) =>
-        !reminders.Contains(list) && (cued.Contains(list) || AutoStarts(list));
+        !reminders.Contains(list) && (cued.ContainsKey(list) || AutoStarts(list));
+
+    private bool IsVoiceCue(ChecklistDefinition list) => cued.GetValueOrDefault(list) != CueSource.Manual;
 
     /// <summary>An earlier checklist is still waiting to be read by itself.</summary>
     private bool EarlierWaiting(ChecklistDefinition list) =>
@@ -499,7 +508,7 @@ public sealed class CopilotSession
             if (!halfRead && !missed) continue;
             Scheduler.MarkFired(list.Id);
             offers.Add(list);
-            cued.Add(list);
+            cued[list] = CueSource.Manual;
             Note($"after restart: {list.Id} is read " + (halfRead ? "again (it was left unfinished)" : "now (not read before)"), list);
         }
         Note("saved flight picked up");
@@ -579,6 +588,7 @@ public sealed class CopilotSession
     public bool RadioPttHeld { get; private set; }
     public bool AtcAudioActive { get; private set; }
     public bool HeldByAtc { get; private set; }
+    private bool resumeAfterAtc;
     private bool suppressAtcHold;
     public bool AtcHoldSuppressed => suppressAtcHold && Engine.Active;
     private bool RadioBusy => RadioPttHeld || AtcAudioActive;
@@ -592,6 +602,16 @@ public sealed class CopilotSession
         HeldByAtc = false;
         if (Engine.State == RunState.Running) Engine.Hold();
         else speaker.Stop();
+    }
+
+    public void PressChecklistPtt()
+    {
+        if (RadioPttHeld || !Engine.Active || (Engine.State == RunState.Holding && !HeldByAtc)) return;
+        suppressAtcHold = true;
+        if (!HeldByAtc) return;
+        HeldByAtc = false;
+        Note("continued by checklist push-to-talk");
+        Engine.Resume(announce: false);
     }
 
     public void SetAtcAudio(bool active, bool autoResume = true)
@@ -608,40 +628,35 @@ public sealed class CopilotSession
             if (Engine.State == RunState.Running)
             {
                 Engine.Hold();
-                HeldByAtc = autoResume && !RadioPttHeld;
+                HeldByAtc = !RadioPttHeld;
+                resumeAfterAtc = autoResume;
                 Note("held by incoming ATC audio");
             }
             else
             {
-                HeldByAtc = false;
                 speaker.Stop();
             }
             return;
         }
-        if (autoResume && HeldByAtc && !RadioPttHeld && Engine.State == RunState.Holding)
+        if (autoResume && resumeAfterAtc && HeldByAtc && !RadioPttHeld && Engine.State == RunState.Holding)
         {
             HeldByAtc = false;
             Note("resumed after incoming ATC audio");
             Engine.Resume();
         }
-        else
-        {
-            HeldByAtc = false;
-        }
     }
 
     /// <param name="byHand">Picked from the list by the pilot, in whatever phase.</param>
-    public void Start(ChecklistDefinition list, bool byHand = true)
+    public void Start(ChecklistDefinition list, bool byHand = true, bool byVoice = false)
     {
         if (RadioPttHeld) return;
         HeldByAtc = false;
-        suppressAtcHold = false;
+        suppressAtcHold = byVoice;
         if (byHand) Note($"read {list.Id} (opened by the pilot)", list);
         openedByHand = byHand;
         openedFromCard = false;
         Drop(list);
         startedInPhase = Phase.Phase;
-        cued.Remove(list);
         idleSince = null;
         Scheduler.MarkOpened(list.Id);
         Engine.Start(list);
@@ -678,32 +693,32 @@ public sealed class CopilotSession
         // "After landing" cannot be reported before the wheels have touched.
         (t.WaitForRunwayExit ? Scheduler.ArrivalGate(t, Snapshot, Snapshot.Time, Phase.TouchdownAt) ==
             ChecklistScheduler.TriggerStatus.Eligible : t.AfterTouchdownSeconds <= 0 || Phase.TouchdownAt is not null) &&
-        !Scheduler.Done(list.Id) && !cued.Contains(list);
+        !Scheduler.Done(list.Id) && !cued.ContainsKey(list);
 
     /// <summary>
     /// The pilot reports that the flow before a checklist is done. Unlike naming a checklist this never
     /// interrupts, repeats or restarts one: it starts now if nothing is being read, otherwise right after.
     /// </summary>
-    public FlowResult Flow(ChecklistDefinition list)
+    public FlowResult Flow(ChecklistDefinition list, bool byVoice = false)
     {
         if (RadioPttHeld || !FlowValid(list)) return FlowResult.NotNow;
         Note($"flow reported for {list.Id}", list);
         if (!Engine.Active)
         {
-            Start(list, byHand: false);
+            Start(list, byHand: false, byVoice: byVoice);
             return FlowResult.Started;
         }
-        return QueueCue(list);
+        return QueueCue(list, byVoice ? CueSource.VoiceFlow : CueSource.Manual);
     }
 
-    private FlowResult QueueCue(ChecklistDefinition list)
+    private FlowResult QueueCue(ChecklistDefinition list, CueSource source)
     {
         Scheduler.MarkFired(list.Id);
         offers.Remove(list);
         reminders.Remove(list);
         // Two reports during one checklist are read in the order they were given.
-        offers.Insert(offers.TakeWhile(cued.Contains).Count(), list);
-        cued.Add(list);
+        offers.Insert(offers.TakeWhile(cued.ContainsKey).Count(), list);
+        cued[list] = source;
         return FlowResult.Queued;
     }
 
@@ -712,9 +727,7 @@ public sealed class CopilotSession
         var meant = VoiceCommands.ParseFlow(utterance, Profile).ToList();
         if (meant.Count == 0) return FlowResult.NotAFlow;
         if (meant.FirstOrDefault(FlowValid) is not { } list) return FlowResult.NotNow;
-        var result = Flow(list);
-        if (result == FlowResult.Started) suppressAtcHold = true;
-        return result;
+        return Flow(list, byVoice: true);
     }
 
     public IEnumerable<string> TimingVoicePhrases =>
@@ -743,15 +756,14 @@ public sealed class CopilotSession
     public FlowResult TimingByVoice(ChecklistDefinition list, DateTimeOffset now)
     {
         if (RadioPttHeld || Profile?.Checklists.Contains(list) != true || RuleFor(list) is not { } rule || !VoiceAllowed(list, rule, now)) return FlowResult.NotNow;
-        if (voiceCued.Contains(list)) return FlowResult.Queued;
+        if (cued.GetValueOrDefault(list) == CueSource.VoiceTiming) return FlowResult.Queued;
         Note($"voice command for {list.Id}", list);
         if (!Engine.Active && !EarlierWaiting(list))
         {
-            Start(list, byHand: false);
+            Start(list, byHand: false, byVoice: true);
             return FlowResult.Started;
         }
-        voiceCued.Add(list);
-        return QueueCue(list);
+        return QueueCue(list, CueSource.VoiceTiming);
     }
 
     /// <summary>The flow key, for pilots without a microphone: the first checklist whose moment can be reported.</summary>
@@ -761,25 +773,25 @@ public sealed class CopilotSession
     /// Reads the open (or last) checklist again from its first item, after a long interruption or when the place
     /// was lost. Only ever on the pilot's own request.
     /// </summary>
-    public bool Restart()
+    public bool Restart(bool byVoice = false)
     {
         if (Engine.Checklist is not { } list) return false;
-        Start(list);
+        Start(list, byVoice: byVoice);
         return true;
     }
 
-    public void AcceptOffer()
+    public void AcceptOffer(bool byVoice = false)
     {
         if (RadioPttHeld || Offer is not { } list) return;
         Note($"read {list.Id} (offer accepted)", list);
-        Start(list, byHand: false);
+        Start(list, byHand: false, byVoice: byVoice || IsVoiceCue(list));
     }
     private static bool BeforeTakeoff(ChecklistDefinition list) =>
         list.Trigger is { Phases.Count: > 0, AfterFlightOnly: false } t && t.Phases.All(p => p <= FlightPhase.Taxi);
 
     public void DismissOffer() { if (Offer is { } list) Drop(list); }
-    private void Drop(ChecklistDefinition list) { offers.Remove(list); cued.Remove(list); voiceCued.Remove(list); reminders.Remove(list); }
-    public void ClearOffers() { offers.Clear(); cued.Clear(); voiceCued.Clear(); reminders.Clear(); announcedOffer = null; }
+    private void Drop(ChecklistDefinition list) { offers.Remove(list); cued.Remove(list); reminders.Remove(list); }
+    public void ClearOffers() { offers.Clear(); cued.Clear(); reminders.Clear(); announcedOffer = null; }
 
     /// <summary>The pilot picked a profile; remembered for this aircraft.</summary>
     public void Choose(AircraftProfile profile)
@@ -808,21 +820,20 @@ public sealed class CopilotSession
     /// Starts the checklist the pilot named, in any phase and over whatever is running. Naming the one that is
     /// already open only repeats its current item, so no progress is lost.
     /// </summary>
-    public bool StartByName(string utterance)
+    public bool StartByName(string utterance, bool queueIfActive = false)
     {
         if (RadioPttHeld || VoiceCommands.ParseChecklist(utterance, Profile) is not { } list) return false;
         if (ReferenceEquals(Engine.Checklist, list) && Engine.Active)
         {
-            suppressAtcHold = true;
-            if (HeldByAtc && Engine.State == RunState.Holding) { HeldByAtc = false; Engine.Resume(); }
-            else Engine.Repeat();
+            if (HeldByAtc) Command(VoiceCommandKind.Resume, byVoice: true, now: Snapshot.Time);
+            else if (Engine.State == RunState.Running) { suppressAtcHold = true; Engine.Repeat(); }
         }
         else if (RuleFor(list) is { HasVoice: true }) return false;
-        else
+        else if (queueIfActive && Engine.Active)
         {
-            Start(list);
-            suppressAtcHold = true;
+            if (cued.GetValueOrDefault(list) != CueSource.VoiceName) QueueCue(list, CueSource.VoiceName);
         }
+        else Start(list, byVoice: true);
         return true;
     }
 
@@ -830,43 +841,31 @@ public sealed class CopilotSession
     public void Command(VoiceCommandKind command, bool byVoice, DateTimeOffset now, string said = "")
     {
         if (RadioPttHeld) return;
-        if (byVoice && command != VoiceCommandKind.Hold)
-        {
-            suppressAtcHold = true;
-            if (HeldByAtc && Engine.State == RunState.Holding)
-            {
-                HeldByAtc = false;
-                Engine.Resume();
-            }
-        }
+        if (byVoice && Engine.State == RunState.Holding && !HeldByAtc &&
+            command is not (VoiceCommandKind.Resume or VoiceCommandKind.Hold)) return;
         switch (command)
         {
             case VoiceCommandKind.Confirm:
                 string? item = Engine.Current is { } current ? $"{Engine.Checklist?.Id}/{current.Item.Id}" : null;
                 bool accepted = Engine.Active && Engine.Confirm(byVoice, now, said);
+                if (accepted && byVoice && Engine.Active) suppressAtcHold = true;
                 Trace?.Invoke($"answer {(accepted ? "accepted" : "rejected")} ({(byVoice ? "voice" : "manual")}) {item ?? "no active item"}");
                 break;
             case VoiceCommandKind.Repeat: Engine.Repeat(); break;
             case VoiceCommandKind.Hold: HeldByAtc = false; suppressAtcHold = false; Engine.Hold(); break;
             case VoiceCommandKind.Resume:
                 HeldByAtc = false;
-                if (Engine.State == RunState.Holding) Engine.Resume();
-                else if (!Engine.Active)
+                if (Engine.State == RunState.Holding)
                 {
-                    AcceptOffer();
-                    if (byVoice && Engine.Active) suppressAtcHold = true;
+                    suppressAtcHold |= byVoice;
+                    Engine.Resume();
                 }
+                else if (!Engine.Active) AcceptOffer(byVoice);
                 break;
             case VoiceCommandKind.Undo: Engine.Undo(now); break;
             case VoiceCommandKind.Skip: Engine.Skip(now); break;
-            case VoiceCommandKind.Start:
-                AcceptOffer();
-                if (byVoice && Engine.Active) suppressAtcHold = true;
-                break;
-            case VoiceCommandKind.Restart:
-                Restart();
-                if (byVoice && Engine.Active) suppressAtcHold = true;
-                break;
+            case VoiceCommandKind.Start: AcceptOffer(byVoice); break;
+            case VoiceCommandKind.Restart: Restart(byVoice); break;
         }
     }
 }

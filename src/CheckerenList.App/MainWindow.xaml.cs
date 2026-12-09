@@ -136,9 +136,7 @@ public partial class MainWindow : Window
         if (store.IsFirstRun && options.Screenshot is null && !options.Isolated && !options.FromMsfs)
         {
             var welcome = new WelcomeWindow(Settings, !LaunchControl.IsBuildOutput) { Owner = this };
-            welcome.ShowDialog();
-            Settings.LastSeenVersion = LaunchControl.Version.ToString();
-            store.Save();
+            if (welcome.ShowDialog() == true) store.CompleteInitialSetup(LaunchControl.Version);
             Theme.Apply(Settings.DayTheme);
             ApplyLanguage();
         }
@@ -147,15 +145,11 @@ public partial class MainWindow : Window
             var notes = ReleaseNotes.ToShow(Settings.LastSeenVersion, LaunchControl.Version, store.IsFirstRun);
             if (notes.Count > 0)
             {
-                Settings.LastSeenVersion = LaunchControl.Version.ToString();
-                store.Save();
-                new WhatsNewWindow(this, notes, Settings.Language).Show();
+                var window = new WhatsNewWindow(this, notes, Settings.Language);
+                window.ContentRendered += (_, _) => RememberCurrentVersion();
+                window.Show();
             }
-            else if (Settings.LastSeenVersion != LaunchControl.Version.ToString())
-            {
-                Settings.LastSeenVersion = LaunchControl.Version.ToString();
-                store.Save();
-            }
+            else RememberCurrentVersion();
         }
         if (options.Card) ShowCard(options.FromMsfs);
         UpdateBannerDismiss.Click += (_, _) => UpdateBanner.Visibility = Visibility.Collapsed;
@@ -182,6 +176,13 @@ public partial class MainWindow : Window
             once.Tick += (_, _) => { once.Stop(); Render(); UpdateLayout(); SaveScreenshot(shot); Close(); };
             once.Start();
         }
+    }
+
+    private void RememberCurrentVersion()
+    {
+        if (AppVersion.Parse(Settings.LastSeenVersion) is { } seen && seen.CompareTo(LaunchControl.Version) >= 0) return;
+        Settings.LastSeenVersion = LaunchControl.Version.ToString();
+        store.Save();
     }
 
     /// <summary>The creator's card, on every start. The compact form never takes focus from the simulator.</summary>
@@ -258,6 +259,7 @@ public partial class MainWindow : Window
         }
         UpdateRadioPtt();
         if (practice is not null) { TickFirstFlightPractice(); return; }
+        UpdateChecklistPtt();
         TickExtensions(now);
         session.Tick(latest, now);
         UpdateFlightLogContext();
@@ -292,10 +294,11 @@ public partial class MainWindow : Window
         // With the key held the copilot has been told to be quiet, so a short pause for the echo is enough.
         // An open microphone waits longer, which includes the output device latency.
         bool talking = speech.SilentFor < (pushed ? 350 : 900);
-        voice.SuppressedBySpeech = talking || radio;
-        return !radio && !talking && (!Settings.PushToTalk || pushed);
+        voice.SuppressedBySpeech = talking || radio || VoiceBlockedByAtc;
+        return !voice.SuppressedBySpeech && (!Settings.PushToTalk || pushed);
     }
 
+    private bool VoiceBlockedByAtc => !Settings.PushToTalk && session.AtcAudioActive;
     private bool pushWasDown;
 
     private readonly DispatcherTimer controllerButtons = new() { Interval = TimeSpan.FromMilliseconds(25) };
@@ -316,6 +319,7 @@ public partial class MainWindow : Window
         joystickPushDown = Held(Settings.JoystickPtt);
         joystickRadioDown = Held(Settings.JoystickRadioPtt);
         UpdateRadioPtt();
+        UpdateChecklistPtt();
         foreach (var (action, value) in new[] { ("confirm", Settings.JoystickConfirm), ("hold", Settings.JoystickHold) })
         {
             if (JoystickButton.Parse(value) is not { } binding) continue;
@@ -347,19 +351,26 @@ public partial class MainWindow : Window
         ? PushToTalkAssigned
         : Settings.Mode == CopilotMode.Voice && (session.Engine.Active || session.Offer is not null));
 
+    private void UpdateChecklistPtt()
+    {
+        bool pushed = Settings.PushToTalk && MicrophoneWanted && practice is null && timingVoicePreview is null && PushDown();
+        bool pressed = pushed && !pushWasDown;
+        pushWasDown = pushed;
+        if (!pressed) return;
+        if (speech.Busy) speech.Stop();
+        session.PressChecklistPtt();
+        rendering = true;
+    }
+
     private void UpdateMicrophone()
     {
         if (!MicrophoneWanted)
         {
             if (voice.Listening) voice.Stop();
-            pushWasDown = false;
             return;
         }
         voice.Start();
         bool pushed = Settings.PushToTalk && PushDown();
-        // Pressing the key interrupts the copilot, so the pilot never has to wait to be heard.
-        if (pushed && !pushWasDown && speech.Busy) speech.Stop();
-        pushWasDown = pushed;
         // The word list is not swapped in the middle of a phrase.
         // Flow sentences are only listened for with push-to-talk: an open microphone must not open checklists.
         if (!pushed)
@@ -391,7 +402,7 @@ public partial class MainWindow : Window
         var (text, about, confidence) = result;
         if (RoutePracticeVoice(result, accepted: false)) return;
         if (timingVoicePreview is { } preview) { preview(new RecognizedSpeech(text, "", Math.Min(confidence, 0.79))); return; }
-        if (closed || session.RadioPttHeld || RadioDown() || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
+        if (closed || session.RadioPttHeld || RadioDown() || VoiceBlockedByAtc || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
         if (about != VoiceContext()) return;
         if (TryApplyChecklistCorrection(result)) return;
         if (TryApplyFlexibleVoiceConfirm(result, fromUnsure: true)) return;
@@ -420,7 +431,7 @@ public partial class MainWindow : Window
 
     private bool TryApplyChecklistCorrection(RecognizedSpeech result)
     {
-        if (result.Context != VoiceContext() ||
+        if (session.Engine.State != RunState.Running || result.Context != VoiceContext() ||
             result.CorrectedChecklistAnswer(session.Engine.Current?.Item) is not { } answer) return false;
         unsureUntil = default;
         miniVoiceFeedback = default;
@@ -433,13 +444,12 @@ public partial class MainWindow : Window
 
     private bool TryApplyFlexibleVoiceConfirm(RecognizedSpeech result, bool fromUnsure)
     {
-        if (Settings.StrictVoiceConfirm || !session.Engine.Active || session.Engine.Current?.Item is not { } item)
+        if (Settings.StrictVoiceConfirm || session.Engine.State != RunState.Running || session.Engine.Current?.Item is not { } item)
             return false;
         if (result.Context != VoiceContext()) return false;
-        bool allowUnknown = Settings.PushToTalk;
-        if (fromUnsure && !Settings.PushToTalk && (result.Confidence < 0.45 || result.Text.Contains("[unk]", StringComparison.Ordinal)))
+        if (fromUnsure && (Settings.PushToTalk || result.Confidence < 0.45 || result.Text.Contains("[unk]", StringComparison.Ordinal)))
             return false;
-        if (!VoiceCommands.IsFlexibleConfirm(result.Text, item, allowUnknown)) return false;
+        if (!VoiceCommands.IsFlexibleConfirm(result.Text, item)) return false;
 
         string answer = VoiceCommands.Parse(result.Text, item) == VoiceCommandKind.Confirm ? result.Text : "checked";
         unsureUntil = default;
@@ -459,7 +469,7 @@ public partial class MainWindow : Window
         if (RoutePracticeVoice(result, accepted: true)) return;
         if (timingVoicePreview is { } preview) { preview(result); return; }
         var (text, about, confidence) = result;
-        if (closed || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
+        if (closed || VoiceBlockedByAtc || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
         Log.Flight(FormattableString.Invariant($"voice heard: {LogValue(text)} {confidence:0.00} while asking {about}"));
         unsureUntil = default;
         miniVoiceFeedback = default;
@@ -477,7 +487,13 @@ public partial class MainWindow : Window
             rendering = true;
             return;
         }
-        if (session.StartByName(text))
+        if (!result.ClearForFlow && VoiceCommands.ParseChecklist(text, session.Profile) is not null)
+        {
+            heard = $"{L("Duyulan", "Heard")}: “{text}” — {L("emin olamadım, tekrar söyle", "not sure, say it again")}";
+            rendering = true;
+            return;
+        }
+        if (session.StartByName(text, queueIfActive: true))
         {
             heard = $"{L("Duyulan", "Heard")}: “{text}”";
             rendering = true;
@@ -503,7 +519,7 @@ public partial class MainWindow : Window
         if (command == VoiceCommandKind.None && about == VoiceContext()) ShowMiniVoiceFeedback(text, about);
         heard = $"{L("Duyulan", "Heard")}: “{text}”" + (command == VoiceCommandKind.None ? " — " + L("komut değil", "not a command") : "");
         // Starting over loses the progress, so it asks for the same certainty as opening a checklist.
-        if (command == VoiceCommandKind.Restart && !result.ClearForFlow)
+        if ((command is VoiceCommandKind.Start or VoiceCommandKind.Restart) && !result.ClearForFlow)
         {
             heard += " — " + L("emin olamadım, tekrar söyle", "not sure, say it again");
             rendering = true;

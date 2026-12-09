@@ -1,5 +1,11 @@
 # CheckerenList Codex ilerlemesi
 
+## 09.12.2026 · v0.6.25
+
+- Uygulamanın bas-konuş tuşu ATC beklemesini ses tanımadan kaldırıyor. Elle bekletme ve telsiz PTT önceliği korunuyor. ATC konuşurken açık mikrofon kapısı kapanıyor. Sesle sıraya alınan listeler açıldığında kendi ATC davranışını koruyor.
+- İlk kurulum **Başlat** düğmesiyle tamamlanıyor. Uçuş raporu ve panoya kopyalanan metin seçili uygulama dilini kullanıyor. Beş eksik arayüz anahtarı sekiz ek sözlüğe eklendi.
+- Yerel NuGet paketleriyle 227/227 Release testi geçti. Fiziksel tuş, mikrofon ve canlı simülatör ile ATC istemcisi birlikte sınanmadı.
+
 ## 08.12.2026 · 0.6.21 Esnek ses onayı, sadeleştirilmiş arayüz, 3B animasyonlar ve kaptan ödülleri
 
 - **Varsayılan esnek ses onayı (`StrictVoiceConfirm = false`):** Aktif checklist maddesinde bas-konuş ile konuşulduğunda, söylenen söz kontrol komutu (`skip`, `hold`, `undo`, `repeat`, `restart`), açık olumsuzluk (`no`, `not`, `negative`...) veya açık karşı konum (`on` beklerken `off`, `up` beklerken `down` vb.) olmadığı sürece maddeyi onaylar; simülatör telemetrisi varsa switch doğrulaması yine uygulanır. Zorluk/birebir eşleşme isteyenler **Ayarlar → Mikrofon ve sesli komut → Sıkı ses doğrulaması** seçeneğini açabilir.

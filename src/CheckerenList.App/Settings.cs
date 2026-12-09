@@ -9,6 +9,7 @@ public sealed class AppSettings
     [System.Text.Json.Serialization.JsonExtensionData] public Dictionary<string, JsonElement> Extra { get; set; } = [];
     public string Language { get; set; } = "en";
     public string LastSeenVersion { get; set; } = "";
+    public bool InitialSetupPending { get; set; }
     public bool DayTheme { get; set; }
     public CopilotMode Mode { get; set; } = CopilotMode.Auto;
     /// <summary>auto | msfs | xplane</summary>
@@ -125,16 +126,17 @@ public sealed class SettingsStore : ITrustStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
     public AppSettings Current { get; private set; } = new();
-    public bool IsFirstRun { get; private set; }
+    public bool IsFirstRun => Current.InitialSetupPending;
 
     public SettingsStore()
     {
         try
         {
-            IsFirstRun = !File.Exists(AppPaths.SettingsFile);
-            if (!IsFirstRun)
+            if (File.Exists(AppPaths.SettingsFile))
                 Current = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppPaths.SettingsFile), Json)
                     ?? throw new JsonException("The settings root must be an object.");
+            else
+                Current.InitialSetupPending = true;
             RecoverNulls(Current, new AppSettings(), "");
             Current.Language = I18n.Normalize(Current.Language);
             if (!Enum.IsDefined(Current.Intercom)) Current.Intercom = IntercomEffect.Headset;
@@ -174,6 +176,13 @@ public sealed class SettingsStore : ITrustStore
             Log.Write($"settings load {AppPaths.SettingsFile}: {prefix}{field.Name} is null; default used");
             field.SetValue(values, fallback);
         }
+    }
+
+    public void CompleteInitialSetup(AppVersion version)
+    {
+        Current.InitialSetupPending = false;
+        Current.LastSeenVersion = version.ToString();
+        Save();
     }
 
     public void Save()

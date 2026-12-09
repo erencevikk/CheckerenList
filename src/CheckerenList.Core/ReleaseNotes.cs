@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 25),
+        [
+            ("Bas-konuş, açık checklistte ATC beklemesini hemen kaldırır. Elle verilen Bekle komutu için Devam et gerekir.",
+             "Checklist push-to-talk releases an ATC hold immediately. A manual hold still requires Resume."),
+            ("Uçuş raporları seçili dili kullanır. İlk kurulum Başlat düğmesiyle tamamlanır.",
+             "Flight reports use the selected language. First-run setup completes when you select Start.")
+        ]),
         new(new AppVersion(0, 6, 24),
         [
             ("Sesle istenen checklistlerde ATC duraklatması yok: Mikrofonla başlattığın veya yanıtladığın bir checklist, tüm maddeleri bitene kadar arkada ATC konuşuyor olsa bile duraklamadan devam eder.",

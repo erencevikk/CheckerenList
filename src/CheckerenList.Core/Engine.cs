@@ -608,13 +608,13 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         Notify();
     }
 
-    public void Resume()
+    public void Resume(bool announce = true)
     {
         if (State != RunState.Holding) return;
         State = RunState.Running;
         if (Mode == CopilotMode.ReadOnly) Message = "";
-        speaker.Say(Phrases.Resuming);
-        Arm();
+        if (announce) speaker.Say(Phrases.Resuming);
+        if (announce || Mode == CopilotMode.ReadOnly) Arm();
         Notify();
     }
 
