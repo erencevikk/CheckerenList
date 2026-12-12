@@ -1105,7 +1105,125 @@ Test("flexible voice confirmation accepts unclear speech on active items while b
         "readback vocabulary or flexible readback confirmation failed");
 
     var defaults = new CheckerenList.App.AppSettings();
-    Check(!defaults.StrictVoiceConfirm, "flexible voice confirmation should be the default");
+    Check(defaults.VoiceStrictness == VoiceStrictness.Relaxed, "relaxed voice confirmation should be the default");
+});
+
+Test("the no of 'landing no blue' is part of the answer, a lone no is still a refusal", () =>
+{
+    var ldg = new ChecklistItem { Id = "ecam_ldg", Response = "Landing no blue", Accept = ["no blue", "landing no blue"] };
+    foreach (var said in new[] { "okay landing no blue", "undo landing no blue", "[unk] landing no blue", "landing no blue [unk]" })
+        Check(VoiceCommands.IsFlexibleConfirm(said, ldg), "not confirmed: " + said);
+    foreach (var said in new[] { "no", "negative landing no blue", "not no blue", "no no blue", "landing no blue wait" })
+        Check(!VoiceCommands.IsFlexibleConfirm(said, ldg), "refusal confirmed: " + said);
+});
+
+Test("relaxed mode confirms anything said to an open item except commands, refusals and short noise", () =>
+{
+    var on = new ChecklistItem { Id = "seat_belts", Response = "On", Accept = ["on"] };
+    var takeoff = new ChecklistItem { Id = "ecam_to", Response = "Takeoff no blue", Accept = ["no blue"] };
+    var flaps = new ChecklistItem { Id = "flaps", Response = "Checked", Options =
+        [new() { Response = "Config two", Accept = ["two"] }, new() { Response = "Config three", Accept = ["three"] }] };
+    string? Say(string said, ChecklistItem item, bool agrees = false, double seconds = 1) =>
+        VoiceCommands.RelaxedAnswer(said, item, agrees, seconds);
+
+    Check(Say("off", on) == "checked" && Say("set after go", on) == "checked" && Say("[unk]", on) == "checked",
+        "an unclear or wrong word did not confirm");
+    Check(Say("takeoff no [unk]", takeoff) == "checked", "a cut-off answer with 'no' was taken for a refusal");
+    foreach (var said in new[] { "no", "wait", "negative", "hold", "skip", "repeat", "undo", "say again",
+        "skip [unk]", "uh skip", "after go checklist" })
+        Check(Say(said, on) is null, "confirmed: " + said);
+    Check(Say("[unk]", on, seconds: 0.3) is null && Say("uh", on, seconds: 0.3) is null && Say("on", on, seconds: 0.3) == "on",
+        "short noise rule failed");
+    Check(Say("two config two", flaps) == "config two", "the option named inside the sentence was lost");
+    Check(Say("two config two", flaps, agrees: true) == "checked", "the cockpit reading did not settle the words");
+});
+
+Test("relaxed mode opens a checklist from part of its name, but never takes an answer for a call", () =>
+{
+    var (session, _, _, _) = NewSession();
+    session.Choose(CustomTiming.CopyForPreview(fenix));
+    string? Title(string said) => VoiceCommands.TitleInside(said, session.Profile)?.Id;
+    Check(Title("set after start") == "after_start" && Title("start after start") == "after_start" &&
+        Title("before start") == "before_start" && Title("the landing checklist please") == "landing", "title not found");
+    Check(Title("parking brake set") is null && Title("landing no blue") is null && Title("after go checklist") is null,
+        "ordinary words opened a list");
+    Check(VoiceCommands.AsksForChecklist("start") && VoiceCommands.AsksForChecklist("after go checklist [unk]") &&
+        !VoiceCommands.AsksForChecklist("ignition start"), "wrong call detection");
+    Check(session.StartLoosely("start") is null, "nothing was waiting");
+    Check(session.StartLoosely("set after start")?.Id == "after_start" && session.Engine.Checklist?.Id == "after_start",
+        "after start not opened");
+    Check(session.StartLoosely("approach") is null && session.Engine.Checklist?.Id == "after_start",
+        "an answer replaced the open list");
+});
+
+Test("strict voice confirmation chosen before 0.6.26 stays strict", () =>
+{
+    string previous = CheckerenList.App.AppPaths.Data;
+    try
+    {
+        CheckerenList.App.AppPaths.Data = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(CheckerenList.App.AppPaths.Data);
+        foreach (var (json, expected) in new[] { ("{\"StrictVoiceConfirm\":true}", VoiceStrictness.Strict),
+            ("{\"StrictVoiceConfirm\":false}", VoiceStrictness.Relaxed), ("{\"VoiceStrictness\":1}", VoiceStrictness.Normal) })
+        {
+            File.WriteAllText(CheckerenList.App.AppPaths.SettingsFile, json);
+            var store = new CheckerenList.App.SettingsStore();
+            Check(store.Current.VoiceStrictness == expected && !store.Current.StrictVoiceConfirm, json);
+        }
+    }
+    finally { CheckerenList.App.AppPaths.Data = previous; }
+});
+
+Test("relaxed thresholds apply only to speech marked relaxed", () =>
+{
+    var said = new CheckerenList.App.RecognizedSpeech("checked", "a/b", 0.5);
+    Check(!said.IsClear && (said with { Relaxed = true }).IsClear, "answer threshold");
+    var name = said with { Confidence = 0.7 };
+    Check(!name.ClearForFlow && (name with { Relaxed = true }).ClearForFlow, "flow threshold");
+    var decoded = CheckerenList.App.VoiceInput.Decode("""
+        {"text":"[unk]","result":[{"conf":1,"start":0.10,"end":0.90}]}
+        """, "a/b");
+    Check(Math.Abs(decoded.Seconds - 0.8) < 0.001, "speech length lost");
+});
+
+Test("push-to-talk keeps listening after release, so a key let go early loses no word", () =>
+{
+    string model = Path.Combine(root, "models", "vosk-model-en-us-0.22-lgraph");
+    if (!Directory.Exists(model)) { Console.WriteLine("      (no speech model here: not exercised)"); return; }
+    byte[] pcm;
+    using (var reader = new NAudio.Wave.AudioFileReader(Path.Combine(root, "recordings", "a_landing_no_blue.wav")))
+    {
+        NAudio.Wave.ISampleProvider mono = reader.WaveFormat.Channels == 2
+            ? new NAudio.Wave.SampleProviders.StereoToMonoSampleProvider(reader) : reader;
+        var wave = new NAudio.Wave.SampleProviders.SampleToWaveProvider16(
+            new NAudio.Wave.SampleProviders.WdlResamplingSampleProvider(mono, 16000));
+        using var all = new MemoryStream();
+        var block = new byte[3200];
+        for (int got; (got = wave.Read(block, 0, block.Length)) > 0;) all.Write(block, 0, got);
+        pcm = all.ToArray();
+    }
+    int end = pcm.Length - 2;
+    while (end > 0 && Math.Abs((int)BitConverter.ToInt16(pcm, end)) < 800) end -= 2;
+    // The key comes up a quarter of a second before the last word is over.
+    int release = end - 8000;
+    bool open = true;
+    var settings = new CheckerenList.App.AppSettings { VoiceModelFolder = model };
+    using var input = new CheckerenList.App.VoiceInput(() => settings, () => open);
+    input.LoadModel();
+    var item = fenix.Checklists.First(c => c.Id == "landing").Items.First(i => i.Id == "ecam_ldg");
+    input.SetVocabulary(VoiceCommands.Vocabulary(item, fenix, contextualDecoys: false), item);
+    var results = new List<CheckerenList.App.RecognizedSpeech>();
+    input.Heard += results.Add;
+    input.Unsure += results.Add;
+    for (int at = 0; at < pcm.Length + 32000; at += 1920)
+    {
+        var chunk = new byte[1920];
+        if (at < pcm.Length) Array.Copy(pcm, at, chunk, 0, Math.Min(1920, pcm.Length - at));
+        open = at < release;
+        input.Feed(chunk, chunk.Length);
+    }
+    Check(results.Count == 1 && results[0].Text.EndsWith("blue", StringComparison.Ordinal),
+        "heard: " + string.Join(" | ", results.Select(r => r.Text)));
 });
 
 Test("speech dictionary filters complete utterances and retains supported safety decoys and Checked", () =>

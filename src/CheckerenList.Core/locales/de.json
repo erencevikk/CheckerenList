@@ -576,7 +576,6 @@
   "Stopped": "Gestoppt",
   "Stopped: its moment has passed.": "Gestoppt: Zeitpunkt ist verstrichen.",
   "Strict vocabulary verification": "Strenge Vokabelprüfung aktiv",
-  "Strict voice verification (require exact expected phrasing)": "Strenge Spracherkennung (exakten Wortlaut verlangen)",
   "TOTAL FLIGHTS": "FLÜGE GESAMT",
   "TOUCHDOWN VS": "AUFSETZ-VS",
   "Take-off": "Start",
@@ -665,7 +664,6 @@
   "Watch for cockpit control changes": "Cockpit-Schalteränderungen beobachten",
   "Welcome to CheckerenList, Captain! ✈": "Willkommen bei CheckerenList, Captain! ✈",
   "When ATC speaks": "Wenn ATC spricht",
-  "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available.": "Wenn aus (Standard), bestätigt jede klare nicht-negative Spracheingabe den Punkt; Schalter werden bei verfügbarer Telemetrie trotzdem geprüft.",
   "When there are multiple conditions": "Bei mehreren Bedingungen",
   "Window": "Fenster",
   "Window behaviour": "Fensterverhalten",
@@ -787,5 +785,15 @@
   "📱 Mobile Checklist ●": "📱 Mobile Checklist ●",
   "🔴 Recording… Speak the phrase clearly, then press Space / Stop.": "🔴 Aufnahme… Satz deutlich sprechen, dann Leertaste / Stopp drücken.",
   "🛬 Landing & checklist report": "🛬 Lande- & Checklist-Bericht",
-  "🛬 Landing · ": "🛬 Landung · "
+  "🛬 Landing · ": "🛬 Landung · ",
+  "Voice confirmation": "Sprachbestätigung",
+  "Relaxed (default)": "Locker (Standard)",
+  "Strict (expected answer only)": "Streng (nur die erwartete Antwort)",
+  "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal.": "Bei gedrückter Sprechtaste bestätigt alles, was du sagst, den offenen Punkt, außer „no“, „negative“, „wait“, „hold“ und Befehlen. „start“ oder ein Teil des Namens öffnet eine Checkliste. Passt die Cockpitstellung nicht, wird weiterhin gewarnt. Ohne Sprechtaste wie Normal.",
+  "During an active item your answer confirms it unless it is a command, a refusal or the opposite position.": "Bei einem offenen Punkt bestätigt deine Antwort ihn, außer bei Befehl, Ablehnung oder der Gegenstellung.",
+  "Only the expected answers are accepted.": "Nur die erwarteten Antworten werden angenommen.",
+  "Relaxed voice confirmation active": "Lockere Sprachbestätigung aktiv",
+  "no such checklist, and none is waiting": "keine solche Checkliste, und keine wartet",
+  "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "Die lockere Sprachbestätigung ist neuer Standard: Bei gedrückter Sprechtaste bestätigt alles außer Ablehnung oder Befehl den Punkt, und „start“ oder ein Teil des Namens öffnet eine Checkliste. In den Einstellungen gibt es Normal und Streng.",
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "Nach dem Loslassen der Sprechtaste wird 0,3 s weiter zugehört, kurze Antworten gehen nicht mehr verloren, und „landing no blue“ gilt nicht mehr als Ablehnung."
 }

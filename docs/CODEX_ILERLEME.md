@@ -1,5 +1,11 @@
 # CheckerenList Codex ilerlemesi
 
+## 12.12.2026 · v0.6.26
+
+- 12.12 uçuş günlüğünde 50 sesli denemenin 12'si işlemedi: `landing no blue` yanındaki fazladan söz "no" yüzünden ret sayılıyordu (4), checklist adı tam duyulmuyordu (4), tekil tanıma hataları (4).
+- **Ses onayı** üç seçenekli oldu; **Rahat** varsayılan (`VoiceStrictness`). Bas-konuş basılıyken ret ve komutlar dışında her söz açık maddeyi onaylar; yalnız anlaşılmayan ses için en az 0,5 sn gerekir. Adında başlığın bir kısmı geçen ya da "start" / "checklist" denen istek listeyi açar. Eşikler: yanıt 0,6 → 0,4, liste açma 0,8 → 0,6. `skip` / `undo` / `restart` eski eşiklerde. Eski `StrictVoiceConfirm=true` ayarı Sıkı olarak taşınır.
+- Her modda: tuş bırakıldıktan sonra 0,3 sn daha dinleniyor; bırakınca 900 ms yankı beklemesi uygulanıp kısa cevabın sessizce düşmesi giderildi; beklenen yanıtın parçası olan "no" ret sayılmıyor.
+
 ## 09.12.2026 · v0.6.25
 
 - Uygulamanın bas-konuş tuşu ATC beklemesini ses tanımadan kaldırıyor. Elle bekletme ve telsiz PTT önceliği korunuyor. ATC konuşurken açık mikrofon kapısı kapanıyor. Sesle sıraya alınan listeler açıldığında kendi ATC davranışını koruyor.

@@ -576,7 +576,6 @@
   "Stopped": "Остановлено",
   "Stopped: its moment has passed.": "Остановлен: время для него прошло.",
   "Strict vocabulary verification": "Строгая проверка словаря",
-  "Strict voice verification (require exact expected phrasing)": "Строгая проверка речи (только точные ожидаемые фразы)",
   "TOTAL FLIGHTS": "ВСЕГО ПОЛЁТОВ",
   "TOUCHDOWN VS": "VS КАСАНИЯ",
   "Take-off": "Взлёт",
@@ -665,7 +664,6 @@
   "Watch for cockpit control changes": "Отслеживать органы управления",
   "Welcome to CheckerenList, Captain! ✈": "Добро пожаловать в CheckerenList, капитан! ✈",
   "When ATC speaks": "Когда говорит ATC",
-  "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available.": "Если выкл. (по умолчанию), любая внятная неотрицательная речь подтверждает активный пункт; телеметрия ВС всё равно проверяет тумблеры при наличии.",
   "When there are multiple conditions": "При нескольких условиях",
   "Window": "Окно",
   "Window behaviour": "Поведение окна",
@@ -787,5 +785,15 @@
   "📱 Mobile Checklist ●": "📱 Мобильный Checklist ●",
   "🔴 Recording… Speak the phrase clearly, then press Space / Stop.": "🔴 Запись… Чётко произнесите фразу и нажмите Пробел / Стоп.",
   "🛬 Landing & checklist report": "🛬 Отчёт о посадке и Checklist",
-  "🛬 Landing · ": "🛬 Посадка · "
+  "🛬 Landing · ": "🛬 Посадка · ",
+  "Voice confirmation": "Голосовое подтверждение",
+  "Relaxed (default)": "Свободное (по умолчанию)",
+  "Strict (expected answer only)": "Строгое (только ожидаемый ответ)",
+  "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal.": "Пока удерживается кнопка передачи, любая фраза подтверждает открытый пункт, кроме «no», «negative», «wait», «hold» и команд. «start» или часть названия открывает чек-лист. Несовпадающее положение в кабине по-прежнему вызывает предупреждение. Без кнопки работает как «Обычное».",
+  "During an active item your answer confirms it unless it is a command, a refusal or the opposite position.": "При открытом пункте ваш ответ подтверждает его, если это не команда, отказ или противоположное положение.",
+  "Only the expected answers are accepted.": "Принимаются только ожидаемые ответы.",
+  "Relaxed voice confirmation active": "Включено свободное голосовое подтверждение",
+  "no such checklist, and none is waiting": "такого чек-листа нет, и ни один не ожидает",
+  "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "Свободное голосовое подтверждение теперь по умолчанию: при удерживаемой кнопке всё, кроме отказа и команды, подтверждает пункт, а «start» или часть названия открывает чек-лист. В настройках есть «Обычное» и «Строгое».",
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "После отпускания кнопки прослушивание длится ещё 0,3 с, короткие ответы больше не теряются, а «landing no blue» не считается отказом."
 }

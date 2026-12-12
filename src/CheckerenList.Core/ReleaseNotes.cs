@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 26),
+        [
+            ("Yeni varsayılan Rahat ses onayı: bas-konuş basılıyken ret veya komut dışında söylediğin her şey maddeyi onaylar; \"start\" ya da adın bir kısmı checklist açar. Ayarlar'da Normal ve Sıkı duruyor.",
+             "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict."),
+            ("Bas-konuş bırakıldıktan sonra 0,3 sn daha dinlenir, kısa cevaplar artık düşmez ve \"landing no blue\" ret sayılmaz.",
+             "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.")
+        ]),
         new(new AppVersion(0, 6, 25),
         [
             ("Bas-konuş, açık checklistte ATC beklemesini hemen kaldırır. Elle verilen Bekle komutu için Devam et gerekir.",

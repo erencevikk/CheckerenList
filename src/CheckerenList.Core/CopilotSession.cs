@@ -837,6 +837,21 @@ public sealed class CopilotSession
         return true;
     }
 
+    /// <summary>
+    /// Relaxed mode: a checklist asked for in loose words. The one whose title is in the sentence, otherwise the
+    /// one waiting to be read. While an item is open only a sentence with "checklist" in it counts; anything else
+    /// is that item's answer.
+    /// </summary>
+    public ChecklistDefinition? StartLoosely(string utterance)
+    {
+        if (RadioPttHeld || Profile is null || (Engine.Active && !VoiceCommands.AsksForChecklist(utterance))) return null;
+        if (VoiceCommands.TitleInside(utterance, Profile) is { } named)
+            return StartByName(named.Title + " checklist", queueIfActive: true) ? named : null;
+        if (Engine.Active || !VoiceCommands.AsksForChecklist(utterance) || Offer is not { } waiting) return null;
+        AcceptOffer(byVoice: true);
+        return waiting;
+    }
+
     /// <summary>One entry point for voice, keys and buttons.</summary>
     public void Command(VoiceCommandKind command, bool byVoice, DateTimeOffset now, string said = "")
     {

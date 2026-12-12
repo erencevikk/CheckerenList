@@ -5,7 +5,7 @@ ENGLISH
 1. Extract the entire archive. Run CheckerenList.exe from its folder.
 2. In Settings → Quick setup, choose your microphone, Confirm and Hold / Resume keys, and Push-to-talk key.
 3. Start your sim or enable Advanced tabs in Settings → Demo data → fenix-yer-akisi.
-4. Say the observed position. Flexible voice confirmation is enabled by default (confirms active item unless you say a control command, negative, or opposite position); telemetry checks still apply.
+4. Say the observed position. Relaxed voice confirmation is the default: with push-to-talk held, anything you say confirms the open item except a refusal or a command; a cockpit position that does not match still warns. Settings offers Normal and Strict.
 5. For 737 flaps, say "five five five green light". For trim, say "five point two units".
 6. The 777 and Airbus profiles accept numeric readbacks. The active item shows an example.
 7. After Landing waits 60 seconds after a confirmed runway exit (90-second touchdown fallback).
@@ -15,7 +15,7 @@ TÜRKÇE
 1. Arşivi tamamen çıkar. CheckerenList.exe dosyasını kendi klasöründen çalıştır.
 2. Ayarlar → Hızlı kurulum'da mikrofonu, Onayla / Bekle-Devam ve Bas-konuş tuşlarını seç.
 3. Simülatörü aç veya Gelişmiş sekmeleri açıp Örnek veri → fenix-yer-akisi senaryosunu dene.
-4. Gördüğün konumu söyle. Varsayılan esnek sesli onay aktiftir (kontrol komutu, olumsuzluk veya açık karşı konum dışında aktif maddeyi onaylar; telemetri doğrulaması yine geçerlidir).
+4. Gördüğün konumu söyle. Varsayılan Rahat ses onayıdır: bas-konuş basılıyken ret veya komut dışında söylediğin her şey açık maddeyi onaylar; kokpitteki konum uymuyorsa yine uyarır. Ayarlar'da Normal ve Sıkı da vardır.
 5. 737 flap yanıtı için “five five five green light”, trim için “five point two units” de.
 6. 777 ve Airbus profilleri sayılı yanıtları kabul eder. Örnek söyleyiş etkin maddede görünür.
 7. After Landing, doğrulanan pist çıkışından 60 saniye (veya temastan 90 saniye) sonra açılır.

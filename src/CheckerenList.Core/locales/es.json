@@ -576,7 +576,6 @@
   "Stopped": "Detenido",
   "Stopped: its moment has passed.": "Detenido: su momento ya pasó.",
   "Strict vocabulary verification": "Verificación estricta de vocabulario",
-  "Strict voice verification (require exact expected phrasing)": "Verificación estricta de voz (exigir frase exacta esperada)",
   "TOTAL FLIGHTS": "TOTAL VUELOS",
   "TOUCHDOWN VS": "VS DE TOMA",
   "Take-off": "Despegue",
@@ -665,7 +664,6 @@
   "Watch for cockpit control changes": "Observar cambios en controles de cabina",
   "Welcome to CheckerenList, Captain! ✈": "¡Bienvenido a CheckerenList, Capitán! ✈",
   "When ATC speaks": "Cuando habla el ATC",
-  "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available.": "Si está desactivado (por defecto), cualquier voz clara no negativa durante un punto activo lo confirma; la telemetría sigue verificando interruptores si está disponible.",
   "When there are multiple conditions": "Cuando hay varias condiciones",
   "Window": "Ventana",
   "Window behaviour": "Comportamiento de ventana",
@@ -787,5 +785,15 @@
   "📱 Mobile Checklist ●": "📱 Checklist Móvil ●",
   "🔴 Recording… Speak the phrase clearly, then press Space / Stop.": "🔴 Grabando… Di la frase con claridad y pulsa Space / Detener.",
   "🛬 Landing & checklist report": "🛬 Informe de aterrizaje y checklist",
-  "🛬 Landing · ": "🛬 Aterrizaje · "
+  "🛬 Landing · ": "🛬 Aterrizaje · ",
+  "Voice confirmation": "Confirmación por voz",
+  "Relaxed (default)": "Relajada (predeterminada)",
+  "Strict (expected answer only)": "Estricta (solo la respuesta esperada)",
+  "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal.": "Con pulsar para hablar, cualquier cosa que digas confirma el punto abierto, salvo «no», «negative», «wait», «hold» y los comandos. «start» o parte del nombre abre una lista. Si la posición en cabina no coincide, sigue avisando. Sin pulsar para hablar funciona como Normal.",
+  "During an active item your answer confirms it unless it is a command, a refusal or the opposite position.": "En un punto activo tu respuesta lo confirma salvo que sea un comando, una negativa o la posición contraria.",
+  "Only the expected answers are accepted.": "Solo se aceptan las respuestas esperadas.",
+  "Relaxed voice confirmation active": "Confirmación por voz relajada activa",
+  "no such checklist, and none is waiting": "no existe esa lista y ninguna está en espera",
+  "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "La confirmación por voz relajada es la nueva opción predeterminada: con pulsar para hablar, todo salvo una negativa o un comando confirma el punto, y «start» o parte del nombre abre una lista. En Ajustes están Normal y Estricta.",
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "Se sigue escuchando 0,3 s tras soltar el botón, ya no se pierden las respuestas cortas y «landing no blue» ya no se toma como negativa."
 }

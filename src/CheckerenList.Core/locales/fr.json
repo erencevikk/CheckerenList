@@ -576,7 +576,6 @@
   "Stopped": "Arrêté",
   "Stopped: its moment has passed.": "Arrêtée : le moment est dépassé.",
   "Strict vocabulary verification": "Vérification stricte du vocabulaire active",
-  "Strict voice verification (require exact expected phrasing)": "Vérification vocale stricte (formulation exacte requise)",
   "TOTAL FLIGHTS": "TOTAL DES VOLS",
   "TOUCHDOWN VS": "VS AU TOUCHER",
   "Take-off": "Décollage",
@@ -665,7 +664,6 @@
   "Watch for cockpit control changes": "Surveiller les commandes cockpit",
   "Welcome to CheckerenList, Captain! ✈": "Bienvenue dans CheckerenList, Commandant ! ✈",
   "When ATC speaks": "Quand l'ATC parle",
-  "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available.": "Si désactivé (défaut), toute réponse claire non négative confirme l'élément ; la télémétrie vérifie toujours les sélecteurs si disponibles.",
   "When there are multiple conditions": "Si plusieurs conditions",
   "Window": "Fenêtre",
   "Window behaviour": "Comportement de la fenêtre",
@@ -787,5 +785,15 @@
   "📱 Mobile Checklist ●": "📱 Mobile Checklist ●",
   "🔴 Recording… Speak the phrase clearly, then press Space / Stop.": "🔴 Enregistrement… Prononcez clairement la phrase puis appuyez sur Espace / Arrêter.",
   "🛬 Landing & checklist report": "🛬 Rapport d'atterrissage & checklist",
-  "🛬 Landing · ": "🛬 Atterrissage · "
+  "🛬 Landing · ": "🛬 Atterrissage · ",
+  "Voice confirmation": "Confirmation vocale",
+  "Relaxed (default)": "Souple (par défaut)",
+  "Strict (expected answer only)": "Stricte (réponse attendue seulement)",
+  "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal.": "Tant que le bouton micro est maintenu, tout ce que vous dites confirme l’élément ouvert, sauf « no », « negative », « wait », « hold » et les commandes. « start » ou une partie du nom ouvre une checklist. Une position cockpit non conforme déclenche toujours l’alerte. Sans bouton micro, fonctionne comme Normal.",
+  "During an active item your answer confirms it unless it is a command, a refusal or the opposite position.": "Sur un élément actif, votre réponse le confirme sauf commande, refus ou position opposée.",
+  "Only the expected answers are accepted.": "Seules les réponses attendues sont acceptées.",
+  "Relaxed voice confirmation active": "Confirmation vocale souple active",
+  "no such checklist, and none is waiting": "aucune checklist de ce nom, et aucune en attente",
+  "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "La confirmation vocale souple est le nouveau réglage par défaut : bouton micro maintenu, tout sauf un refus ou une commande confirme l’élément, et « start » ou une partie du nom ouvre une checklist. Les réglages proposent Normal et Stricte.",
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "L’écoute continue 0,3 s après le relâchement du bouton, les réponses courtes ne sont plus perdues et « landing no blue » n’est plus pris pour un refus."
 }

@@ -6,6 +6,9 @@ namespace CheckerenList.Core;
 
 public enum VoiceCommandKind { None, Confirm, Repeat, Hold, Resume, Undo, Skip, Start, Restart }
 
+/// <summary>How much the pilot's words have to match. Relaxed is the default.</summary>
+public enum VoiceStrictness { Relaxed, Normal, Strict }
+
 public static class VoiceCommands
 {
     private static readonly Dictionary<VoiceCommandKind, string[]> Phrases = new()
@@ -96,8 +99,8 @@ public static class VoiceCommands
             return parsed == VoiceCommandKind.Confirm;
         string clean = Normalize(utterance.Replace("[unk]", " "));
         if (clean.Length == 0) return allowUnknown && utterance.Contains("[unk]", StringComparison.Ordinal);
+        if (Refuses(clean, item)) return false;
         var words = clean.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Any(NegativeOrHoldWords.Contains)) return false;
 
         var expected = ResponsesFor(item).Select(Normalize).ToHashSet(StringComparer.Ordinal);
         if (expected.Count == 1)
@@ -114,6 +117,58 @@ public static class VoiceCommands
         }
         return true;
     }
+
+    private static readonly string[] CommandWords = ["skip", "repeat", "undo", "restart", "again", "previous", "checklist"];
+
+    /// <summary>
+    /// Relaxed mode: whatever was said with the key held confirms the open item, except a command or a refusal.
+    /// Returns what to answer with, or null. When the cockpit already agrees the words do not matter; when it
+    /// does not, the answer still goes through the usual mismatch warning.
+    /// </summary>
+    public static string? RelaxedAnswer(string utterance, ChecklistItem item, bool cockpitAgrees, double seconds)
+    {
+        string said = utterance.Replace("[unk]", " ");
+        var parsed = Parse(said, item);
+        if (parsed is not (VoiceCommandKind.None or VoiceCommandKind.Confirm) || Refuses(said, item)) return null;
+        string? inside = AnswerInside(said, item);
+        if (parsed == VoiceCommandKind.None && inside is null &&
+            Normalize(said).Split(' ').Any(CommandWords.Contains)) return null;
+        // A cough or a half-pressed key is not an answer.
+        if (OnlyNoise(utterance) && seconds < 0.5) return null;
+        if (NumericReadbacks.Parse(item.Readback, said) is not null) return said.Trim();
+        if (cockpitAgrees) return "checked";
+        return parsed == VoiceCommandKind.Confirm ? said.Trim() : inside ?? "checked";
+    }
+
+    /// <summary>A refusal or "wait". The "no" of "landing no blue", or of a cut-off "takeoff no", belongs to the answer.</summary>
+    public static bool Refuses(string utterance, ChecklistItem item)
+    {
+        string rest = " " + Normalize(utterance.Replace("[unk]", " ")) + " ";
+        var fragments = new List<string>();
+        foreach (var phrase in AcceptedFor(item))
+        {
+            var words = Normalize(phrase).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (!words.Any(NegativeOrHoldWords.Contains)) continue;
+            for (int length = words.Length; length >= 2; length--)
+                for (int from = 0; from + length <= words.Length; from++)
+                    fragments.Add(string.Join(' ', words, from, length));
+        }
+        foreach (var fragment in fragments.OrderByDescending(f => f.Length))
+            rest = rest.Replace(" " + fragment + " ", " ");
+        return rest.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(NegativeOrHoldWords.Contains);
+    }
+
+    /// <summary>One of the item's answers is in there whole, whatever else was heard around it.</summary>
+    public static string? AnswerInside(string utterance, ChecklistItem item)
+    {
+        string said = " " + Normalize(utterance.Replace("[unk]", " ")) + " ";
+        return AcceptedFor(item).Select(Normalize).Where(p => p.Length > 0 && said.Contains(" " + p + " ", StringComparison.Ordinal))
+            .OrderByDescending(p => p.Length).FirstOrDefault();
+    }
+
+    /// <summary>Hesitation and noise: enough to confirm in the relaxed mode only when it lasted.</summary>
+    public static bool OnlyNoise(string utterance) =>
+        Normalize(utterance.Replace("[unk]", " ")).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => w is "uh" or "um");
 
     private static IEnumerable<string> ResponsesFor(ChecklistItem item) =>
         item.Options.Count > 0 ? item.Options.Select(option => option.Response) : [item.Response];
@@ -178,6 +233,35 @@ public static class VoiceCommands
         string said = Normalize(utterance);
         return said.Length == 0 ? null : profile?.Checklists.FirstOrDefault(c => NamesFor(c).Any(n => Normalize(n) == said));
     }
+
+    private static readonly HashSet<string> CallFillers = new(StringComparer.Ordinal)
+    {
+        "start", "request", "run", "read", "begin", "set", "the", "a", "of", "to", "okay", "uh", "um"
+    };
+
+    /// <summary>Relaxed mode: the checklist whose title is somewhere in the sentence ("set after start").
+    /// Without the word "checklist" only filler words may surround it, so "parking brake set" opens nothing.</summary>
+    public static ChecklistDefinition? TitleInside(string utterance, AircraftProfile? profile)
+    {
+        string said = " " + Normalize(utterance.Replace("[unk]", " ")) + " ";
+        bool asks = AsksForChecklist(utterance);
+        return profile?.Checklists
+            .Select(list => (list, title: Normalize(list.Title)))
+            .Where(x => said.Contains(" " + x.title + " ", StringComparison.Ordinal) && (asks ||
+                said.Replace(" " + x.title + " ", " ").Split(' ', StringSplitOptions.RemoveEmptyEntries).All(CallFillers.Contains)))
+            .OrderByDescending(x => x.title.Length).Select(x => x.list).FirstOrDefault();
+    }
+
+    /// <summary>Relaxed mode: "checklist" anywhere, or nothing but "start".</summary>
+    public static bool AsksForChecklist(string utterance)
+    {
+        var words = Normalize(utterance.Replace("[unk]", " ")).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.Contains("checklist") || words is ["start"];
+    }
+
+    /// <summary>The words the relaxed mode listens for between checklists.</summary>
+    public static IEnumerable<string> LooseStartPhrases(AircraftProfile? profile) =>
+        new[] { "start", "checklist" }.Concat(profile?.Checklists.Select(c => c.Title) ?? []);
 
     /// <summary>The checklists whose flow sentence this is. The whole utterance must be that sentence.</summary>
     public static IEnumerable<ChecklistDefinition> ParseFlow(string utterance, AircraftProfile? profile)

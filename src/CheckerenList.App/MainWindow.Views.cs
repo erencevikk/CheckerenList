@@ -1153,6 +1153,20 @@ public partial class MainWindow
         Row(L("Ses seviyesi", "Volume"), quickVolume);
         Row(L("Bas-konuş", "Push-to-talk"), Toggle(L("Bas-konuş (ATC/telsiz konuşması onay sayılmaz)", "Push-to-talk (recommended)"), Settings.PushToTalk, v => Settings.PushToTalk = v));
         KeyRow("ptt", L("Bas-konuş tuşu", "Push-to-talk key"));
+        Row(L("Ses onayı", "Voice confirmation"), Choice(
+        [
+            (nameof(VoiceStrictness.Relaxed), L("Rahat (varsayılan)", "Relaxed (default)")),
+            (nameof(VoiceStrictness.Normal), L("Normal", "Normal")),
+            (nameof(VoiceStrictness.Strict), L("Sıkı (yalnızca beklenen yanıt)", "Strict (expected answer only)"))
+        ], Settings.VoiceStrictness.ToString(), v => { Settings.VoiceStrictness = Enum.Parse<VoiceStrictness>(v); BuildSettings(); }));
+        targetPanel.Children.Add(Text(Settings.VoiceStrictness switch
+        {
+            VoiceStrictness.Relaxed => L("Bas-konuş basılıyken söylediğin her şey açık maddeyi onaylar; “no”, “negative”, “wait”, “hold” ve komutlar hariç. Checklist için “start” ya da adının bir kısmı yeter. Uçaktan okunan konum uymuyorsa yine uyarır. Bas-konuş kapalıysa Normal gibi davranır.",
+                "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal."),
+            VoiceStrictness.Normal => L("Aktif maddede komut, olumsuz söz veya ters konum söylenmediği sürece yanıtın onay sayılır.",
+                "During an active item your answer confirms it unless it is a command, a refusal or the opposite position."),
+            _ => L("Yalnızca beklenen yanıtlar kabul edilir.", "Only the expected answers are accepted.")
+        }, 12, true));
         KeyRow("confirm", L("Onayla tuşu", "Confirm key"));
         Row(L("Köşe bildirimi", "Corner notification"), Toggle(L("Sağ üstte bildirim göster (soru ve beklenen yanıt)", "Show at top right (question and expected answer)"), Settings.CornerNotice, v => Settings.CornerNotice = v));
         Row(L("Kokpit onay sesi", "Cockpit chime"), Toggle(L("Onayda ve checklist bitince hafif EFB sesi çal", "Play subtle EFB tone on confirm and completion"), Settings.CockpitChime, v => Settings.CockpitChime = v));
@@ -1405,15 +1419,15 @@ public partial class MainWindow
         Row("", Toggle(L("Bas-konuş (önerilen: ATC/telsiz konuşması onay sayılmaz)", "Push-to-talk (recommended)"), Settings.PushToTalk, v => Settings.PushToTalk = v));
         targetPanel.Children.Add(Text(L("Bas-konuş tuşu atanmışsa sim bağlıyken mikrofon açık tutulur, ama yalnız tuşa basılıyken dinlenir. Her modda “before start checklist” gibi bir ad söyleyerek o checklisti başlatabilirsin.",
             "With a key assigned the microphone is open while a sim is connected, but only heard while the key is held. In any mode, say a name such as “before start checklist” to start it."), 12, true));
-        Row("", Toggle(L("Sıkı ses doğrulaması (yalnızca birebir beklenen yanıtları kabul et)", "Strict voice verification (require exact expected phrasing)"), Settings.StrictVoiceConfirm, v => { Settings.StrictVoiceConfirm = v; BuildSettings(); }));
-        targetPanel.Children.Add(Text(L("Kapalıyken (varsayılan) aktif maddede kontrol komutu veya olumsuz söz söylenmediği sürece yanıtın onay sayılır; uçak telemetrisi varsa switch konumu yine kontrol edilir.",
-            "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available."), 12, true));
         settingsActiveVoiceModel = voice.LoadedModel;
         string modelDetails = settingsActiveVoiceModel.Length > 0
             ? Path.GetFileName(Path.TrimEndingDirectorySeparator(settingsActiveVoiceModel)) + " · " +
-                (Settings.StrictVoiceConfirm
-                    ? L("Sıkı sözlük doğrulaması etkin", "Strict vocabulary verification")
-                    : L("Esnek ses onayı etkin", "Flexible voice confirmation active"))
+                Settings.VoiceStrictness switch
+                {
+                    VoiceStrictness.Strict => L("Sıkı sözlük doğrulaması etkin", "Strict vocabulary verification"),
+                    VoiceStrictness.Normal => L("Esnek ses onayı etkin", "Flexible voice confirmation active"),
+                    _ => L("Rahat ses onayı etkin", "Relaxed voice confirmation active")
+                }
             : L("Ses modeli yüklenmedi", "Speech model not loaded");
         Row(L("Etkin ses modeli", "Active speech model"), Text(modelDetails, 12, true));
         Row(L("Ses modeli klasörü (Vosk)", "Speech model folder (Vosk)"), PathRow(voice.ModelFolder() ?? L("Kurulu değil. Model klasörünü seç veya şuraya koy: ", "Not installed. Put a model in: ") + AppPaths.Models, () =>

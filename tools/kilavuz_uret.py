@@ -52,7 +52,7 @@ EN = {
     "checklist_caption": "Fenix example data. The current challenge and available responses are above the Confirm button. The app version is in the footer.",
     "tip": "<b>Take a demo flight.</b> Under <b>Example data</b>, open <b>fenix-yer-akisi</b> and select <b>Start</b>. You can also pick a checklist from the left column.",
     "flight": "Using it in flight",
-    "flight_intro": "Answer with the cockpit position you see. If speech recognition misses it, verify the item and say <b>checked</b> for pilot confirmation.",
+    "flight_intro": "Check the cockpit, then answer. By default (<b>Relaxed</b>), anything you say while holding push-to-talk confirms the item, except a refusal or a command. <b>Settings → Voice confirmation</b> offers Normal and Strict.",
     "mini_caption": "Mini HUD · Current item, expected next checklist and quick controls. The checkmark confirms the item or accepts a ready offer.",
     "settings_caption": "Mini HUD settings and offline practice (shown in the Turkish interface).",
     "options": [
@@ -75,7 +75,7 @@ TR = {
     "checklist_caption": "Fenix örnek verisi (İngilizce arayüz). Geçerli madde ve yanıtlar Onayla düğmesinin üstünde, sürüm bilgisi alt çubuktadır.",
     "tip": "<b>Örnek uçuşu dene.</b> <b>Örnek veri</b> sekmesinde <b>fenix-yer-akisi</b> senaryosunu seç ve başlat. Sol sütundan bir checklist de açabilirsin.",
     "flight": "Uçuşta kullanım",
-    "flight_intro": "Kokpitte gördüğün konumu söyle. Tanıma zorlanırsa maddeyi kontrol edip pilot onayı için <b>checked</b> de.",
+    "flight_intro": "Kokpiti kontrol et, sonra cevap ver. Varsayılan <b>Rahat</b> modda bas-konuş basılıyken ret veya komut dışında söylediğin her şey maddeyi onaylar. <b>Ayarlar → Ses onayı</b> altında Normal ve Sıkı da var.",
     "mini_caption": "Mini HUD · Geçerli madde, sıradaki liste ve hızlı kontroller. Onay işareti maddeyi onaylar veya hazır checklisti başlatır.",
     "settings_caption": "Mini HUD görünümü, onay kaynağı ve simülatörsüz prova ayarları.",
     "options": [

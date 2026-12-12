@@ -28,7 +28,9 @@ public sealed class AppSettings
     public string VoiceModelFolder { get; set; } = "";
     /// <summary>When off the microphone listens whenever the copilot is silent.</summary>
     public bool PushToTalk { get; set; } = true;
-    /// <summary>When false (default), clear non-negative speech during an active item confirms it; when true, exact expected phrasing is required.</summary>
+    /// <summary>How much the spoken words have to match; relaxed unless the pilot chose another.</summary>
+    public VoiceStrictness VoiceStrictness { get; set; } = VoiceStrictness.Relaxed;
+    /// <summary>Up to 0.6.25; true becomes <see cref="VoiceStrictness.Strict"/> when the settings are read.</summary>
     public bool StrictVoiceConfirm { get; set; }
     /// <summary>Action name -> keyboard key ("Ctrl+Alt+K").</summary>
     public Dictionary<string, string> Bindings { get; set; } = [];
@@ -139,6 +141,12 @@ public sealed class SettingsStore : ITrustStore
                 Current.InitialSetupPending = true;
             RecoverNulls(Current, new AppSettings(), "");
             Current.Language = I18n.Normalize(Current.Language);
+            if (!Enum.IsDefined(Current.VoiceStrictness)) Current.VoiceStrictness = VoiceStrictness.Relaxed;
+            if (Current.StrictVoiceConfirm)
+            {
+                Current.VoiceStrictness = VoiceStrictness.Strict;
+                Current.StrictVoiceConfirm = false;
+            }
             if (!Enum.IsDefined(Current.Intercom)) Current.Intercom = IntercomEffect.Headset;
             if (!Enum.IsDefined(Current.AtcListen)) Current.AtcListen = AtcListenMode.AutoResume;
             if (!Enum.IsDefined(Current.MiniHudMode)) Current.MiniHudMode = MiniHudMode.Smart;

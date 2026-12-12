@@ -1,5 +1,10 @@
 # Uyumluluk ve test matrisi
 
+## 12.12.2026 · v0.6.26
+
+- 233/233 Release testi geçti. Tuş bırakma, paket modeli ve Eren'in `a_landing_no_blue.wav` kaydıyla sınandı: son kelime bitmeden 0,25 sn önce bırakılınca ek dinleme varken cümle tam, yokken `landing no [unk]` çözüldü.
+- Rahat modun onay ve liste açma kuralları metin düzeyinde sınandı. Fiziksel mikrofon, fiziksel bas-konuş ve canlı simülatör **sınanmadı**.
+
 ## 09.12.2026 · v0.6.25
 
 - 227/227 Release testi geçti. Her iki ATC bekletme modunda uygulamanın bas-konuş girişinin beklemeyi kaldırdığı, tanınmayan girdinin maddeyi ilerletmediği ve elle bekletmenin korunduğu oturum testinde sınandı.

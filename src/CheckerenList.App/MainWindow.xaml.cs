@@ -293,7 +293,8 @@ public partial class MainWindow : Window
         bool pushed = Settings.PushToTalk && PushDown();
         // With the key held the copilot has been told to be quiet, so a short pause for the echo is enough.
         // An open microphone waits longer, which includes the output device latency.
-        bool talking = speech.SilentFor < (pushed ? 350 : 900);
+        // With push-to-talk the longer wait must not apply on release either: it dropped short answers.
+        bool talking = speech.SilentFor < (Settings.PushToTalk ? 350 : 900);
         voice.SuppressedBySpeech = talking || radio || VoiceBlockedByAtc;
         return !voice.SuppressedBySpeech && (!Settings.PushToTalk || pushed);
     }
@@ -379,6 +380,7 @@ public partial class MainWindow : Window
             var grammar = VoiceCommands.Vocabulary(item, session.Profile,
                 Settings.PushToTalk ? session.FlowsNow : null, voice.UsesContextualDecoys);
             if (Settings.PushToTalk) grammar = grammar.Concat(session.TimingVoicePhrases).Append(timingPreviewPhrase).Where(phrase => phrase.Length > 0).Distinct();
+            if (RelaxedVoice && item is null) grammar = grammar.Concat(VoiceCommands.LooseStartPhrases(session.Profile)).Distinct();
             voice.SetVocabulary(grammar, item);
         }
     }
@@ -404,6 +406,7 @@ public partial class MainWindow : Window
         if (timingVoicePreview is { } preview) { preview(new RecognizedSpeech(text, "", Math.Min(confidence, 0.79))); return; }
         if (closed || session.RadioPttHeld || RadioDown() || VoiceBlockedByAtc || (!Settings.PushToTalk && Settings.Mode != CopilotMode.Voice)) return;
         if (about != VoiceContext()) return;
+        if (TryStartLoosely(result)) return;
         if (TryApplyChecklistCorrection(result)) return;
         if (TryApplyFlexibleVoiceConfirm(result, fromUnsure: true)) return;
         bool unknown = text.Contains("[unk]");
@@ -442,16 +445,53 @@ public partial class MainWindow : Window
         return true;
     }
 
+    private bool RelaxedVoice => Settings.PushToTalk && Settings.VoiceStrictness == VoiceStrictness.Relaxed;
+
+    /// <summary>Relaxed mode: "start", "after start" or anything with "checklist" opens a list.</summary>
+    private bool TryStartLoosely(RecognizedSpeech result)
+    {
+        if (!RelaxedVoice || !result.ClearForFlow || result.Context != VoiceContext() ||
+            VoiceCommands.Parse(result.Text, session.Engine.Current?.Item) is not (VoiceCommandKind.None or VoiceCommandKind.Start))
+            return false;
+        bool idle = !session.Engine.Active;
+        var list = session.StartLoosely(result.Text);
+        if (list is null && !(idle && VoiceCommands.AsksForChecklist(result.Text))) return false;
+        unsureUntil = default;
+        miniVoiceFeedback = default;
+        if (list is null)
+        {
+            heard = $"{L("Duyulan", "Heard")}: “{result.Text}” — {L("öyle bir checklist yok, sırada bekleyen de yok", "no such checklist, and none is waiting")}";
+            unsureUntil = DateTimeOffset.UtcNow.AddSeconds(8);
+        }
+        else heard = $"{L("Duyulan", "Heard")}: “{result.Text}” → {list.Title}";
+        Log.Flight(FormattableString.Invariant($"voice loose start: {LogValue(result.Text)} -> {list?.Id ?? "none"} {result.Confidence:0.00}"));
+        rendering = true;
+        return true;
+    }
+
     private bool TryApplyFlexibleVoiceConfirm(RecognizedSpeech result, bool fromUnsure)
     {
-        if (Settings.StrictVoiceConfirm || session.Engine.State != RunState.Running || session.Engine.Current?.Item is not { } item)
-            return false;
+        if (Settings.VoiceStrictness == VoiceStrictness.Strict || session.Engine.State != RunState.Running ||
+            session.Engine.Current?.Item is not { } item) return false;
         if (result.Context != VoiceContext()) return false;
-        if (fromUnsure && (Settings.PushToTalk || result.Confidence < 0.45 || result.Text.Contains("[unk]", StringComparison.Ordinal)))
-            return false;
-        if (!VoiceCommands.IsFlexibleConfirm(result.Text, item)) return false;
 
-        string answer = VoiceCommands.Parse(result.Text, item) == VoiceCommandKind.Confirm ? result.Text : "checked";
+        string answer;
+        if (RelaxedVoice)
+        {
+            if (VoiceCommands.RelaxedAnswer(result.Text, item, session.Engine.LastCheck.State == CheckState.Met, result.Seconds)
+                is not { } relaxed) return false;
+            answer = relaxed;
+        }
+        else
+        {
+            string? inside = VoiceCommands.AnswerInside(result.Text, item);
+            // With push-to-talk an unsure phrase counts only when a whole answer is in it.
+            if (fromUnsure && (result.Confidence < 0.45 || (Settings.PushToTalk
+                    ? inside is null
+                    : result.Text.Contains("[unk]", StringComparison.Ordinal)))) return false;
+            if (!VoiceCommands.IsFlexibleConfirm(result.Text, item)) return false;
+            answer = VoiceCommands.Parse(result.Text, item) == VoiceCommandKind.Confirm ? result.Text : inside ?? "checked";
+        }
         unsureUntil = default;
         miniVoiceFeedback = default;
         heard = item.Options.Count == 0 && !string.IsNullOrWhiteSpace(item.Response)
@@ -513,13 +553,17 @@ public partial class MainWindow : Window
             rendering = true;
             return;
         }
+        if (TryStartLoosely(result)) return;
         if (TryApplyChecklistCorrection(result)) return;
         var command = VoiceCommands.Parse(text, session.Engine.Current?.Item);
         if (command == VoiceCommandKind.None && about == VoiceContext() && TryApplyFlexibleVoiceConfirm(result, fromUnsure: false)) return;
         if (command == VoiceCommandKind.None && about == VoiceContext()) ShowMiniVoiceFeedback(text, about);
         heard = $"{L("Duyulan", "Heard")}: “{text}”" + (command == VoiceCommandKind.None ? " — " + L("komut değil", "not a command") : "");
         // Starting over loses the progress, so it asks for the same certainty as opening a checklist.
-        if ((command is VoiceCommandKind.Start or VoiceCommandKind.Restart) && !result.ClearForFlow)
+        // The relaxed thresholds do not reach the commands that lose progress or pass over an item.
+        if ((command == VoiceCommandKind.Start && !result.ClearForFlow) ||
+            (command == VoiceCommandKind.Restart && result.Confidence < VoiceInput.FlowConfidence) ||
+            (command is VoiceCommandKind.Skip or VoiceCommandKind.Undo && result.Confidence < VoiceInput.MinimumConfidence))
         {
             heard += " — " + L("emin olamadım, tekrar söyle", "not sure, say it again");
             rendering = true;

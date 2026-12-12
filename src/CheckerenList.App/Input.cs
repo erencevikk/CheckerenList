@@ -11,16 +11,20 @@ namespace CheckerenList.App;
 
 public sealed record RecognizedSpeech(string Text, string Context, double Confidence)
 {
-    public bool ClearForFlow => Confidence >= VoiceInput.FlowConfidence;
-    internal bool IsClear => Confidence >= VoiceInput.MinimumConfidence && !Text.Contains("[unk]") &&
-        !string.IsNullOrWhiteSpace(Text);
+    /// <summary>Relaxed mode with push-to-talk: less certainty is enough.</summary>
+    public bool Relaxed { get; init; }
+    /// <summary>How long the recognised sounds lasted, unknown ones included.</summary>
+    public double Seconds { get; init; }
+    internal double Minimum => Relaxed ? VoiceInput.RelaxedMinimumConfidence : VoiceInput.MinimumConfidence;
+    public bool ClearForFlow => Confidence >= (Relaxed ? VoiceInput.RelaxedFlowConfidence : VoiceInput.FlowConfidence);
+    internal bool IsClear => Confidence >= Minimum && !Text.Contains("[unk]") && !string.IsNullOrWhiteSpace(Text);
 
     internal string? CorrectedChecklistAnswer(ChecklistItem? item)
     {
         if (Text.Contains("[unk]")) return null;
         var corrected = VoiceCommands.CorrectedAnswer(Text, item);
         // The shipped NAV clip repeatedly returns "now" at 0.53–0.57.
-        double minimum = corrected == "nav" && VoiceCommands.Normalize(Text) == "now" ? 0.50 : VoiceInput.MinimumConfidence;
+        double minimum = corrected == "nav" && VoiceCommands.Normalize(Text) == "now" ? Math.Min(0.50, Minimum) : Minimum;
         return Confidence >= minimum ? corrected : null;
     }
 }
@@ -45,7 +49,10 @@ public sealed class VoiceInput : IDisposable
     private string variantGrammar = "";
     private readonly MemoryStream phraseAudio = new();
     private bool phraseTooLong;
+    private int tail;
     private const int MaxPhraseBytes = 16_000 * 2 * 15;
+    /// <summary>0.3 s of audio kept after push-to-talk is released.</summary>
+    internal const int TailBytes = 16_000 * 2 * 3 / 10;
     private string grammar = "", loadedModel = "", openDevice = "";
     private bool wasOpen;
     private long retryAfter;
@@ -217,6 +224,8 @@ public sealed class VoiceInput : IDisposable
         lock (sync)
         {
             if (model is null || clock() < grammarRetryAfter) return;
+            // A phrase still being heard keeps its recogniser.
+            if (wasOpen && settings().PushToTalk) return;
             // Vosk silently drops unknown tokens from a grammar. Filter entire phrases before that can happen.
             var primary = SayablePhrases(phrases, KnowsWord).Append("[unk]").ToArray();
             string next = JsonSerializer.Serialize(primary);
@@ -287,6 +296,7 @@ public sealed class VoiceInput : IDisposable
             {
                 if (!wasOpen) phraseContext = Context;
                 wasOpen = true;
+                tail = 0;
                 bool ptt = settings().PushToTalk;
                 if ((ptt || variantGrammar.Length > 0) && !phraseTooLong)
                 {
@@ -304,13 +314,14 @@ public sealed class VoiceInput : IDisposable
                 }
                 else phraseContext ??= Context;
             }
-            else if (wasOpen)
+            else if (wasOpen && !HoldForTail(buffer, count))
             {
                 // Releasing push-to-talk ends the phrase. If the copilot started talking, drop it instead.
                 wasOpen = false;
                 if (settings().PushToTalk)
                 {
-                    if (!SuppressedBySpeech && phraseAudio.Length > 0)
+                    // Speech that starts after the release does not spoil what was already heard.
+                    if ((!SuppressedBySpeech || tail > 0) && phraseAudio.Length > 0)
                     {
                         var primary = DecodeWhole(recognizer, phraseAudio.GetBuffer(), checked((int)phraseAudio.Length), phraseContext ?? Context);
                         result = FinishPhraseFromPrimary(primary);
@@ -329,11 +340,26 @@ public sealed class VoiceInput : IDisposable
                     else ClearPhraseAudio();
                 }
                 phraseContext = null;
+                tail = 0;
             }
         }
         if (result is null || string.IsNullOrWhiteSpace(result.Text)) return;
+        result = result with
+        {
+            Relaxed = settings() is { PushToTalk: true, VoiceStrictness: VoiceStrictness.Relaxed }
+        };
         if (result.IsClear) Heard?.Invoke(result);
         else Unsure?.Invoke(result);
+    }
+
+    /// <summary>The last word is usually still on its way when the key comes up, so keep listening a little.</summary>
+    private bool HoldForTail(byte[] buffer, int count)
+    {
+        if (!settings().PushToTalk || SuppressedBySpeech || phraseTooLong || tail >= TailBytes ||
+            phraseAudio.Length == 0 || phraseAudio.Length + count > MaxPhraseBytes) return false;
+        phraseAudio.Write(buffer, 0, count);
+        tail += count;
+        return true;
     }
 
     internal static RecognizedSpeech PreferVariant(RecognizedSpeech primary, ChecklistItem? item, Func<RecognizedSpeech> secondPass)
@@ -381,7 +407,8 @@ public sealed class VoiceInput : IDisposable
         var rest = Decode(rec.FinalResult(), context);
         if (string.IsNullOrWhiteSpace(rest.Text)) return first;
         if (string.IsNullOrWhiteSpace(first.Text)) return rest;
-        return new RecognizedSpeech(first.Text + " " + rest.Text, context, (first.Confidence + rest.Confidence) / 2.0);
+        return new RecognizedSpeech(first.Text + " " + rest.Text, context, (first.Confidence + rest.Confidence) / 2.0)
+        { Seconds = first.Seconds + rest.Seconds };
     }
 
     private void ClearPhraseAudio()
@@ -398,21 +425,25 @@ public sealed class VoiceInput : IDisposable
 
     /// <summary>Measured with synthetic voices: correct answers 0.77 and up, a mumble taken for "up" 0.44.</summary>
     internal const double MinimumConfidence = 0.6;
+    internal const double RelaxedMinimumConfidence = 0.4, RelaxedFlowConfidence = 0.6;
     /// <summary>Opening a checklist by a flow sentence asks for more certainty than answering an item.</summary>
     public const double FlowConfidence = 0.8;
     internal static RecognizedSpeech Decode(string json, string context)
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        double confidence = 0;
+        double confidence = 0, seconds = 0;
         if (root.TryGetProperty("result", out var words) && words.GetArrayLength() > 0)
         {
+            seconds = words.EnumerateArray().Sum(w => w.TryGetProperty("start", out var start) &&
+                w.TryGetProperty("end", out var end) ? end.GetDouble() - start.GetDouble() : 0);
             int wordCount = words.GetArrayLength();
             confidence = wordCount >= 3
                 ? words.EnumerateArray().Average(w => w.GetProperty("conf").GetDouble())
                 : words.EnumerateArray().Min(w => w.GetProperty("conf").GetDouble());
         }
-        return new(root.TryGetProperty("text", out var text) ? text.GetString() ?? "" : "", context, confidence);
+        return new(root.TryGetProperty("text", out var text) ? text.GetString() ?? "" : "", context, confidence)
+        { Seconds = seconds };
     }
 
     public void Stop()
@@ -433,6 +464,7 @@ public sealed class VoiceInput : IDisposable
         Level = 0;
         wasOpen = false;
         phraseContext = null;
+        tail = 0;
         ClearPhraseAudio();
         recognizer?.Reset();
     }

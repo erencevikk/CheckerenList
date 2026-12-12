@@ -576,7 +576,6 @@
   "Stopped": "Zatrzymano",
   "Stopped: its moment has passed.": "Zatrzymano: minął odpowiedni moment.",
   "Strict vocabulary verification": "Ścisła weryfikacja słownictwa",
-  "Strict voice verification (require exact expected phrasing)": "Ścisła weryfikacja głosowa (wymagaj dokładnej oczekiwanej frazy)",
   "TOTAL FLIGHTS": "WSZYSTKIE LOTY",
   "TOUCHDOWN VS": "VS PRZYZIEMIENIA",
   "Take-off": "Start",
@@ -665,7 +664,6 @@
   "Watch for cockpit control changes": "Obserwuj zmiany przełączników w kokpicie",
   "Welcome to CheckerenList, Captain! ✈": "Witaj w CheckerenList, Kapitanie! ✈",
   "When ATC speaks": "Gdy mówi ATC",
-  "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available.": "Gdy wyłączone (domyślnie), wyraźna nieprzecząca wypowiedź podczas aktywnej pozycji potwierdza ją; telemetria nadal sprawdza przełączniki, jeśli jest dostępna.",
   "When there are multiple conditions": "Gdy jest wiele warunków",
   "Window": "Okno",
   "Window behaviour": "Zachowanie okna",
@@ -787,5 +785,15 @@
   "📱 Mobile Checklist ●": "📱 Mobilna Checklist ●",
   "🔴 Recording… Speak the phrase clearly, then press Space / Stop.": "🔴 Nagrywanie… Wypowiedz wyraźnie frazę, potem naciśnij Spację / Zatrzymaj.",
   "🛬 Landing & checklist report": "🛬 Raport lądowania i checklistu",
-  "🛬 Landing · ": "🛬 Lądowanie · "
+  "🛬 Landing · ": "🛬 Lądowanie · ",
+  "Voice confirmation": "Potwierdzanie głosem",
+  "Relaxed (default)": "Luźne (domyślne)",
+  "Strict (expected answer only)": "Ścisłe (tylko oczekiwana odpowiedź)",
+  "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal.": "Przy wciśniętym przycisku nadawania wszystko, co powiesz, potwierdza otwarty punkt, poza „no”, „negative”, „wait”, „hold” i komendami. „start” lub część nazwy otwiera listę. Niezgodna pozycja w kokpicie nadal wywołuje ostrzeżenie. Bez przycisku działa jak Normalne.",
+  "During an active item your answer confirms it unless it is a command, a refusal or the opposite position.": "Przy aktywnym punkcie odpowiedź go potwierdza, chyba że to komenda, odmowa lub pozycja przeciwna.",
+  "Only the expected answers are accepted.": "Przyjmowane są tylko oczekiwane odpowiedzi.",
+  "Relaxed voice confirmation active": "Aktywne luźne potwierdzanie głosem",
+  "no such checklist, and none is waiting": "nie ma takiej listy i żadna nie czeka",
+  "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "Luźne potwierdzanie głosem jest teraz domyślne: przy wciśniętym przycisku wszystko poza odmową i komendą potwierdza punkt, a „start” lub część nazwy otwiera listę. W ustawieniach są też Normalne i Ścisłe.",
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "Po puszczeniu przycisku nasłuch trwa jeszcze 0,3 s, krótkie odpowiedzi nie giną, a „landing no blue” nie jest już brane za odmowę."
 }

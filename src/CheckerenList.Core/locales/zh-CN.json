@@ -576,7 +576,6 @@
   "Stopped": "已停止",
   "Stopped: its moment has passed.": "已停止：已过适用时机。",
   "Strict vocabulary verification": "严格词库校验已开启",
-  "Strict voice verification (require exact expected phrasing)": "严格语音校验（必须完全匹配预期短语）",
   "TOTAL FLIGHTS": "总航班数",
   "TOUCHDOWN VS": "接地垂直速度",
   "Take-off": "起飞",
@@ -665,7 +664,6 @@
   "Watch for cockpit control changes": "监测驾驶舱操纵变化",
   "Welcome to CheckerenList, Captain! ✈": "欢迎使用 CheckerenList，机长！✈",
   "When ATC speaks": "当 ATC 通话时",
-  "When off (default), clear non-negative speech during an active item confirms it; aircraft telemetry still verifies switches when available.": "关闭时（默认），活动项目期间清晰的非否定语音即可确认；如有飞机遥测仍会核对开关位置。",
   "When there are multiple conditions": "存在多个条件时",
   "Window": "窗口",
   "Window behaviour": "窗口行为",
@@ -787,5 +785,15 @@
   "📱 Mobile Checklist ●": "📱 移动 Checklist ●",
   "🔴 Recording… Speak the phrase clearly, then press Space / Stop.": "🔴 录音中… 请清晰朗读短语，完成后按空格 / 停止。",
   "🛬 Landing & checklist report": "🛬 着陆与 Checklist 报告",
-  "🛬 Landing · ": "🛬 着陆 · "
+  "🛬 Landing · ": "🛬 着陆 · ",
+  "Voice confirmation": "语音确认",
+  "Relaxed (default)": "宽松（默认）",
+  "Strict (expected answer only)": "严格（仅接受预期回答）",
+  "With push-to-talk held, anything you say confirms the open item, except “no”, “negative”, “wait”, “hold” and commands. “start” or part of the name opens a checklist. A cockpit position that does not match still warns. Without push-to-talk it behaves like Normal.": "按住通话键时，除“no”“negative”“wait”“hold”和指令外，你说的任何话都会确认当前项目。说“start”或名称的一部分即可打开检查单。驾驶舱位置不符时仍会提醒。不使用通话键时与“普通”相同。",
+  "During an active item your answer confirms it unless it is a command, a refusal or the opposite position.": "项目进行中，除非是指令、拒绝或相反位置，你的回答即视为确认。",
+  "Only the expected answers are accepted.": "仅接受预期的回答。",
+  "Relaxed voice confirmation active": "宽松语音确认已启用",
+  "no such checklist, and none is waiting": "没有这个检查单，也没有等待中的检查单",
+  "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "宽松语音确认成为新的默认设置：按住通话键时，除拒绝和指令外的任何话都会确认项目，说“start”或名称的一部分即可打开检查单。设置中还有“普通”和“严格”。",
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "松开通话键后继续聆听 0.3 秒，简短回答不再丢失，“landing no blue”也不再被当作拒绝。"
 }
