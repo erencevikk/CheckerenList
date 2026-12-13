@@ -795,5 +795,7 @@
   "Relaxed voice confirmation active": "Confirmación por voz relajada activa",
   "no such checklist, and none is waiting": "no existe esa lista y ninguna está en espera",
   "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "La confirmación por voz relajada es la nueva opción predeterminada: con pulsar para hablar, todo salvo una negativa o un comando confirma el punto, y «start» o parte del nombre abre una lista. En Ajustes están Normal y Estricta.",
-  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "Se sigue escuchando 0,3 s tras soltar el botón, ya no se pierden las respuestas cortas y «landing no blue» ya no se toma como negativa."
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "Se sigue escuchando 0,3 s tras soltar el botón, ya no se pierden las respuestas cortas y «landing no blue» ya no se toma como negativa.",
+  "New aircraft: Embraer Phenom 300E (FSReborn) with 12 checklists. Not yet tried in the aircraft; only standard simulator values are read and you confirm the other items.": "Nuevo avión: Embraer Phenom 300E (FSReborn) con 12 listas de comprobación. Aún no se ha probado en el avión; solo se leen los valores estándar del simulador y tú confirmas los demás puntos.",
+  "The last checklist lines that used the Windows voice are now read in Eren's voice.": "Las últimas frases de checklist que usaban la voz de Windows ahora se leen con la voz de Eren."
 }

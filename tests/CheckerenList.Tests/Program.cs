@@ -67,7 +67,58 @@ var epoch = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 Test("all shipped profiles load", () =>
 {
     Check(load.Errors.Count == 0, string.Join(" | ", load.Errors));
-    Check(load.Profiles.Count == 13, "expected 13 approved profiles (A32X + A330 + B737 + PMDG 777 + iniBuilds A350 + generic), got " + load.Profiles.Count);
+    Check(load.Profiles.Count == 14, "expected 14 approved profiles (A32X + A330 + B737 + PMDG 777 + iniBuilds A350 + Phenom 300E + generic), got " + load.Profiles.Count);
+});
+
+Test("Phenom 300E is recognised and its lists open through a whole flight", () =>
+{
+    var none = new Dictionary<string, string>();
+    foreach (var (title, path) in new[] { ("Some livery", @"SimObjects\Airplanes\fsreborn-fsr300e\aircraft.cfg"), ("FSReborn Phenom 300E", "") })
+        Check(ProfileMatcher.Match(load.Profiles, SimKind.Msfs2024, new(title, path), none).Profile?.Id == "fsreborn-phenom-300e", "not matched: " + title);
+
+    // The sample flight, with the Airbus readings renamed to the standard ones this profile reads.
+    var script = ReplayScript.Load(Path.Combine(root, "samples", "fenix-tam-ucus.json"));
+    var names = new Dictionary<string, string>
+    {
+        ["a32x.parkBrake"] = Sig.ParkBrake, ["a32x.beacon"] = Sig.Beacon, ["a32x.flaps"] = Sig.FlapsHandle,
+        ["a32x.gearLever"] = Sig.GearHandle, ["a32x.landingL"] = Sig.Strobe,
+    };
+    void Rename(Dictionary<string, double> values)
+    {
+        foreach (var (from, to) in names)
+            if (values.Remove(from, out double value)) values[to] = value;
+    }
+    Rename(script.Initial);
+    foreach (var step in script.Steps)
+    {
+        Rename(step.Set);
+        step.Ramp = step.Ramp.Select(n => names.GetValueOrDefault(n, n)).ToList();
+    }
+    script.Aircraft = new() { Title = "FSReborn Phenom 300E", Path = @"SimObjects\Airplanes\fsreborn-fsr300e\aircraft.cfg" };
+
+    var time = epoch;
+    var source = new ReplaySource(script, () => time);
+    var (session, _, _, history) = NewSession();
+    var started = new List<(string Id, int At)>();
+    ChecklistDefinition? running = null;
+    int openSince = 0, index = -1;
+    for (int second = 0; second <= 2400; second++, time = time.AddSeconds(1))
+    {
+        session.Tick(source.PollAsync(default).Result, time);
+        var engine = session.Engine;
+        if (second % 5 == 0 && history.Any(h => h.Item == "beacon_off") && !started.Any(x => x.Id == "secure"))
+            session.FlowByVoice("last passenger left");
+        if (engine.Active && !ReferenceEquals(engine.Checklist, running)) { running = engine.Checklist; started.Add((running!.Id, second)); }
+        if (engine.Index != index) { index = engine.Index; openSince = second; }
+        if (engine.Current is { } current && second % 2 == 0)
+        {
+            if (!current.Readable) session.Command(VoiceCommandKind.Confirm, true, time, "checked");
+            else if (second - openSince > 12) session.Command(VoiceCommandKind.Skip, false, time);
+        }
+    }
+    var wanted = new[] { "before_start", "after_start", "taxi", "before_takeoff", "after_takeoff", "descent", "approach", "landing", "after_landing", "shutdown", "secure" };
+    // Whatever comes after "secure" belongs to the next leg.
+    Check(started.Select(x => x.Id).Take(wanted.Length).SequenceEqual(wanted), "opened: " + string.Join(", ", started.Select(x => x.Id + "@" + x.At)));
 });
 
 Test("no shipped mapping claims live verification", () =>
@@ -4831,8 +4882,7 @@ Test("PMDG 777 and iniBuilds A350 ECL prompts use observed visibility and comple
     Check(allLines.All(l => l.FileName != "sys.ecl_wrong_page.wav"), "retired ECL recording still requested");
     var recDir = Path.Combine(root, "recordings");
     var missingWavs = allLines.Where(l => !File.Exists(Path.Combine(recDir, l.FileName))).Select(l => l.FileName).ToList();
-    string[] usesSpeechSynthesis = ["a_full.wav", "a_radar_on_pws_auto.wav", "q_yellow_electric_pump.wav"];
-    Check(missingWavs.All(usesSpeechSynthesis.Contains), "unexpected missing WAV recordings: " + string.Join(", ", missingWavs));
+    Check(missingWavs.Count == 0, "missing WAV recordings: " + string.Join(", ", missingWavs));
 });
 
 Test("PMDG 1-click EnableDataBroadcast backup/write, orphan WASM filtering, and 777 preflight trigger timing", () =>

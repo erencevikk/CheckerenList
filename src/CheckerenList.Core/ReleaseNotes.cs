@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 27),
+        [
+            ("Yeni uçak: Embraer Phenom 300E (FSReborn), 12 checklist. Uçakta henüz denenmedi; yalnız standart simülatör değerleri okunur, kalan maddeleri sen onaylarsın.",
+             "New aircraft: Embraer Phenom 300E (FSReborn) with 12 checklists. Not yet tried in the aircraft; only standard simulator values are read and you confirm the other items."),
+            ("Windows sesiyle okunan son checklist cümleleri de artık Eren'in sesiyle okunuyor.",
+             "The last checklist lines that used the Windows voice are now read in Eren's voice.")
+        ]),
         new(new AppVersion(0, 6, 26),
         [
             ("Yeni varsayılan Rahat ses onayı: bas-konuş basılıyken ret veya komut dışında söylediğin her şey maddeyi onaylar; \"start\" ya da adın bir kısmı checklist açar. Ayarlar'da Normal ve Sıkı duruyor.",

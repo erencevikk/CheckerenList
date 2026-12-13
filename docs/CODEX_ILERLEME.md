@@ -1,5 +1,12 @@
 # CheckerenList Codex ilerlemesi
 
+## 13.12.2026 · v0.6.27
+
+- Yeni profil `profiles/phenom-300e.json` (FSReborn Embraer Phenom 300E): 12 liste, 52 madde. Cümleler özgün; aşama sırası FSReborn kılavuzunun (v1.08) normal prosedürleriyle karşılaştırıldı, metin kopyalanmadı. Yalnız standart değerler okunuyor (park freni, beacon, strobe, takım, flap, motorlar).
+- Eren'in 9 yeni ses kaydı `recordings/` klasörüne eklendi (toplam 232). Kayıtsız kalan checklist cümlesi ya da sistem anonsu yok; test artık bunu istisnasız denetliyor.
+- README'deki "özel profil düzenleyicisi ile yeni uçak eklenir" yanlışı düzeltildi: düzenleyici yalnız zamanlamayı değiştirir.
+- 234 otomatik test geçti. Phenom profili örnek uçuş verisiyle sınandı, uçakta denenmedi.
+
 ## 12.12.2026 · v0.6.26
 
 - 12.12 uçuş günlüğünde 50 sesli denemenin 12'si işlemedi: `landing no blue` yanındaki fazladan söz "no" yüzünden ret sayılıyordu (4), checklist adı tam duyulmuyordu (4), tekil tanıma hataları (4).

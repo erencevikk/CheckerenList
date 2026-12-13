@@ -1,5 +1,10 @@
 # Uyumluluk ve test matrisi
 
+## 13.12.2026 · v0.6.27
+
+- Embraer Phenom 300E (FSReborn, MSFS): yalnız otomatik testle sınandı (tanıma ve listelerin sırayla açılması, örnek uçuş verisi). Canlı simülatörde **doğrulanmadı**; sinyal eşlemeleri standart değişkenlerdir.
+- Yeni ses kayıtları kulakla ayrıca denetlenmedi.
+
 ## 12.12.2026 · v0.6.26
 
 - 233/233 Release testi geçti. Tuş bırakma, paket modeli ve Eren'in `a_landing_no_blue.wav` kaydıyla sınandı: son kelime bitmeden 0,25 sn önce bırakılınca ek dinleme varken cümle tam, yokken `landing no [unk]` çözüldü.

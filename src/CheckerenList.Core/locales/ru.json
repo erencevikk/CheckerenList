@@ -795,5 +795,7 @@
   "Relaxed voice confirmation active": "Включено свободное голосовое подтверждение",
   "no such checklist, and none is waiting": "такого чек-листа нет, и ни один не ожидает",
   "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "Свободное голосовое подтверждение теперь по умолчанию: при удерживаемой кнопке всё, кроме отказа и команды, подтверждает пункт, а «start» или часть названия открывает чек-лист. В настройках есть «Обычное» и «Строгое».",
-  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "После отпускания кнопки прослушивание длится ещё 0,3 с, короткие ответы больше не теряются, а «landing no blue» не считается отказом."
+  "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "После отпускания кнопки прослушивание длится ещё 0,3 с, короткие ответы больше не теряются, а «landing no blue» не считается отказом.",
+  "New aircraft: Embraer Phenom 300E (FSReborn) with 12 checklists. Not yet tried in the aircraft; only standard simulator values are read and you confirm the other items.": "Новый самолёт: Embraer Phenom 300E (FSReborn), 12 чек-листов. В самолёте ещё не проверялся; читаются только стандартные значения симулятора, остальные пункты подтверждаете вы.",
+  "The last checklist lines that used the Windows voice are now read in Eren's voice.": "Последние фразы чек-листов, звучавшие голосом Windows, теперь произносятся голосом Эрена."
 }

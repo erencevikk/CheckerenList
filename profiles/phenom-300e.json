@@ -1,0 +1,1050 @@
+{
+  "schema": 1,
+  "id": "fsreborn-phenom-300e",
+  "version": "0.1",
+  "name": "Embraer Phenom 300E (FSReborn)",
+  "developer": "FSReborn",
+  "variant": "Phenom 300E",
+  "source": "CheckerenList için özgün yazılmış kısa akış. Embraer ya da FSReborn checklisti kopyalanmadı; aşama sırası FSReborn kullanım kılavuzunun (v1.08) normal prosedürleriyle karşılaştırıldı. Yalnız uçuş simülasyonu içindir.",
+  "license": "MIT (CheckerenList içeriği)",
+  "notes": "Uçakta henüz denenmedi. Yalnız standart simülatör değerleri okunur (park freni, beacon, strobe, takım kolu, flap kolu, motorlar); diğer maddeleri pilot onaylar.",
+  "match": [
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "pathContains": [
+        "fsr300e",
+        "phenom300",
+        "phenom 300",
+        "phenom-300"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 90
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "titleContains": [
+        "Phenom 300",
+        "Phenom300"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 80
+    },
+    {
+      "sims": [
+        "msfs2020",
+        "msfs2024"
+      ],
+      "icao": [
+        "E55P"
+      ],
+      "exclude": [
+        "FSLTL"
+      ],
+      "score": 40
+    }
+  ],
+  "signals": {},
+  "checklists": [
+    {
+      "id": "cockpit_preparation",
+      "title": "Cockpit preparation",
+      "titleTr": "Kokpit hazırlığı",
+      "audioId": "list_cockpit_preparation",
+      "trigger": {
+        "holdSeconds": 420,
+        "autoStart": true,
+        "phases": [
+          "Parked"
+        ],
+        "expiresOn": [
+          "Taxi",
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "requires": {
+          "all": [
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "batteries",
+          "challenge": "Batteries?",
+          "response": "On",
+          "challengeAudio": "q_batteries",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ]
+        },
+        {
+          "id": "fuel_quantity",
+          "challenge": "Fuel quantity?",
+          "response": "Checked",
+          "challengeAudio": "q_fuel_quantity",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ],
+          "readback": "FuelQuantity"
+        },
+        {
+          "id": "oxygen",
+          "challenge": "Oxygen?",
+          "response": "Checked",
+          "challengeAudio": "q_oxygen",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "emergency_lights",
+          "challenge": "Emergency lights?",
+          "response": "Armed",
+          "challengeAudio": "q_emergency_lights",
+          "responseAudio": "a_armed",
+          "accept": [
+            "armed"
+          ]
+        },
+        {
+          "id": "gear_pins",
+          "challenge": "Gear pins and covers?",
+          "response": "Removed",
+          "challengeAudio": "q_gear_pins_and_covers",
+          "responseAudio": "a_removed",
+          "accept": [
+            "removed"
+          ]
+        },
+        {
+          "id": "park_brake",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "verify": {
+            "signal": "std.parkBrake",
+            "op": "eq",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "before_start",
+      "title": "Before start",
+      "titleTr": "Motor çalıştırma öncesi",
+      "audioId": "list_before_start",
+      "trigger": {
+        "holdSeconds": 2,
+        "autoStart": true,
+        "phases": [
+          "Parked",
+          "Pushback",
+          "EngineStart"
+        ],
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "onChange": true,
+        "when": {
+          "signal": "std.beacon",
+          "op": "eq",
+          "value": 1
+        }
+      },
+      "items": [
+        {
+          "id": "doors",
+          "challenge": "All doors and windows?",
+          "response": "Closed and locked",
+          "challengeAudio": "q_all_doors_and_windows",
+          "responseAudio": "a_closed_and_locked",
+          "accept": [
+            "closed and locked",
+            "closed"
+          ]
+        },
+        {
+          "id": "signs",
+          "challenge": "Passenger signs?",
+          "response": "On",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ]
+        },
+        {
+          "id": "thrust_idle",
+          "challenge": "Thrust levers?",
+          "response": "Idle",
+          "challengeAudio": "q_thrust_levers",
+          "responseAudio": "a_idle",
+          "accept": [
+            "idle"
+          ]
+        },
+        {
+          "id": "park_brake_start",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "verify": {
+            "signal": "std.parkBrake",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "beacon",
+          "challenge": "Beacon?",
+          "response": "On",
+          "challengeAudio": "q_beacon",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ],
+          "verify": {
+            "signal": "std.beacon",
+            "op": "eq",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "after_start",
+      "title": "After start",
+      "titleTr": "Motor çalıştırma sonrası",
+      "audioId": "list_after_start",
+      "trigger": {
+        "holdSeconds": 20,
+        "autoStart": true,
+        "phases": [
+          "EngineStart",
+          "Pushback",
+          "Taxi"
+        ],
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "requires": {
+          "all": [
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 1
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "generators",
+          "challenge": "Generators?",
+          "response": "On",
+          "challengeAudio": "q_generators",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ]
+        },
+        {
+          "id": "anti_ice",
+          "challenge": "Anti ice?",
+          "response": "Checked",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "takeoff_speeds",
+          "challenge": "Takeoff speeds?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_speeds",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set"
+          ],
+          "readback": "TakeoffSpeeds"
+        },
+        {
+          "id": "altimeters",
+          "challenge": "Altimeters?",
+          "response": "Checked",
+          "challengeAudio": "q_altimeters",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set",
+            "cross checked"
+          ],
+          "readback": "Altimeters"
+        },
+        {
+          "id": "flight_controls",
+          "challenge": "Flight controls?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_controls",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "trim",
+          "challenge": "Trim?",
+          "response": "Set",
+          "challengeAudio": "q_trim",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ]
+        },
+        {
+          "id": "takeoff_flaps",
+          "challenge": "Takeoff flaps?",
+          "response": "Set",
+          "challengeAudio": "q_flaps_takeoff",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "guard": {
+            "all": [
+              {
+                "signal": "std.flapsHandle",
+                "op": "ge",
+                "value": 1
+              },
+              {
+                "signal": "std.flapsHandle",
+                "op": "le",
+                "value": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi",
+      "titleTr": "Taksi",
+      "audioId": "list_taxi",
+      "trigger": {
+        "holdSeconds": 30,
+        "autoStart": true,
+        "phases": [
+          "Taxi"
+        ],
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "readFirst": [
+          "after_start"
+        ]
+      },
+      "items": [
+        {
+          "id": "brakes",
+          "challenge": "Brakes?",
+          "response": "Checked",
+          "challengeAudio": "q_brakes",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "instruments",
+          "challenge": "Flight instruments?",
+          "response": "Checked",
+          "challengeAudio": "q_flight_instruments",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "briefing",
+          "challenge": "Taxi and takeoff briefing?",
+          "response": "Completed",
+          "challengeAudio": "q_taxi_and_takeoff_briefing",
+          "responseAudio": "a_completed",
+          "accept": [
+            "completed",
+            "complete"
+          ]
+        },
+        {
+          "id": "cabin",
+          "challenge": "Cabin?",
+          "response": "Ready",
+          "challengeAudio": "q_cabin",
+          "responseAudio": "a_ready",
+          "accept": [
+            "ready"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "before_takeoff",
+      "title": "Before takeoff",
+      "titleTr": "Kalkış öncesi",
+      "audioId": "list_before_takeoff",
+      "trigger": {
+        "holdSeconds": 2,
+        "autoStart": true,
+        "phases": [
+          "Taxi"
+        ],
+        "expiresOn": [
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "readFirst": [
+          "taxi"
+        ],
+        "onChange": true,
+        "when": {
+          "signal": "std.strobe",
+          "op": "eq",
+          "value": 1
+        }
+      },
+      "items": [
+        {
+          "id": "takeoff_config",
+          "challenge": "Takeoff config?",
+          "response": "Checked",
+          "challengeAudio": "q_takeoff_config",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "yaw_damper_off",
+          "challenge": "Yaw damper?",
+          "response": "Off",
+          "challengeAudio": "q_yaw_damper",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "transponder",
+          "challenge": "Transponder?",
+          "response": "Set",
+          "challengeAudio": "q_transponder",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after_takeoff",
+      "title": "After takeoff",
+      "titleTr": "Kalkış sonrası",
+      "audioId": "list_after_takeoff",
+      "trigger": {
+        "holdSeconds": 5,
+        "autoStart": true,
+        "phases": [
+          "Climb",
+          "Cruise"
+        ],
+        "expiresOn": [
+          "Descent",
+          "Approach",
+          "Landing",
+          "AfterLanding"
+        ],
+        "rearmOnGoAround": true,
+        "when": {
+          "all": [
+            {
+              "signal": "std.gearHandle",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "signal": "std.flapsHandle",
+              "op": "lt",
+              "value": 0.5
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "gear_up",
+          "challenge": "Landing gear?",
+          "response": "Up",
+          "challengeAudio": "q_gear",
+          "responseAudio": "a_up",
+          "accept": [
+            "up"
+          ],
+          "verify": {
+            "signal": "std.gearHandle",
+            "op": "eq",
+            "value": 0
+          }
+        },
+        {
+          "id": "flaps_up",
+          "challenge": "Flaps?",
+          "response": "Up",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_up",
+          "accept": [
+            "up"
+          ],
+          "verify": {
+            "signal": "std.flapsHandle",
+            "op": "lt",
+            "value": 0.5
+          }
+        },
+        {
+          "id": "yaw_damper_on",
+          "challenge": "Yaw damper?",
+          "response": "On",
+          "challengeAudio": "q_yaw_damper",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ]
+        },
+        {
+          "id": "thrust_climb",
+          "challenge": "Thrust levers?",
+          "response": "Climb",
+          "challengeAudio": "q_thrust_levers",
+          "responseAudio": "a_climb",
+          "accept": [
+            "climb"
+          ]
+        },
+        {
+          "id": "altimeters_climb",
+          "challenge": "Altimeters?",
+          "response": "Checked",
+          "challengeAudio": "q_altimeters",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set",
+            "standard"
+          ],
+          "readback": "Altimeters"
+        }
+      ]
+    },
+    {
+      "id": "descent",
+      "title": "Descent",
+      "titleTr": "Alçalma",
+      "audioId": "list_descent",
+      "trigger": {
+        "holdSeconds": 10,
+        "autoStart": true,
+        "phases": [
+          "Descent"
+        ],
+        "expiresOn": [
+          "Landing",
+          "AfterLanding"
+        ]
+      },
+      "items": [
+        {
+          "id": "pressurization",
+          "challenge": "Pressurization?",
+          "response": "Checked",
+          "challengeAudio": "q_pressurization",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set"
+          ],
+          "readback": "LandingAltitude"
+        },
+        {
+          "id": "landing_data",
+          "challenge": "Landing data?",
+          "response": "Checked",
+          "challengeAudio": "q_landing_data",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set"
+          ],
+          "readback": "LandingData"
+        },
+        {
+          "id": "anti_ice_descent",
+          "challenge": "Anti ice?",
+          "response": "Checked",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked"
+          ]
+        },
+        {
+          "id": "approach_briefing",
+          "challenge": "Approach briefing?",
+          "response": "Completed",
+          "challengeAudio": "q_approach_briefing",
+          "responseAudio": "a_completed",
+          "accept": [
+            "completed",
+            "complete"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "title": "Approach",
+      "titleTr": "Yaklaşma",
+      "audioId": "list_approach",
+      "trigger": {
+        "holdSeconds": 5,
+        "autoStart": true,
+        "phases": [
+          "Descent",
+          "Approach"
+        ],
+        "expiresOn": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "readFirst": [
+          "descent"
+        ],
+        "rearmOnGoAround": true,
+        "when": {
+          "signal": "agl",
+          "op": "lt",
+          "value": 10000
+        }
+      },
+      "items": [
+        {
+          "id": "signs_approach",
+          "challenge": "Passenger signs?",
+          "response": "On",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_on",
+          "accept": [
+            "on"
+          ]
+        },
+        {
+          "id": "crossfeed",
+          "challenge": "Crossfeed?",
+          "response": "Off",
+          "challengeAudio": "q_crossfeed",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "altimeters_approach",
+          "challenge": "Altimeters?",
+          "response": "Checked",
+          "challengeAudio": "q_altimeters",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set",
+            "cross checked"
+          ],
+          "readback": "Altimeters"
+        },
+        {
+          "id": "minimum",
+          "challenge": "Minimum?",
+          "response": "Checked",
+          "challengeAudio": "q_minimum",
+          "responseAudio": "a_checked",
+          "accept": [
+            "checked",
+            "set"
+          ],
+          "readback": "Minimums"
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "Landing",
+      "titleTr": "İniş",
+      "audioId": "list_landing",
+      "trigger": {
+        "holdSeconds": 2,
+        "autoStart": true,
+        "phases": [
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "expiresOn": [
+          "AfterLanding"
+        ],
+        "rearmOnGoAround": true,
+        "onChange": true,
+        "when": {
+          "signal": "std.gearHandle",
+          "op": "eq",
+          "value": 1
+        }
+      },
+      "items": [
+        {
+          "id": "yaw_damper_landing",
+          "challenge": "Yaw damper?",
+          "response": "Off",
+          "challengeAudio": "q_yaw_damper",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "gear_down",
+          "challenge": "Landing gear?",
+          "response": "Down",
+          "challengeAudio": "q_gear",
+          "responseAudio": "a_down",
+          "accept": [
+            "down"
+          ],
+          "verify": {
+            "signal": "std.gearHandle",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "landing_flaps",
+          "challenge": "Landing flaps?",
+          "response": "Set",
+          "challengeAudio": "q_flaps_landing",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "guard": {
+            "signal": "std.flapsHandle",
+            "op": "ge",
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "after_landing",
+      "title": "After landing",
+      "titleTr": "İniş sonrası",
+      "audioId": "list_after_landing",
+      "trigger": {
+        "holdSeconds": 0,
+        "autoStart": true,
+        "phases": [
+          "Landing",
+          "AfterLanding"
+        ],
+        "expiresOn": [
+          "Takeoff"
+        ],
+        "waitForRunwayExit": true,
+        "afterTouchdownSeconds": 90
+      },
+      "items": [
+        {
+          "id": "flaps_after",
+          "challenge": "Flaps?",
+          "response": "Up",
+          "challengeAudio": "q_flaps",
+          "responseAudio": "a_up",
+          "accept": [
+            "up"
+          ],
+          "verify": {
+            "signal": "std.flapsHandle",
+            "op": "lt",
+            "value": 0.5
+          }
+        },
+        {
+          "id": "radar_off",
+          "challenge": "Weather radar?",
+          "response": "Off",
+          "challengeAudio": "q_weather_radar",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "transponder_after",
+          "challenge": "Transponder?",
+          "response": "Standby",
+          "challengeAudio": "q_transponder",
+          "responseAudio": "a_standby",
+          "accept": [
+            "standby",
+            "stand by"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shutdown",
+      "title": "Shutdown",
+      "titleTr": "Kapatma",
+      "audioId": "list_shutdown",
+      "trigger": {
+        "holdSeconds": 8,
+        "autoStart": true,
+        "phases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "expiresOn": [
+          "Taxi",
+          "Takeoff",
+          "Climb",
+          "Cruise",
+          "Descent",
+          "Approach",
+          "Landing"
+        ],
+        "afterFlightOnly": true,
+        "when": {
+          "all": [
+            {
+              "signal": "eng1Running",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "signal": "eng2Running",
+              "op": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "id": "park_brake_shutdown",
+          "challenge": "Parking brake?",
+          "response": "Set",
+          "challengeAudio": "q_parking_brake",
+          "responseAudio": "a_set",
+          "accept": [
+            "set"
+          ],
+          "verify": {
+            "signal": "std.parkBrake",
+            "op": "eq",
+            "value": 1
+          }
+        },
+        {
+          "id": "engines_off",
+          "challenge": "Engines?",
+          "response": "Off",
+          "challengeAudio": "q_engines",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "all": [
+              {
+                "signal": "eng1Running",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "signal": "eng2Running",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "anti_ice_off",
+          "challenge": "Anti ice?",
+          "response": "Off",
+          "challengeAudio": "q_anti_ice",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "signs_off",
+          "challenge": "Passenger signs?",
+          "response": "Off",
+          "challengeAudio": "q_passenger_signs",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "beacon_off",
+          "challenge": "Beacon?",
+          "response": "Off",
+          "challengeAudio": "q_beacon",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ],
+          "verify": {
+            "signal": "std.beacon",
+            "op": "eq",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "secure",
+      "title": "Secure",
+      "titleTr": "Uçağı bırakma",
+      "audioId": "list_secure",
+      "trigger": {
+        "holdSeconds": 999,
+        "autoStart": true,
+        "phases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "afterChecklist": "shutdown",
+        "afterCompleted": true,
+        "flowPhrases": [
+          "last passenger left"
+        ],
+        "flowPhases": [
+          "AfterLanding",
+          "Parked"
+        ],
+        "flowAfterFlight": true
+      },
+      "items": [
+        {
+          "id": "oxygen_off",
+          "challenge": "Oxygen?",
+          "response": "Off",
+          "challengeAudio": "q_oxygen",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "emergency_lights_off",
+          "challenge": "Emergency lights?",
+          "response": "Off",
+          "challengeAudio": "q_emergency_lights",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        },
+        {
+          "id": "batteries_off",
+          "challenge": "Batteries?",
+          "response": "Off",
+          "challengeAudio": "q_batteries",
+          "responseAudio": "a_off",
+          "accept": [
+            "off"
+          ]
+        }
+      ]
+    }
+  ]
+}
