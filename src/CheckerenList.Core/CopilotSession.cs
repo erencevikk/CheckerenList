@@ -59,6 +59,8 @@ public sealed class CopilotSession
     private readonly List<ChecklistDefinition> offers = [];
     private readonly HashSet<ChecklistDefinition> reminders = [];
     private ChecklistDefinition? announcedOffer;
+    private Task<SpeechPlayback>? readyPlayback;
+    private bool closingCut;
     /// <summary>Reported by a flow sentence while another checklist was being read: it starts right after.</summary>
     private enum CueSource { Manual, VoiceFlow, VoiceTiming, VoiceName }
     private readonly Dictionary<ChecklistDefinition, CueSource> cued = [];
@@ -302,20 +304,30 @@ public sealed class CopilotSession
             {
                 offers.Remove(list);
                 offers.Add(list);
-                Note($"waiting {list.Id}" + (AutoStarts(list) ? " (reads itself later)" : " (ready, pilot starts it)"), list);
+                Note($"waiting {list.Id}" + (AutoStarts(list)
+                    ? $" (reads itself later) [{WhyWaiting(now)}]" : " (ready, pilot starts it)"), list);
                 Offered?.Invoke(list);
             }
         }
 
         Engine.Tick(snapshot, now);
         if (Engine.State == RunState.Completed && Engine.Checklist is { } done) Scheduler.MarkCompleted(done.Id);
-        if (RadioBusy || Engine.Active || snapshot.Paused) idleSince = null;
+        // ATC talking holds the start back at that moment (below) but does not restart the quiet stretch: on a busy
+        // frequency it would never be over.
+        if (RadioPttHeld || Engine.Active || snapshot.Paused) idleSince = null;
         else idleSince ??= now;
+        if (Engine.Active) closingCut = false;
+        else if (closingCut && !RadioBusy && !snapshot.Paused)
+        {
+            closingCut = false;
+            Note("checklist complete cut by the radio; said again");
+            Engine.SayClosingAgain();
+        }
         // A checklist that had to wait its turn is read by itself only if its moment still stands and, unless the
         // pilot reported its flow as done, after a quiet stretch at least as long as its own waiting time.
         // A "ready" the pilot has not taken up must not hold back the ones behind it that read themselves.
         if (!RadioPttHeld && !Engine.Active && snapshot.Usable(now) && now >= askUntil &&
-            offers.FirstOrDefault(list => ShouldAutoReadOffer(list) && (!AtcAudioActive || IsVoiceCue(list)) &&
+            offers.FirstOrDefault(list => ShouldAutoReadOffer(list) && (!AtcTalking || IsVoiceCue(list)) &&
                 (cued.GetValueOrDefault(list) == CueSource.VoiceName ||
                     list.Trigger?.WaitForRunwayExit != true || snapshot.Read(Sig.OnRunway, now) != 1)) is { } queued)
         {
@@ -339,7 +351,7 @@ public sealed class CopilotSession
         if (!ObserveAutomaticTiming && !RadioBusy && !Engine.Active && !snapshot.Paused && Offer is { } waiting && !ReferenceEquals(waiting, announcedOffer))
         {
             announcedOffer = waiting;
-            speaker.Say(CopilotEngine.Phrases.Ready(waiting));
+            readyPlayback = speaker.SayTracked(CopilotEngine.Phrases.Ready(waiting));
         }
     }
 
@@ -591,7 +603,56 @@ public sealed class CopilotSession
     private bool resumeAfterAtc;
     private bool suppressAtcHold;
     public bool AtcHoldSuppressed => suppressAtcHold && Engine.Active;
-    private bool RadioBusy => RadioPttHeld || AtcAudioActive;
+    private bool? atcHeard;
+    /// <summary>
+    /// ATC is talking now. <see cref="AtcAudioActive"/> also covers the longer wait for the pilot's reply, which only
+    /// an open checklist has to sit out.
+    /// </summary>
+    private bool AtcTalking => AtcAudioActive && (atcHeard ?? true);
+    private bool RadioBusy => RadioPttHeld || AtcTalking;
+
+    private string WhyWaiting(DateTimeOffset now) =>
+        RadioPttHeld ? "radio PTT" : AtcTalking ? "ATC talking" : Engine.Active ? "checklist open"
+        : now < askUntil ? "aircraft just connected" : "an earlier one is waiting";
+
+    /// <summary>Stops the copilot for a radio call and remembers the short lines that have to be said again.</summary>
+    private void SilenceForRadio()
+    {
+        if (readyPlayback is { IsCompleted: false })
+        {
+            readyPlayback = null;
+            announcedOffer = null;
+            Note("ready cut by the radio; it is said again");
+        }
+        if (Engine.ClosingPlaying) closingCut = true;
+        speaker.Stop();
+    }
+
+    /// <summary>Set before <see cref="SetAtcAudio"/> on every tick.</summary>
+    public void SetAtcTalking(bool talking, bool autoResume = true)
+    {
+        bool startedAgain = talking && atcHeard == false;
+        atcHeard = talking;
+        // A checklist read in a gap of the reply window is held like any other when ATC speaks again.
+        if (startedAgain && AtcAudioActive) HoldForAtc(autoResume);
+    }
+
+    private void HoldForAtc(bool autoResume)
+    {
+        if (AtcHoldSuppressed)
+        {
+            HeldByAtc = false;
+            return;
+        }
+        if (Engine.State == RunState.Running)
+        {
+            Engine.Hold();
+            HeldByAtc = !RadioPttHeld;
+            resumeAfterAtc = autoResume;
+            Note("held by incoming ATC audio");
+        }
+        else SilenceForRadio();
+    }
 
     public void SetRadioPtt(bool held)
     {
@@ -601,7 +662,7 @@ public sealed class CopilotSession
         // Transmitting on the radio expects a reply from ATC, so any prior ATC auto-resume is cancelled in favour of manual resume.
         HeldByAtc = false;
         if (Engine.State == RunState.Running) Engine.Hold();
-        else speaker.Stop();
+        else SilenceForRadio();
     }
 
     public void PressChecklistPtt()
@@ -620,22 +681,7 @@ public sealed class CopilotSession
         AtcAudioActive = active;
         if (active)
         {
-            if (AtcHoldSuppressed)
-            {
-                HeldByAtc = false;
-                return;
-            }
-            if (Engine.State == RunState.Running)
-            {
-                Engine.Hold();
-                HeldByAtc = !RadioPttHeld;
-                resumeAfterAtc = autoResume;
-                Note("held by incoming ATC audio");
-            }
-            else
-            {
-                speaker.Stop();
-            }
+            HoldForAtc(autoResume);
             return;
         }
         if (autoResume && resumeAfterAtc && HeldByAtc && !RadioPttHeld && Engine.State == RunState.Holding)
@@ -791,7 +837,7 @@ public sealed class CopilotSession
 
     public void DismissOffer() { if (Offer is { } list) Drop(list); }
     private void Drop(ChecklistDefinition list) { offers.Remove(list); cued.Remove(list); reminders.Remove(list); }
-    public void ClearOffers() { offers.Clear(); cued.Clear(); reminders.Clear(); announcedOffer = null; }
+    public void ClearOffers() { offers.Clear(); cued.Clear(); reminders.Clear(); announcedOffer = null; closingCut = false; }
 
     /// <summary>The pilot picked a profile; remembered for this aircraft.</summary>
     public void Choose(AircraftProfile profile)

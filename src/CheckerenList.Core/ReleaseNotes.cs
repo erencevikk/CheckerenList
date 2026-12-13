@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 28),
+        [
+            ("10.000 ft anonsu artık ATC'yi beklemez; geçiş anında söylenir, yarıda kesilirse tekrar edilir.",
+             "The 10,000 ft call no longer waits for ATC; it is said at the crossing, and repeated if it is cut off."),
+            ("ATC yüzünden kesilen \"checklist ready\" ve \"checklist complete\" boşlukta tekrar söylenir; sırasını bekleyen checklist 8 sn sessizlikte açılır.",
+             "A “checklist ready” or “checklist complete” cut off by the radio is said again, and a waiting checklist opens after 8 s of ATC silence.")
+        ]),
         new(new AppVersion(0, 6, 27),
         [
             ("Yeni uçak: Embraer Phenom 300E (FSReborn), 12 checklist. Uçakta henüz denenmedi; yalnız standart simülatör değerleri okunur, kalan maddeleri sen onaylarsın.",

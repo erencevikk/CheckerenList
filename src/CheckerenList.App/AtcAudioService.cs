@@ -20,6 +20,7 @@ public sealed class AtcAudioService : IDisposable
     public bool Active => gate.Active;
     public string ActiveClient => gate.ActiveSource;
     public float LastPeak => gate.LastPeak;
+    public bool HeardWithin(TimeSpan quiet) => gate.HeardWithin(quiet, DateTimeOffset.UtcNow);
 
     public AtcAudioService(Func<AppSettings> settings)
     {

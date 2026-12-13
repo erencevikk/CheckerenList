@@ -1,5 +1,12 @@
 # CheckerenList Codex ilerlemesi
 
+## 14.12.2026 · v0.6.28
+
+- 12.12 uçuşunda alçalışta 10.000 ft anonsu duyulmadı. Günlükte geçiş kaydı vardı, ses yoktu; en olası neden ATC beklemesinin (yanıt payı 40 sn) anonsun 35 saniyelik ömrünü aşması. ATC sesi günlüğe yazılmadığı için kanıtlanmadı.
+- Anons artık ATC'yi beklemiyor. Açık checklist, süren konuşma, basılı PTT veya kullanılamayan telemetri varsa 3 dakikaya kadar erteleniyor; yarıda kesilirse tekrar ediliyor; sonuç ve neden günlüğe yazılıyor.
+- Telsizin kestiği `checklist ready` ve `checklist complete` tekrar söyleniyor. Sırasını bekleyen checklist için 40 sn yerine 8 sn ATC sessizliği yetiyor; o sırada ATC yeniden konuşursa checklist duruyor. Açıkken ATC ile duran checklistin 40 sn sonra sürmesi değişmedi.
+- 237 otomatik test geçti. Uçuşta, canlı ATC istemcisiyle sınanmadı.
+
 ## 13.12.2026 · v0.6.27
 
 - Yeni profil `profiles/phenom-300e.json` (FSReborn Embraer Phenom 300E): 12 liste, 52 madde. Cümleler özgün; aşama sırası FSReborn kılavuzunun (v1.08) normal prosedürleriyle karşılaştırıldı, metin kopyalanmadı. Yalnız standart değerler okunuyor (park freni, beacon, strobe, takım, flap, motorlar).

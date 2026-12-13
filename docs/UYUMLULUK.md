@@ -1,5 +1,10 @@
 # Uyumluluk ve test matrisi
 
+## 14.12.2026 · v0.6.28
+
+- 237/237 Release testi geçti: 10.000 ft anonsunun ertelenmesi, ATC ile kesilen `checklist complete` ve yanıt payında yeniden başlayan ATC konuşması sahte konuşmacıyla sınandı.
+- Canlı simülatör, IVAO/VATSIM istemcisi ve fiziksel telsiz PTT ile **sınanmadı**. Telsiz PTT tuşu uygulamaya atanmamışsa, kendiliğinden açılan bir checklist pilotun telsiz yanıtının üstüne gelebilir.
+
 ## 13.12.2026 · v0.6.27
 
 - Embraer Phenom 300E (FSReborn, MSFS): yalnız otomatik testle sınandı (tanıma ve listelerin sırayla açılması, örnek uçuş verisi). Canlı simülatörde **doğrulanmadı**; sinyal eşlemeleri standart değişkenlerdir.

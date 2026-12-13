@@ -63,6 +63,14 @@ public sealed class AtcAudioGate(float threshold = 0.015f, double hangoverSecond
 {
     private static readonly TimeSpan ReplyWindow = TimeSpan.FromSeconds(40);
     private DateTimeOffset? lastAboveUtc;
+    private long heardTicks; // last audible sample; read from the UI thread
+
+    /// <summary>
+    /// ATC was actually audible within the last <paramref name="quiet"/>. Unlike <see cref="Active"/> this ignores
+    /// the window that waits for the pilot's reply.
+    /// </summary>
+    public bool HeardWithin(TimeSpan quiet, DateTimeOffset nowUtc) =>
+        Interlocked.Read(ref heardTicks) is var ticks && ticks != 0 && nowUtc.UtcTicks - ticks < quiet.Ticks;
     public float Threshold { get; } = Math.Clamp(threshold, 0.002f, 0.5f);
     public TimeSpan Hangover { get; } = TimeSpan.FromSeconds(Math.Clamp(hangoverSeconds, 0.3, 10.0));
     public bool Active { get; private set; }
@@ -75,6 +83,7 @@ public sealed class AtcAudioGate(float threshold = 0.015f, double hangoverSecond
         if (LastPeak >= Threshold)
         {
             lastAboveUtc = nowUtc;
+            Interlocked.Exchange(ref heardTicks, nowUtc.UtcTicks);
             Active = true;
             if (!string.IsNullOrWhiteSpace(sourceName)) ActiveSource = sourceName;
             return true;
@@ -94,5 +103,6 @@ public sealed class AtcAudioGate(float threshold = 0.015f, double hangoverSecond
         ActiveSource = "";
         LastPeak = 0f;
         lastAboveUtc = null;
+        Interlocked.Exchange(ref heardTicks, 0);
     }
 }

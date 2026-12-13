@@ -672,13 +672,31 @@ public sealed class CopilotEngine(ISpeaker speaker, Verifier verifier)
         ReopenedCompletion = false;
         Index = items.Count;
         bool cleanCompletion = !items.Any(i => i.Status is ItemStatus.Skipped or ItemStatus.ReadAloud);
-        speaker.Say(items.Any(i => i.Status == ItemStatus.Skipped) ? Phrases.CompleteSkipped
+        SayClosing(items.Any(i => i.Status == ItemStatus.Skipped) ? Phrases.CompleteSkipped
             : items.Any(i => i.Status == ItemStatus.ReadAloud) ? Phrases.ReadComplete
             : Phrases.Complete(Checklist!));
         EclIncompleteAtFinish = cleanCompletion && Checklist is { } doneList && ShouldRemindEclAtFinish(doneList, now);
         if (EclIncompleteAtFinish)
             speaker.Say(Phrases.EclComplete);
         Notify();
+    }
+
+    private SpeechLine? closing;
+    private Task<SpeechPlayback>? closingPlayback;
+
+    /// <summary>The "checklist complete" line is still queued or being said.</summary>
+    public bool ClosingPlaying => closingPlayback is { IsCompleted: false };
+
+    private void SayClosing(SpeechLine line)
+    {
+        closing = line;
+        closingPlayback = speaker.SayTracked(line);
+    }
+
+    /// <summary>Says the closing line again after a radio call cut it off.</summary>
+    public void SayClosingAgain()
+    {
+        if (closing is { } line) SayClosing(line);
     }
 
     private void Record(ItemRun run, string status, DateTimeOffset now) =>

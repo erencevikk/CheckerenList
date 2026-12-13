@@ -131,6 +131,7 @@ public partial class MainWindow
         // 1. Incoming ATC audio auto-hold / auto-resume
         bool atcActive = Settings.AtcListen != AtcListenMode.Off && atcAudio?.Active == true;
         bool autoResume = Settings.AtcListen == AtcListenMode.AutoResume;
+        session.SetAtcTalking(Settings.AtcListen != AtcListenMode.Off && atcAudio?.HeardWithin(AtcQuiet) == true, autoResume);
         if (atcActive != session.AtcAudioActive)
         {
             session.SetAtcAudio(atcActive, autoResume);
@@ -188,33 +189,62 @@ public partial class MainWindow
 
     private readonly TenThousandFlow tenThousandFlow = new();
     private DateTimeOffset tenThousandUntil;
-    private bool tenThousandPending;
+    private readonly PendingAdvisory tenThousandAdvisory = new();
 
     private string? ExtensionStatusNote(DateTimeOffset now) =>
         journalWriteFailed ? JournalWriteWarning : now < autoTurnaroundUntil ? autoTurnaroundNotice
             : now < tenThousandUntil ? L("10.000 ft akışı", "Ten thousand flow") : null;
 
+    /// <summary>Silence after which ATC counts as finished for anything but an open checklist.</summary>
+    private static readonly TimeSpan AtcQuiet = TimeSpan.FromSeconds(8);
+    private Task<SpeechPlayback>? tenThousandSpeech;
+
     private void TickTenThousandFlow(DateTimeOffset now)
     {
         var crossing = tenThousandFlow.Observe(latest, now);
-        if (Settings.ObserveAutomaticTiming || !Settings.TenThousandFlowEnabled || !latest.Usable(now) || latest.SimRate != 1 ||
-            latest.Read(Sig.OnGround, now) is not <= 0.5)
+        if (Settings.ObserveAutomaticTiming || !Settings.TenThousandFlowEnabled || latest.Read(Sig.OnGround, now) is > 0.5)
         {
-            tenThousandPending = false;
+            if (tenThousandAdvisory.Pending) Log.Flight("ten thousand flow: cancelled (on ground or switched off)");
+            tenThousandAdvisory.Cancel();
+            tenThousandSpeech = null;
             tenThousandUntil = default;
             return;
         }
         if (crossing != TenThousandCrossing.None)
         {
             tenThousandUntil = now.AddSeconds(35);
-            tenThousandPending = true;
+            tenThousandAdvisory.Arm(now);
             Log.Flight($"ten thousand flow: {crossing}");
             rendering = true;
         }
-        if (!tenThousandPending || now >= tenThousandUntil || session.Engine.Active || speech.Busy ||
-            session.RadioPttHeld || session.AtcAudioActive || PushDown()) return;
-        tenThousandPending = false;
-        speech.Say(TenThousandFlow.Announcement);
+        if (tenThousandSpeech is { IsCompleted: true } said)
+        {
+            tenThousandSpeech = null;
+            if (said.Result == SpeechPlayback.Interrupted)
+            {
+                Log.Flight("ten thousand flow: cut off; it is said again");
+                tenThousandAdvisory.Arm(now);
+            }
+        }
+        if (!tenThousandAdvisory.Pending) return;
+        // It does not wait for the frequency: the crossing is now, ATC talking or not.
+        string? blocker =
+            !latest.Usable(now) || latest.SimRate != 1 || latest.Read(Sig.OnGround, now) is not <= 0.5 ? "no usable telemetry"
+            : session.Engine.Active ? "checklist open"
+            : speech.Busy ? "copilot speaking"
+            : session.RadioPttHeld || PushDown() ? "push to talk held"
+            : null;
+        switch (tenThousandAdvisory.Tick(now, blocker))
+        {
+            case AdvisoryStep.Say:
+                Log.Flight("ten thousand flow: announced" +
+                    (tenThousandAdvisory.LastBlocker is { Length: > 0 } held ? $" after waiting ({held})" : ""));
+                tenThousandSpeech = speech.SayTracked(TenThousandFlow.Announcement);
+                break;
+            case AdvisoryStep.Expired:
+                Log.Flight($"ten thousand flow: not announced, gave up ({tenThousandAdvisory.LastBlocker})");
+                break;
+        }
     }
 
     private string? CurrentGroundAirportIcao()

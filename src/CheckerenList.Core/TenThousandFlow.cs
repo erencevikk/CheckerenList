@@ -53,3 +53,45 @@ public sealed class TenThousandFlow
         return TenThousandCrossing.None;
     }
 }
+
+public enum AdvisoryStep { Wait, Say, Expired }
+
+/// <summary>
+/// The crossing's one short advisory, waiting for a free moment. It outlives a busy frequency and an open checklist,
+/// and remembers what held it back so the flight log can say why it was not heard.
+/// </summary>
+public sealed class PendingAdvisory
+{
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(3);
+    private DateTimeOffset deadline;
+
+    public bool Pending { get; private set; }
+    public string LastBlocker { get; private set; } = "";
+
+    public void Arm(DateTimeOffset now)
+    {
+        Pending = true;
+        deadline = now + Lifetime;
+        LastBlocker = "";
+    }
+
+    public void Cancel() => Pending = false;
+
+    /// <param name="blocker">What keeps the copilot quiet right now; null when it may speak.</param>
+    public AdvisoryStep Tick(DateTimeOffset now, string? blocker)
+    {
+        if (!Pending) return AdvisoryStep.Wait;
+        if (now >= deadline)
+        {
+            Pending = false;
+            return AdvisoryStep.Expired;
+        }
+        if (blocker is not null)
+        {
+            LastBlocker = blocker;
+            return AdvisoryStep.Wait;
+        }
+        Pending = false;
+        return AdvisoryStep.Say;
+    }
+}

@@ -797,5 +797,7 @@
   "Relaxed voice confirmation is the new default: with push-to-talk held, anything except a refusal or a command confirms the item, and “start” or part of a name opens a checklist. Settings offers Normal and Strict.": "宽松语音确认成为新的默认设置：按住通话键时，除拒绝和指令外的任何话都会确认项目，说“start”或名称的一部分即可打开检查单。设置中还有“普通”和“严格”。",
   "Listening continues for 0.3 s after push-to-talk is released, short answers are no longer dropped, and “landing no blue” is no longer taken for a refusal.": "松开通话键后继续聆听 0.3 秒，简短回答不再丢失，“landing no blue”也不再被当作拒绝。",
   "New aircraft: Embraer Phenom 300E (FSReborn) with 12 checklists. Not yet tried in the aircraft; only standard simulator values are read and you confirm the other items.": "新增机型：Embraer Phenom 300E（FSReborn），含 12 份检查单。尚未在该机型中实测；仅读取模拟器标准数值，其余项目由你确认。",
-  "The last checklist lines that used the Windows voice are now read in Eren's voice.": "此前由 Windows 语音朗读的最后几句检查单语句，现在改用 Eren 的声音。"
+  "The last checklist lines that used the Windows voice are now read in Eren's voice.": "此前由 Windows 语音朗读的最后几句检查单语句，现在改用 Eren 的声音。",
+  "The 10,000 ft call no longer waits for ATC; it is said at the crossing, and repeated if it is cut off.": "10,000 ft 提示不再等待 ATC：穿越高度时立即播报，被打断时会重播。",
+  "A “checklist ready” or “checklist complete” cut off by the radio is said again, and a waiting checklist opens after 8 s of ATC silence.": "被无线电打断的“checklist ready”和“checklist complete”会重新播报；等待中的检查单在 ATC 静默 8 秒后打开。"
 }

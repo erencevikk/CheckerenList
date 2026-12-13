@@ -1,4 +1,4 @@
-CheckerenList 0.6.25 • Windows x64 • Yalnız uçuş simülasyonu için
+CheckerenList 0.6.28 • Windows x64 • Yalnız uçuş simülasyonu için
 Geliştiren: Eren Çevik
 
 ENGLISH
@@ -29,7 +29,7 @@ TÜRKÇE
 - Mini panel hazır listeyi veya geçerli uçuş evresinde beklenen checklisti gösterir.
 - Program sürümü ana pencerenin altında görünür.
 - MSFS'te tırmanışta 9.500 ft ve alçalışta 10.500 ft gösterge irtifasında “Ten thousand flow” kaydı çalar.
-  Varsayılan açıktır. Ayarlar → 10.000 ft akışı (MSFS) ile kapatılabilir.
+  Varsayılan açıktır. Ayarlar → 10.000 ft akışı (MSFS) ile kapatılabilir. ATC konuşmasını beklemez.
 - Ayarlar → Bildirim modu → Kartı göster ve taşı ile bildirim ekranını seç.
 - Pencerenin çarpısı uygulamayı tepsiye indirir. Tam kapatmak için Çıkış’ı kullan.
 - SimConnect.dll paketle gelir. Daha önce başka bir kopya seçtiysen Ayarlar → Simülatör → Otomatik seçime dön.

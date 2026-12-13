@@ -3282,6 +3282,24 @@ Test("ten thousand flow uses indicated altitude, fresh directional crossings and
     Check(At(11, 9400, 800) == TenThousandCrossing.None && At(18, 9600, 800) == TenThousandCrossing.None, "inferred crossing across telemetry gap");
 });
 
+Test("ten thousand advisory waits for an open checklist, and the reply window is not ATC talking", () =>
+{
+    var gate = new AtcAudioGate(threshold: 0.02f, hangoverSeconds: 2.0);
+    var advisory = new PendingAdvisory();
+    var quiet = TimeSpan.FromSeconds(5);
+    gate.Observe(0.5f, "Altitude", epoch, waitForReply: true);
+    gate.Observe(0f, null, epoch.AddSeconds(10), waitForReply: true);
+    Check(gate.Active && !gate.HeardWithin(quiet, epoch.AddSeconds(10)), "reply window counted as ATC talking");
+    advisory.Arm(epoch);
+    Check(advisory.Tick(epoch.AddSeconds(1), "checklist open") == AdvisoryStep.Wait, "spoke into a checklist");
+    Check(advisory.Tick(epoch.AddSeconds(60), "checklist open") == AdvisoryStep.Wait, "dropped after 35 seconds");
+    Check(advisory.Tick(epoch.AddSeconds(90), null) == AdvisoryStep.Say && advisory.LastBlocker == "checklist open", "not spoken when free");
+    Check(advisory.Tick(epoch.AddSeconds(91), null) == AdvisoryStep.Wait, "spoken twice");
+    advisory.Arm(epoch);
+    advisory.Tick(epoch.AddSeconds(1), "checklist open");
+    Check(advisory.Tick(epoch + PendingAdvisory.Lifetime, null) == AdvisoryStep.Expired && !advisory.Pending, "stale advisory spoken");
+});
+
 Test("with auto brake in medium, saying 'off' is challenged; the finished list is announced by name", () =>
 {
     var copy = AircraftProfile.ParseFile(Path.Combine(root, "profiles", "a32x-inibuilds.json"));
@@ -5330,6 +5348,50 @@ Test("voice requests retain their ATC behaviour when a queued checklist starts",
     }
 });
 
+Test("a checklist complete cut off by ATC is said again in the next gap", () =>
+{
+    var speaker = new FakeSpeaker { Talking = true };
+    var session = new CopilotSession(speaker, new MemoryTrustStore(), new SessionChoices()) { Profiles = [fenix] };
+    session.Choose(fenix);
+    Check(session.StartByName("start approach checklist"), "voice start failed");
+    int t = 1;
+    void Feed() { var now = epoch.AddSeconds(t++); session.Tick(new Snapshot { Time = now, Connected = true }, now); }
+    while (t <= 40 && session.Engine.Active)
+    {
+        session.Command(VoiceCommandKind.Confirm, byVoice: true, epoch.AddSeconds(t), "checked");
+        Feed();
+    }
+    Check(session.Engine.State == RunState.Completed && session.Engine.ClosingPlaying, "no closing line being said");
+    string closing = speaker.Said[^1];
+    int Times() => speaker.Said.Count(s => s == closing);
+    session.SetAtcTalking(true);
+    session.SetAtcAudio(true);
+    Feed();
+    Check(Times() == 1, "spoke over ATC");
+    session.SetAtcTalking(false);
+    Feed();
+    Check(Times() == 2, "not said again in the gap inside the reply window");
+    Feed();
+    Check(Times() == 2, "said more than once again");
+});
+
+Test("ATC speaking again holds a checklist that was read in a gap of the reply window", () =>
+{
+    var (session, _, _, _) = NewSession();
+    int t = 0;
+    Run(session, ref t, 11, parkedValues);
+    session.SetAtcTalking(true);
+    session.SetAtcAudio(true);
+    session.SetAtcTalking(false);
+    session.Start(fenix.Checklists.First(l => l.Id == "approach"), byHand: false);
+    Run(session, ref t, 3, parkedValues);
+    Check(session.Engine.State == RunState.Running, "quiet gap still blocked the checklist");
+    session.SetAtcTalking(true);
+    Check(session.Engine.State == RunState.Holding && session.HeldByAtc, "copilot kept talking over ATC");
+    session.SetAtcAudio(false);
+    Check(session.Engine.State == RunState.Running, "not resumed after the reply window");
+});
+
 Console.WriteLine($"\n{passed} passed, {failed} failed");
 return failed == 0 ? 0 : 1;
 
@@ -5356,10 +5418,12 @@ sealed class FakeSpeaker : ISpeaker
     public bool Busy => false;
     public void Say(SpeechLine line) { Said.Add(line.Text); Lines.Add(line); }
     public Func<SpeechLine, SpeechPlayback> Playback { get; set; } = _ => SpeechPlayback.Played;
+    /// <summary>Tracked lines stay unfinished, as if still being said.</summary>
+    public bool Talking { get; set; }
     public Task<SpeechPlayback> SayTracked(SpeechLine line)
     {
         Say(line);
-        return Task.FromResult(Playback(line));
+        return Talking ? new TaskCompletionSource<SpeechPlayback>().Task : Task.FromResult(Playback(line));
     }
     public void Stop() { }
 }
