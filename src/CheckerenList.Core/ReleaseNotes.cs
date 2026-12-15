@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 30),
+        [
+            ("Kneeboard sayfasına aktif maddeyi takip eden büyük, yüksek kontrastlı VR görünümü (?vr=1) ve Ayarlar'a OpenKneeboard, OVR Toolkit ve XSOverlay için VR'da kullan bölümü eklendi. VR gözlükle henüz denenmedi.",
+             "Kneeboard now has a large, high-contrast VR view (?vr=1) that follows the active item, plus a Use in VR section in Settings for OpenKneeboard, OVR Toolkit, and XSOverlay. Not yet tested in a VR headset."),
+            ("Ses seviyesi artık %200'e kadar açılabiliyor; limiter patlamayı önler. Ayarlar → Hızlı kurulum → Ses seviyesi.",
+             "Volume now goes up to 200%; a limiter keeps it from clipping. Settings → Quick setup → Volume.")
+        ]),
         new(new AppVersion(0, 6, 28),
         [
             ("10.000 ft anonsu artık ATC'yi beklemez; geçiş anında söylenir, yarıda kesilirse tekrar edilir.",

@@ -1148,9 +1148,16 @@ public partial class MainWindow
             quickInputs.Add((Settings.InputDevice, Settings.InputDevice + L(" · Bağlı değil", " · Disconnected")));
         Row(L("Mikrofon", "Microphone"), Choice(quickInputs, Settings.InputDevice, v => { Settings.InputDevice = v; voice.Stop(); }));
         Row(L("Ses çıkışı", "Output device"), Choice(SpeechService.OutputDevices().Select(d => (d.Name, d.Name)).Prepend(("", L("Windows varsayılanı", "Windows default"))), Settings.OutputDevice, v => Settings.OutputDevice = v));
-        var quickVolume = new Slider { Minimum = 0, Maximum = 1, Value = Settings.Volume };
-        quickVolume.ValueChanged += (_, _) => Settings.Volume = quickVolume.Value;
-        Row(L("Ses seviyesi", "Volume"), quickVolume);
+        var quickVolume = new Slider { Minimum = 0, Maximum = VolumeBoost.Maximum, Value = Settings.Volume, TickFrequency = 0.05, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
+        var volumePercent = Text($"%{quickVolume.Value * 100:0}");
+        volumePercent.MinWidth = 48;
+        volumePercent.TextAlignment = TextAlignment.Right;
+        quickVolume.ValueChanged += (_, _) => { Settings.Volume = quickVolume.Value; volumePercent.Text = $"%{quickVolume.Value * 100:0}"; };
+        var volumeRow = new DockPanel();
+        DockPanel.SetDock(volumePercent, Dock.Right);
+        volumeRow.Children.Add(volumePercent);
+        volumeRow.Children.Add(quickVolume);
+        Row(L("Ses seviyesi", "Volume"), volumeRow);
         Row(L("Bas-konuş", "Push-to-talk"), Toggle(L("Bas-konuş (ATC/telsiz konuşması onay sayılmaz)", "Push-to-talk (recommended)"), Settings.PushToTalk, v => Settings.PushToTalk = v));
         KeyRow("ptt", L("Bas-konuş tuşu", "Push-to-talk key"));
         Row(L("Ses onayı", "Voice confirmation"), Choice(

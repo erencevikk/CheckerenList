@@ -208,7 +208,7 @@ public sealed class SpeechService : ISpeaker, IDisposable
         ISampleProvider chain = settings().Intercom is var intercom && intercom != IntercomEffect.Off
             ? new IntercomSampleProvider(reader, intercom)
             : reader;
-        var volume = new VolumeSampleProvider(chain) { Volume = (float)Math.Clamp(settings().Volume, 0, 1) };
+        var volume = new BoostSampleProvider(chain, settings().Volume);
         var ended = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
         output.PlaybackStopped += (_, e) => ended.TrySetResult(e.Exception);
         output.Init(volume);
@@ -219,6 +219,19 @@ public sealed class SpeechService : ISpeaker, IDisposable
         if (outcome != 0) output.Stop();
         if (outcome == WaitHandle.WaitTimeout) throw new TimeoutException("Audio playback timed out");
         if (outcome == 0 && ended.Task.Result is { } error) throw new IOException("Audio playback failed", error);
+    }
+
+    private sealed class BoostSampleProvider(ISampleProvider source, double volume) : ISampleProvider
+    {
+        private readonly VolumeBoost boost = new(volume, source.WaveFormat.SampleRate, source.WaveFormat.Channels);
+        public WaveFormat WaveFormat => source.WaveFormat;
+
+        public int Read(float[] buffer, int offset, int count)
+        {
+            int got = source.Read(buffer, offset, count);
+            boost.ProcessInPlace(buffer.AsSpan(offset, got));
+            return got;
+        }
     }
 
     private sealed class IntercomSampleProvider(ISampleProvider source, IntercomEffect effect) : ISampleProvider

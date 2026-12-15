@@ -1,5 +1,13 @@
 # CheckerenList Codex ilerlemesi
 
+## 16.12.2026 · v0.6.30
+
+- **VR uyumlu kneeboard görünümü:** Mevcut mobil kneeboard sayfasına (`KneeboardServer.cs`) büyük, yüksek kontrastlı, kaydırma istemeyen bir okuma modu (`?vr=1`; ekran boyutundan bağımsız olarak sayfa içinden de açılıp kapanabilir) eklendi. Etkin checklist adını, ilerlemeyi, etkin maddeyi, beklenen yanıtı ve sıradaki 3 maddeyi otomatik takip ederek gösterir; telefon düzenini bozmaz.
+- **Yerel `127.0.0.1` desteği ve Ayarlar → VR'da kullan:** Sunucu yerel ağ IP'sine bağlansa bile aynı bilgisayardaki VR araçlarının (OpenKneeboard Web Dashboard, OVR Toolkit, XSOverlay) her zaman erişebilmesi için eşlik eden `127.0.0.1` dinleyicisi ve `LocalUrl(vr: true)` eklendi. Ayarlar'a OpenKneeboard, OVR Toolkit ve XSOverlay için tek tıkla VR adresi kopyalama ve kısa kurulum adımları koyuldu; tüm yeni metinler 10 dile çevrildi.
+- **Mini HUD pencere yakalama kontrolü:** `MiniWindow` sabit başlıklı (`CheckerenList mini`) ve tıklamayı geçiren (`WS_EX_TRANSPARENT`) bir pencere değildir; Sabit modda yakalanabilir. `WS_EX_TOOLWINDOW` nedeniyle bazı yakalayıcılarda görünmeyebileceğinden ana öneri `127.0.0.1` VR kneeboard sayfası olarak belgelendi.
+- **Ses seviyesi %200 + limiter (0.6.29 yayınlanmadan bu sürüme alındı):** Ses ayarı %200'e kadar açılıyor. %100 üstünde tepe limiteri (anında kısma, 80 ms toparlanma, tavan 0,95) patlamayı önlüyor. %100 ve altı eskisi gibi. 232 kayıt ses zincirinden (Kulaklık efekti açık) geçirilip ölçüldü: %90 → -17,4 LUFS, %150 → -14,3 LUFS, %200 → -13,4 LUFS.
+- 240 otomatik test geçti. Yeni paket yerel bilgisayarda açılıp VR kneeboard görünümü tarayıcıda gözle kontrol edildi; **VR gözlük, canlı simülatör/uçuş ve canlı yayın/kulaklık ses testi sınanmadı**.
+
 ## 14.12.2026 · v0.6.28
 
 - 12.12 uçuşunda alçalışta 10.000 ft anonsu duyulmadı. Günlükte geçiş kaydı vardı, ses yoktu; en olası neden ATC beklemesinin (yanıt payı 40 sn) anonsun 35 saniyelik ömrünü aşması. ATC sesi günlüğe yazılmadığı için kanıtlanmadı.

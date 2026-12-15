@@ -420,7 +420,12 @@ public partial class MainWindow
                 errCmd = L("Komut gönderilemedi. QR kodunu yeniden okut.", "Command failed. Rescan the QR code."),
                 errLost = L("Masaüstü bağlantısı kesildi.", "Desktop connection lost."),
                 landingPrefix = L("🛬 İniş · ", "🛬 Landing · "),
-                radioFallback = L("Telsiz / ATC", "Radio / ATC")
+                radioFallback = L("Telsiz / ATC", "Radio / ATC"),
+                vrMode = L("VR Görünümü", "VR View"),
+                normalMode = L("Normal Görünüm", "Normal View"),
+                vrNext = L("Sıradaki maddeler", "Up next"),
+                vrHolding = L("BEKLEMEDE", "HOLDING"),
+                vrIdle = L("Açık checklist yok — sesle başlat veya otomatik tetiklenmesini bekle.", "No active checklist — start by voice or wait for auto-trigger.")
             },
             listTitle = ListTitle.Text,
             challenge = ChallengeText.Text,
@@ -746,11 +751,14 @@ public partial class MainWindow
             stack.Children.Add(urlBox);
 
             var actions = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-            var copyBtn = new Button { Content = L("Adresi kopyala", "Copy URL"), Margin = new Thickness(0, 0, 8, 0) };
+            var copyBtn = new Button { Content = L("Adresi kopyala", "Copy URL"), Margin = new Thickness(0, 0, 8, 6) };
             copyBtn.Click += (_, _) => Clipboard.SetText(url);
-            var openLocalBtn = new Button { Content = L("Bu bilgisayarda dene", "Preview in browser"), Margin = new Thickness(0, 0, 8, 0) };
+            var openLocalBtn = new Button { Content = L("Bu bilgisayarda dene", "Preview in browser"), Margin = new Thickness(0, 0, 8, 6) };
             openLocalBtn.Click += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-            var stopBtn = new Button { Content = L("Sunucuyu kapat", "Stop server") };
+            string vrUrl = kneeboard.LocalUrl(vr: true);
+            var openVrBtn = new Button { Content = L("VR görünümünü aç", "Open VR view"), Margin = new Thickness(0, 0, 8, 6) };
+            openVrBtn.Click += (_, _) => Process.Start(new ProcessStartInfo(vrUrl) { UseShellExecute = true });
+            var stopBtn = new Button { Content = L("Sunucuyu kapat", "Stop server"), Margin = new Thickness(0, 0, 0, 6) };
             stopBtn.Click += (_, _) =>
             {
                 kneeboard.Stop();
@@ -761,6 +769,7 @@ public partial class MainWindow
             };
             actions.Children.Add(copyBtn);
             actions.Children.Add(openLocalBtn);
+            actions.Children.Add(openVrBtn);
             actions.Children.Add(stopBtn);
             stack.Children.Add(actions);
         }
@@ -771,6 +780,8 @@ public partial class MainWindow
 
         win.Content = stack;
         win.ShowDialog();
+        if (ReferenceEquals(Tabs.SelectedItem, TabSettings)) BuildSettings();
+        Render();
     }
 
     private void AppendExtensionSettings(
@@ -841,6 +852,54 @@ public partial class MainWindow
         var qrBtn = new Button { Content = L("QR kodu göster / Mobil Checklist aç", "Show QR code / Open Mobile Checklist"), HorizontalAlignment = HorizontalAlignment.Left };
         qrBtn.Click += (_, _) => OpenKneeboardDialog();
         Row("", qrBtn);
+
+        // 3b. Use in VR (OpenKneeboard / OVR Toolkit / XSOverlay)
+        Header(L("VR'da kullan (OpenKneeboard / OVR Toolkit / XSOverlay)", "Use in VR (OpenKneeboard / OVR Toolkit / XSOverlay)"));
+        if (kneeboard?.Running == true)
+        {
+            string vrUrl = kneeboard.LocalUrl(vr: true);
+            var vrUrlBox = new TextBox
+            {
+                Text = vrUrl,
+                IsReadOnly = true,
+                FontSize = 12,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Padding = new Thickness(6, 4, 6, 4)
+            };
+            Row(L("VR adresi (127.0.0.1)", "VR URL (127.0.0.1)"), vrUrlBox);
+            var vrActions = new WrapPanel();
+            var copyVrBtn = new Button { Content = L("VR adresini kopyala", "Copy VR URL"), Margin = new Thickness(0, 0, 8, 0) };
+            copyVrBtn.Click += (_, _) =>
+            {
+                Clipboard.SetText(vrUrl);
+                copyVrBtn.Content = L("Kopyalandı", "Copied");
+            };
+            var openVrBtn = new Button { Content = L("VR görünümünü aç", "Open VR view") };
+            openVrBtn.Click += (_, _) => Process.Start(new ProcessStartInfo(vrUrl) { UseShellExecute = true });
+            vrActions.Children.Add(copyVrBtn);
+            vrActions.Children.Add(openVrBtn);
+            Row("", vrActions);
+        }
+        else
+        {
+            var startVrBtn = new Button
+            {
+                Content = L("Kneeboard'ı aç ve VR adresini al", "Start kneeboard & get VR URL"),
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+            startVrBtn.Click += (_, _) =>
+            {
+                Settings.KneeboardEnabled = true;
+                StartKneeboardWithFallback();
+                store.Save();
+                rendering = true;
+                BuildSettings();
+            };
+            Row(L("VR adresi (127.0.0.1)", "VR URL (127.0.0.1)"), startVrBtn);
+        }
+        Row("", Text(L(
+            "OpenKneeboard: Web Dashboard sekmesi ekle ve yukarıdaki 127.0.0.1 adresini yapıştır.\nOVR Toolkit / XSOverlay: VR görünümünü bu bilgisayarda küçük bir tarayıcı penceresinde açıp VR'da sabitle (veya Sabit moddaki 'CheckerenList mini' penceresini yakala).\nSesli bas-konuş VR'da da aynı şekilde çalışır. Gerçek VR gözlüğüyle henüz denenmedi.",
+            "OpenKneeboard: add a Web Dashboard tab and paste the 127.0.0.1 URL above.\nOVR Toolkit / XSOverlay: open the VR view in a small browser window on this PC and pin it in VR (or capture the 'CheckerenList mini' window in Fixed mode).\nVoice push-to-talk works in VR as usual. Not yet tested in a VR headset."), 12, true));
 
         // 4. PMDG SDK Diagnostics (737 & 777 families)
         var pmdg737 = PmdgOptionsCheck.Inspect("pmdg-737");

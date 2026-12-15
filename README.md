@@ -5,11 +5,11 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  [![Release 0.6.28](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
+  [![Release 0.6.30](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
-  ![237 tests passing](https://img.shields.io/badge/tests-237_passing-2e7d32?style=flat-square)
+  ![240 tests passing](https://img.shields.io/badge/tests-240_passing-2e7d32?style=flat-square)
   [![Source license GPL-3.0](https://img.shields.io/badge/Source-GPL--3.0-006b80?style=flat-square)](LICENSE)
 
   **[English](#-english) · [Türkçe](#-türkçe) · [⬇️ Download / İndir](https://github.com/erencevikk/CheckerenList/releases/latest) · [▶️ Video](https://youtu.be/vOq34GsPcb4) · [Illustrated guide / Görsel kılavuz](docs/CheckerenList_Kilavuz.pdf)**
@@ -26,9 +26,11 @@
 
 | Requirements | Download |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.28 public beta:** [`CheckerenList-0.6.28-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.28) and its SHA-256 file on the Releases page. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.30 public beta:** [`CheckerenList-0.6.30-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.30) and its SHA-256 file on the Releases page. |
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG), Embraer Phenom 300E (FSReborn; new in 0.6.27, not yet tried in the aircraft). Other aircraft get a simple checklist that you confirm item by item.
+
+**VR:** Open **Settings → Advanced → Use in VR** to enable the local kneeboard and copy the `127.0.0.1` VR URL (`?vr=1`) for a large, high-contrast, no-scroll view in **OpenKneeboard** (Web Dashboard), **OVR Toolkit**, or **XSOverlay**. Voice push-to-talk works in VR as usual *(not yet tested in a VR headset)*.
 
 ### Your first checklist
 
@@ -47,9 +49,9 @@
 > [!IMPORTANT]
 > For flight simulation only. The executable is **not code-signed**, so Windows SmartScreen may warn you (**More info → Run anyway**). Check your download first:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.28-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.30-win-x64.zip -Algorithm SHA256
 > ```
-> If the value differs from `CheckerenList-0.6.28-win-x64.sha256.txt` on the Releases page, do not run it.
+> If the value differs from `CheckerenList-0.6.30-win-x64.sha256.txt` on the Releases page, do not run it.
 
 ➡️ The detailed sections below are in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
 
@@ -66,7 +68,9 @@
 
 | Gereksinimler | İndirme |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.28 herkese açık beta:** [`CheckerenList-0.6.28-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.28) ve SHA-256 dosyası Releases sayfasında. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.30 herkese açık beta:** [`CheckerenList-0.6.30-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.30) ve SHA-256 dosyası Releases sayfasında. |
+
+**VR:** **Ayarlar → Gelişmiş → VR'da kullan** bölümünden yerel kneeboard'ı açıp `127.0.0.1` VR adresini (`?vr=1`) kopyalayabilir, **OpenKneeboard** (Web Dashboard), **OVR Toolkit** veya **XSOverlay** içinde büyük, yüksek kontrastlı görünümü kullanabilirsin. Sesli bas-konuş VR'da da aynı şekilde çalışır *(gerçek VR gözlüğüyle henüz denenmedi)*.
 
 ### 🚀 İlk checklist
 
@@ -81,9 +85,9 @@
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.28-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.30-win-x64.zip -Algorithm SHA256
 > ```
-> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.28-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
+> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.30-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
 
 ## ✨ Özellikler
 
@@ -93,7 +97,7 @@
 | 🎯 | **Telemetriyle doğrulama** | Taze (≤3 sn) ve kararlı (≥2 sn) okumayla maddeyi kendiliğinden onaylar. Emin olmadığında sormadan geçmez |
 | 🗣️ | **Sesli komut ve cevap** | Bas-konuş ile "after start checklist", "checked", "set" gibi İngilizce komutlar. Varsayılan **Rahat ses onayı** (0.6.26): bas-konuş basılıyken ret ve komutlar dışında söylediğin her şey aktif maddeyi onaylar, "start" ya da adın bir kısmı checklist açar; kokpitteki konum uymuyorsa yine uyarır. Ayarlar'dan **Normal** ve **Sıkı** seçilebilir |
 | 🔢 | **Sayılı yanıtlar** | Heading, altimetre, yakıt, MCP/FCU, V hızları, VREF, minimums gibi değerleri söylersin, kokpit verisiyle karşılaştırılır |
-| 🎧 | **Gerçek ses kayıtları** | Eren'in 232 ses kaydıyla konuşur. Kayıt yoksa Windows sesine geçer. İsteğe bağlı kokpit interkomu / kulaklık efekti |
+| 🎧 | **Gerçek ses kayıtları** | Eren'in 232 ses kaydıyla konuşur. Kayıt yoksa Windows sesine geçer. İsteğe bağlı kokpit interkomu / kulaklık efekti ve %200'e kadar limiter'lı ses seviyesi |
 | 🪟 | **Mini HUD ve bildirim kartı** | Akıllı, Sabit veya Yalnız gerektiğinde modlarında her zaman üstte mini panel. Bildirim kartı seçtiğin monitörde, odak çalmadan görünür |
 | 📋 | **Checklist kartı** | Uçağın tüm listeleri ve cevapları kâğıt kart gibi tek sayfada |
 | 🔬 | **Sinyal testi** | Eklenti değişkenlerini canlı simde doğrulayıp güvenilir işaretlersin. Doğrulanmamış eşleme maddeyi kendiliğinden kapatmaz |
@@ -101,7 +105,7 @@
 | 🔁 | **Otomatik yeni bacak** | Yakıt ikmali, yeni OFP veya kemer/beacon/pushback sinyaliyle ikinci bacağı kendiliğinden kurar |
 | 📡 | **ATC dinleme** | vPilot, xPilot, TrackAudio, BeyondATC ve benzeri istemciler konuşurken otomatik checklistler bekler. Sırasını bekleyen checklist 8 sn ATC sessizliğinde açılır; telsizin kestiği “checklist ready / complete” tekrar söylenir. Bas-konuş tuşuna bastığında ve sesle istediğin checklist bitene kadar ATC bekletmesi uygulanmaz; mikrofonun kesilmez. |
 | 🔗 | **Yerel yardımcı pilot bağlantısı** | Aynı bilgisayardaki bir yardımcı pilot uygulaması checklist durumunu okuyabilir, maddeleri onaylayabilir ve sunulan listeyi başlatabilir. Bağlantı yalnızca `127.0.0.1` üzerinde çalışır. |
-| 📱 | **Mobil checklist** | QR kodu okut, yerel ağdaki telefon veya tabletten canlı checklisti kullan |
+| 📱 | **Mobil ve VR checklist** | QR kodu okut, yerel ağdaki telefon veya tabletten canlı checklisti kullan; VR için `?vr=1` büyük, yüksek kontrastlı görünümü `127.0.0.1` adresinden OpenKneeboard, OVR Toolkit veya XSOverlay'de aç *(VR gözlükle henüz denenmedi)* |
 | 📓 | **Uçuş kayıtları, 3B ödüller ve rütbeler** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi, Tam SOP / Sıfır Uyuşmazlık / Kusursuz Uçuş 3B madalyaları, SOP serisi ve 3B kaptan rütbe rozetleri. PilotPing içe aktarma, CSV dışa aktarma |
 | 🔟 | **Ten thousand flow** | MSFS'te gösterge irtifası tırmanışta 9.500 ft, alçalışta 10.500 ft eşiğini geçince Eren'in kaydı çalar. ATC konuşmasını beklemez; checklist ya da bas-konuş sırasında 3 dakikaya kadar erteler |
 | 🤫 | **Sessiz izleme ve ilk uçuş provası** | Otomatik kararları yalnız günlüğe yazdır ya da simülatörsüz prova yap |
@@ -188,6 +192,19 @@ Güvenilir telemetri "uymuyor" derken onaylarsan uygulama bir kez uyarır. İkin
 | **MSFS ile başlatma** | **Ayarlar → Başlangıç.** Yalnız `CheckerenList` kaydı yönetilir, değişiklikten önce yedek alınır. |
 | **Joystick** | Bas-konuş, telsiz PTT, Onayla ve Bekle için cihaz başına 128 düğmeye kadar. |
 
+## 🥽 VR'da kullanım
+
+CheckerenList simülatöre müdahale etmez ve kendi OpenXR katmanını yazmaz; VR'da ekran gösteren hazır araçlarla (**OpenKneeboard**, **OVR Toolkit**, **XSOverlay**) birlikte çalışır:
+
+1. **Ayarlar → Gelişmiş → VR'da kullan** bölümünde **Kneeboard'ı aç ve VR adresini al** düğmesine bas (veya yerel sunucuyu açılışta otomatik başlat).
+2. Verilen `127.0.0.1` VR adresini (`?vr=1`) tek tıkla kopyala. Bu görünüm kaydırma gerektirmez; etkin checklist adını, etkin maddeyi, beklenen yanıtı ve sıradaki 3 maddeyi büyük, yüksek kontrastlı yazıyla otomatik takip eder.
+3. **OpenKneeboard:** Yeni bir **Web Dashboard** sekmesi ekle ve kopyaladığın `127.0.0.1` adresini yapıştır.
+4. **OVR Toolkit / XSOverlay:** **VR görünümünü aç** ile sayfayı bu bilgisayarda küçük bir tarayıcı penceresinde açıp VR içine sabitle. Alternatif olarak pencere yakalama ile **Mini HUD** (`CheckerenList mini`, Sabit modda — sabit başlıklı ve tıklamayı geçirmeyen penceredir) veya ana pencere yakalanabilir.
+5. Sesli yardımcı pilot kulaklıkta duyulur; atadığın **Bas-konuş** (joystick/klavye) VR'da da aynı şekilde çalışır.
+
+> [!NOTE]
+> VR görünümü yerel tarayıcıda ve otomatik testlerle denetlendi; **gerçek VR gözlüğüyle henüz denenmedi**.
+
 ## 🛠️ Sorun giderme ve destek
 
 | Belirti | İlk kontrol |
@@ -241,7 +258,7 @@ flowchart LR
 | `profiles/` | Uçağa özel, sürümlü checklist ve sinyal eşlemeleri. **Yeni uçak = yeni JSON** |
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
-| `tests/` | Otomatik regresyon ve I18n testleri (**237 test geçti**) |
+| `tests/` | Otomatik regresyon ve I18n testleri (**240 test geçti**) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 
@@ -306,6 +323,8 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] Rahat ses onayı varsayılan, bas-konuş bırakıldıktan sonra 0,3 sn dinleme (0.6.26)
 - [x] Embraer Phenom 300E profili ve eksik kalan ses kayıtları (0.6.27); uçakta denenmesi bekliyor
 - [x] 10.000 ft anonsu ve telsizin kestiği checklist sözlerinin susmaması (0.6.28); uçuşta denenmesi bekliyor
+- [x] Ses seviyesi %200'e kadar (limiter ile) ve VR uyumlu büyük/yüksek kontrastlı kneeboard görünümü + Ayarlar VR rehberi (0.6.30)
+- [ ] VR gözlükte denenmesi bekliyor (OpenKneeboard, OVR Toolkit, XSOverlay)
 - [ ] Rahat ses onayının canlı uçuşta denenmesi
 - [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu

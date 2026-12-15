@@ -1,5 +1,11 @@
 # Uyumluluk ve test matrisi
 
+## 16.12.2026 · v0.6.30
+
+- 240/240 Release testi geçti: VR kneeboard sayfası (`?vr=1`), eşlik eden `127.0.0.1` yerel dinleyici, 10 dilde VR arayüz/sürüm notu eşliği, %200 ses artışı ve limiter tavanı otomatik testlerle sınandı.
+- Paketlenmiş EXE masaüstünde açılıp VR kneeboard sayfası (`?vr=1`) yerel tarayıcıda görüntülendi.
+- **Sınanmadı:** Gerçek VR gözlüğü (OpenKneeboard, OVR Toolkit, XSOverlay içinde), canlı simülatör/uçuş, kulaklık ve canlı yayın ses seviyesi.
+
 ## 14.12.2026 · v0.6.28
 
 - 237/237 Release testi geçti: 10.000 ft anonsunun ertelenmesi, ATC ile kesilen `checklist complete` ve yanıt payında yeniden başlayan ATC konuşması sahte konuşmacıyla sınandı.

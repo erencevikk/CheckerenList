@@ -4323,6 +4323,18 @@ Test("single-engine taxi is off by default and when enabled allows Airbus After 
     Check(sTandir.Engine.Checklist?.Id == "after_start", "Tandir After start did not fire on single stabilized engine");
 });
 
+Test("volume above 100% makes quiet speech louder and limits peaks without clipping", () =>
+{
+    float[] quiet = [0.2f, -0.2f], loud = [0.9f, -0.9f, 0.1f], plain = [0.5f];
+    new VolumeBoost(2, 48000, 1).ProcessInPlace(quiet);
+    Check(Math.Abs(quiet[0] - 0.4f) < 0.001f && Math.Abs(quiet[1] + 0.4f) < 0.001f, "200% volume did not double a quiet sample");
+    new VolumeBoost(2, 48000, 1).ProcessInPlace(loud);
+    Check(loud.All(v => Math.Abs(v) <= VolumeBoost.Ceiling + 0.001f), "boosted peak went over the limiter ceiling");
+    Check(loud[2] < 0.2f, "limiter released instantly instead of gradually");
+    new VolumeBoost(0.9, 48000, 1).ProcessInPlace(plain);
+    Check(Math.Abs(plain[0] - 0.45f) < 0.001f, "volume below 100% changed behaviour");
+});
+
 Test("intercom audio processor shapes voice band, clamps peaks, keeps stereo centered, and emits squelch tail", () =>
 {
     var raw = new float[] { 0.25f, -0.4f, 0.1f, 0f };
@@ -4593,6 +4605,74 @@ Test("local kneeboard server enforces QR token, serves live state JSON, and disp
     Check(conflict.StatusCode == HttpStatusCode.Conflict && receivedId == "taxi", "rejected command was not reported");
     var oldToken = server.Token;
     Check(server.Start(0) && server.Token.Length == 32 && server.Token != oldToken, "mobile pairing key was not rotated");
+});
+
+Test("kneeboard VR view serves high-contrast mode and companion 127.0.0.1 URL", () =>
+{
+    using var server = new CheckerenList.App.KneeboardServer(
+        () => """{"connected":true,"listTitle":"Before start","challenge":"Parking brake?","response":"SET","items":[{"mark":"▶","challenge":"Parking brake?","answer":"SET","current":true},{"mark":"○","challenge":"Beacon?","answer":"ON","current":false}]}""",
+        (_, _, _) => Task.FromResult(true));
+    Check(server.Start(0) && server.Port > 0 && server.LocalPort == server.Port, "loopback kneeboard failed to start");
+    string vrUrl = server.LocalUrl(vr: true);
+    Check(vrUrl.StartsWith($"http://127.0.0.1:{server.LocalPort}/?k={server.Token}", StringComparison.Ordinal) && vrUrl.EndsWith("&vr=1", StringComparison.Ordinal),
+        $"unexpected VR local URL: {vrUrl}");
+    Check(server.PrimaryUrl(vr: true).EndsWith("&vr=1", StringComparison.Ordinal), "PrimaryUrl(vr: true) missing vr=1");
+
+    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+    var forbidden = http.GetAsync($"http://127.0.0.1:{server.LocalPort}/?k=WRONG&vr=1").Result;
+    Check(forbidden.StatusCode == HttpStatusCode.Forbidden, "invalid token on VR URL was not rejected with 403");
+
+    var html = http.GetStringAsync(vrUrl).Result;
+    Check(html.Contains("id=\"vVr\"") && html.Contains("id=\"vPhone\"") && html.Contains("id=\"vrNextList\"") && html.Contains("params.get('vr') === '1'"),
+        "VR kneeboard HTML structure missing");
+
+    if (CheckerenList.App.KneeboardServer.BestLanIp() is { } lan && IPAddress.TryParse(lan, out var lanAddr))
+    {
+        Check(server.Start(0, lanAddr) && server.Port > 0 && server.LocalPort > 0, "LAN kneeboard failed to start companion 127.0.0.1 listener");
+        string localVr = server.LocalUrl(vr: true);
+        Check(localVr.StartsWith("http://127.0.0.1:", StringComparison.Ordinal) && localVr.EndsWith("&vr=1", StringComparison.Ordinal),
+            $"companion local URL wrong: {localVr}");
+        var localHtml = http.GetStringAsync(localVr).Result;
+        var lanState = http.GetStringAsync($"http://{lan}:{server.Port}/api/state?k={server.Token}").Result;
+        Check(localHtml.Contains("id=\"vVr\"") && lanState.Contains("Parking brake?"), "companion loopback or LAN endpoint failed");
+    }
+});
+
+Test("VR kneeboard UI strings and v0.6.30 release notes are localized in all 10 languages", () =>
+{
+    (string Tr, string En)[] vrTexts =
+    [
+        ("VR Görünümü", "VR View"),
+        ("Normal Görünüm", "Normal View"),
+        ("Sıradaki maddeler", "Up next"),
+        ("VR'da kullan (OpenKneeboard / OVR Toolkit / XSOverlay)", "Use in VR (OpenKneeboard / OVR Toolkit / XSOverlay)"),
+        ("VR adresi (127.0.0.1)", "VR URL (127.0.0.1)"),
+        ("VR adresini kopyala", "Copy VR URL"),
+        ("VR görünümünü aç", "Open VR view"),
+        ("Kopyalandı", "Copied"),
+        ("Kneeboard'ı aç ve VR adresini al", "Start kneeboard & get VR URL")
+    ];
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        foreach (var (tr, en) in vrTexts)
+        {
+            string value = I18n.T(lang, tr, en);
+            Check(!string.IsNullOrWhiteSpace(value), $"empty VR translation for {lang}: {en}");
+            if (lang != "en")
+                Check(value != en, $"untranslated VR string in {lang}: {en}");
+        }
+    }
+    var notes = ReleaseNotes.ToShow("0.6.28", new AppVersion(0, 6, 30), firstRun: false);
+    Check(notes.Count == 1 && notes[0].Version == new AppVersion(0, 6, 30), "0.6.30 release notes missing");
+    var enLines = notes[0].Lines("en");
+    Check(enLines.Count == 2 && enLines[0].Contains("VR") && enLines[1].Contains("200%"), "0.6.30 release notes should cover VR and 200% volume");
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        var lines = notes[0].Lines(lang);
+        Check(lines.Count == 2 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty 0.6.30 note for {lang}");
+        if (lang != "en")
+            Check(lines[0] != enLines[0] && lines[1] != enLines[1], $"untranslated 0.6.30 note for {lang}");
+    }
 });
 
 Test("FSLabs A321neo uses approved A32X checklist with consensus triggers while unapproved drafts stay hidden", () =>

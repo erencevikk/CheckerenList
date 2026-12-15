@@ -22,10 +22,12 @@ public sealed class KneeboardServer : IDisposable
     private readonly Func<string, string?, CancellationToken, Task<bool>> executeCommand;
     private readonly SemaphoreSlim clients = new(8);
     private TcpListener? listener;
+    private TcpListener? loopbackListener;
     private CancellationTokenSource? cts;
 
     public string Token { get; private set; } = "";
     public int Port { get; private set; }
+    public int LocalPort { get; private set; }
     public bool Running => listener is not null;
     public string LastError { get; private set; } = "";
 
@@ -46,10 +48,20 @@ public sealed class KneeboardServer : IDisposable
             tcp.Start();
             listener = tcp;
             Port = ((IPEndPoint)tcp.LocalEndpoint).Port;
+            LocalPort = IPAddress.IsLoopback(((IPEndPoint)tcp.LocalEndpoint).Address) ? Port : 0;
             string token = Token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
             cts = new CancellationTokenSource();
             var cancellation = cts.Token;
             _ = AcceptLoopAsync(tcp, token, cancellation);
+            if (LocalPort == 0)
+            {
+                loopbackListener = TryStartLoopback(Port);
+                if (loopbackListener is not null)
+                {
+                    LocalPort = ((IPEndPoint)loopbackListener.LocalEndpoint).Port;
+                    _ = AcceptLoopAsync(loopbackListener, token, cancellation);
+                }
+            }
             return true;
         }
         catch (Exception e) when (e is SocketException or ObjectDisposedException)
@@ -60,20 +72,47 @@ public sealed class KneeboardServer : IDisposable
         }
     }
 
+    private static TcpListener? TryStartLoopback(int preferredPort)
+    {
+        foreach (int candidate in preferredPort > 0 ? new[] { preferredPort, 0 } : new[] { 0 })
+        {
+            TcpListener? local = null;
+            try
+            {
+                local = new TcpListener(IPAddress.Loopback, candidate);
+                local.Start();
+                return local;
+            }
+            catch (Exception e) when (e is SocketException or ObjectDisposedException)
+            {
+                local?.Stop();
+            }
+        }
+        return null;
+    }
+
     public void Stop()
     {
         cts?.Cancel();
         listener?.Stop();
+        loopbackListener?.Stop();
         cts?.Dispose();
         listener = null;
+        loopbackListener = null;
+        LocalPort = 0;
         cts = null;
     }
 
-    public string PrimaryUrl()
+    public string PrimaryUrl(bool vr = false)
     {
         string host = (listener?.LocalEndpoint as IPEndPoint)?.Address.ToString() ?? "127.0.0.1";
-        return $"http://{host}:{Port}/?k={Token}";
+        return $"http://{host}:{Port}/?k={Token}" + (vr ? "&vr=1" : "");
     }
+
+    public string LocalUrl(bool vr = false) =>
+        LocalPort > 0
+            ? $"http://127.0.0.1:{LocalPort}/?k={Token}" + (vr ? "&vr=1" : "")
+            : PrimaryUrl(vr);
 
     public static string? BestLanIp()
     {
@@ -327,13 +366,48 @@ button:active{transform:scale(.98)}
 .row.cur{background:#18283d;border-radius:6px;font-weight:700}
 .csec{margin-bottom:12px;border:1px solid var(--bdr);border-radius:8px;padding:8px;background:var(--bg)}
 .csec h4{margin:0 0 6px 0;color:var(--acc);font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.vr-btn{margin-left:auto;background:#102338;border:1px solid var(--acc);color:#bae6fd;padding:5px 11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+#vVr{display:none}
+body.vr{padding:12px;height:100vh;width:100vw;overflow:hidden;background:#000;color:#fff;display:flex;flex-direction:column;gap:10px}
+body.vr #vPhone{display:none}
+body.vr #vVr{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:hidden}
+.vr-top{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;flex:0 0 auto}
+.vr-pill{background:#0d1117;border:2px solid #475569;color:#fff;padding:5px 11px;border-radius:8px;font-size:clamp(13px,min(2.1vw,2.6vh),18px);font-weight:700;white-space:nowrap}
+.vr-pill.ok{border-color:#22c55e;color:#4ade80}
+.vr-pill.atc{border-color:#facc15;background:#291f00;color:#fde047;display:none}
+.vr-pill.hold{border-color:#f59e0b;background:#3b1e00;color:#fde047;display:none}
+.vr-ac{color:#cbd5e1;font-size:clamp(13px,min(2vw,2.4vh),17px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.vr-exit{background:#111827;border:2px solid #64748b;color:#e2e8f0;padding:5px 12px;border-radius:8px;font-size:clamp(12px,min(1.9vw,2.3vh),16px);font-weight:700;flex:0 0 auto}
+.vr-offer{display:none;align-items:center;justify-content:space-between;gap:12px;background:#052e16;border:3px solid #22c55e;border-radius:12px;padding:10px 14px;flex:0 0 auto}
+.vr-offer-txt{font-size:clamp(18px,min(3.4vw,3.8vh),30px);font-weight:800;color:#dcfce7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr-offer-btn{background:#22c55e;color:#021409;border:none;border-radius:10px;padding:8px 18px;font-size:clamp(16px,min(2.8vw,3.2vh),24px);font-weight:800;flex:0 0 auto}
+.vr-main{background:#090d14;border:3px solid #38bdf8;border-radius:14px;padding:clamp(12px,2.2vh,22px) clamp(14px,2.4vw,26px);display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;min-height:0;overflow:hidden}
+.vr-list-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.vr-list{font-size:clamp(16px,min(3vw,3.4vh),28px);font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-prog{font-size:clamp(16px,min(2.8vw,3.2vh),26px);font-weight:800;color:#94a3b8;flex:0 0 auto}
+.vr-chal{font-size:clamp(28px,min(6.4vw,8.2vh),64px);font-weight:900;color:#fff;line-height:1.1;margin:4px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vr-resp{font-size:clamp(30px,min(6.8vw,8.6vh),68px);font-weight:900;color:#fde047;line-height:1.1;margin:4px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vr-read{font-size:clamp(15px,min(2.6vw,3.2vh),24px);font-weight:600;color:#e2e8f0;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-hint{display:none;margin-top:8px;padding:7px 12px;border-radius:8px;font-size:clamp(15px,min(2.5vw,3vh),22px);font-weight:700;border:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-next{background:#090d14;border:2px solid #334155;border-radius:12px;padding:10px 14px;flex:0 0 auto;display:none;flex-direction:column;gap:6px;overflow:hidden}
+.vr-next-hdr{font-size:clamp(12px,min(1.9vw,2.2vh),16px);font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+.vr-nrow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:5px 0;border-top:1px solid #1e293b;font-size:clamp(18px,min(3.3vw,3.9vh),32px);font-weight:700;line-height:1.15}
+.vr-nrow:first-of-type{border-top:none;padding-top:2px}
+.vr-nchal{color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vr-nans{color:#7dd3fc;font-weight:800;white-space:nowrap;flex:0 0 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.vr-bar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;flex:0 0 auto}
+.vr-bar button{border:2px solid #475569;background:#111827;color:#fff;padding:clamp(9px,1.7vh,16px) 8px;border-radius:10px;font-size:clamp(14px,min(2.4vw,2.8vh),22px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-bar .vr-ok{background:#22c55e;border-color:#4ade80;color:#021409}
+.vr-err{color:#fca5a5;font-size:clamp(12px,min(1.9vw,2.2vh),16px);font-weight:700;display:none;flex:0 0 auto}
 </style>
 </head>
 <body>
+<div id="vPhone">
 <div class="hdr">
   <span id="sim" class="badge">○ Waiting</span>
   <span id="phase" class="badge">—</span>
   <span id="atc" class="badge" style="display:none;border-color:#f59e0b;color:#fcd34d">ATC</span>
+  <button id="vrBtn" class="vr-btn" onclick="setVr(true)">VR View</button>
 </div>
 <div id="ac" class="sub">CheckerenList · Mobile Checklist</div>
 <div id="ofp" class="ofp"></div>
@@ -370,10 +444,49 @@ button:active{transform:scale(.98)}
 </div>
 
 <div id="vCard" class="cardView" style="display:none"></div>
+</div>
+
+<div id="vVr">
+  <div class="vr-top">
+    <span id="vrSim" class="vr-pill">○ Waiting</span>
+    <span id="vrPhase" class="vr-pill">—</span>
+    <span id="vrHoldBadge" class="vr-pill hold">HOLDING</span>
+    <span id="vrAtc" class="vr-pill atc">ATC</span>
+    <span id="vrAc" class="vr-ac">CheckerenList</span>
+    <button id="vrExitBtn" class="vr-exit" onclick="setVr(false)">Normal View</button>
+  </div>
+  <div id="vrErr" class="vr-err" role="status"></div>
+  <div id="vrOffer" class="vr-offer">
+    <div id="vrOfferTxt" class="vr-offer-txt"></div>
+    <button id="vrOfferStartBtn" class="vr-offer-btn" onclick="cmd('confirm')">Start</button>
+  </div>
+  <div class="vr-main">
+    <div class="vr-list-row">
+      <div id="vrLt" class="vr-list">—</div>
+      <div id="vrProg" class="vr-prog"></div>
+    </div>
+    <div id="vrCh" class="vr-chal">Ready</div>
+    <div id="vrRe" class="vr-resp"></div>
+    <div id="vrRd" class="vr-read"></div>
+    <div id="vrHint" class="vr-hint"></div>
+  </div>
+  <div id="vrNext" class="vr-next">
+    <div id="vrNextHdr" class="vr-next-hdr">Up next</div>
+    <div id="vrNextList"></div>
+  </div>
+  <div class="vr-bar">
+    <button id="vrConfirmBtn" class="vr-ok" onclick="cmd('confirm')">✓ Confirm / Start</button>
+    <button id="vrHoldBtn" onclick="cmd('hold')">⏸ Hold</button>
+    <button id="vrRepeatBtn" onclick="cmd('repeat')">↺ Repeat</button>
+    <button id="vrSkipBtn" onclick="cmd('skip')">» Skip</button>
+  </div>
+</div>
 
 <script>
-const key = new URLSearchParams(location.search).get('k') || '';
+const params = new URLSearchParams(location.search);
+const key = params.get('k') || '';
 let tab = 0;
+let vrMode = params.get('vr') === '1' || params.get('vr') === 'true';
 let ui = {
   title:'CheckerenList · Mobile Checklist', tabLive:'Live Checklist', tabCard:'Checklist Card',
   start:'Start', confirm:'✓ Confirm / Start', hold:'⏸ Hold', resume:'▶ Resume',
@@ -383,8 +496,24 @@ let ui = {
   errCmd:'Command failed. Rescan the QR code.',
   errLost:'Desktop connection lost.',
   landingPrefix:'🛬 Landing · ',
-  radioFallback:'Radio / ATC'
+  radioFallback:'Radio / ATC',
+  vrMode:'VR View',
+  normalMode:'Normal View',
+  vrNext:'Up next',
+  vrHolding:'HOLDING',
+  vrIdle:'No active checklist — start by voice or wait for auto-trigger.'
 };
+function setVr(on){
+  vrMode = !!on;
+  document.body.classList.toggle('vr', vrMode);
+  try{
+    const u = new URL(location.href);
+    if(vrMode) u.searchParams.set('vr', '1');
+    else u.searchParams.delete('vr');
+    history.replaceState(null, '', u.toString());
+  }catch(e){}
+}
+setVr(vrMode);
 function setTab(n){
   tab = n;
   document.getElementById('tLive').className = 'tab' + (n===0?' on':'');
@@ -392,17 +521,22 @@ function setTab(n){
   document.getElementById('vLive').style.display = n===0 ? 'block' : 'none';
   document.getElementById('vCard').style.display = n===1 ? 'block' : 'none';
 }
+function setStatusMsg(msg){
+  document.getElementById('commandStatus').textContent = msg;
+  const ve = document.getElementById('vrErr');
+  ve.textContent = msg;
+  ve.style.display = msg ? 'block' : 'none';
+}
 async function cmd(action, id){
-  const status = document.getElementById('commandStatus');
   try{
     const response = await fetch('/api/cmd?k='+encodeURIComponent(key), {
       method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action, id: id||''})
     });
-    status.textContent = response.ok ? '' : response.status === 409 ? ui.errConflict : ui.errCmd;
+    setStatusMsg(response.ok ? '' : response.status === 409 ? ui.errConflict : ui.errCmd);
     if(response.ok && action === 'start') setTab(0);
     poll();
-  }catch(e){ status.textContent = ui.errLost; }
+  }catch(e){ setStatusMsg(ui.errLost); }
 }
 document.addEventListener('click', event => {
   const button = event.target.closest('button[data-checklist]');
@@ -420,20 +554,42 @@ async function poll(){
       document.getElementById('tLive').textContent = ui.tabLive;
       document.getElementById('tCard').textContent = ui.tabCard;
       document.getElementById('offerStartBtn').textContent = ui.start;
+      document.getElementById('vrOfferStartBtn').textContent = ui.start;
       document.getElementById('confirmBtn').textContent = ui.confirm;
+      document.getElementById('vrConfirmBtn').textContent = ui.confirm;
       document.getElementById('repeatBtn').textContent = ui.repeat;
+      document.getElementById('vrRepeatBtn').textContent = ui.repeat;
       document.getElementById('undoBtn').textContent = ui.undo;
       document.getElementById('skipBtn').textContent = ui.skip;
+      document.getElementById('vrSkipBtn').textContent = ui.skip;
       document.getElementById('turnaroundBtn').textContent = ui.turnaround;
+      document.getElementById('vrBtn').textContent = ui.vrMode;
+      document.getElementById('vrExitBtn').textContent = ui.normalMode;
+      document.getElementById('vrNextHdr').textContent = ui.vrNext;
+      document.getElementById('vrHoldBadge').textContent = ui.vrHolding;
     }
     const sim = document.getElementById('sim');
     sim.textContent = s.simText || '';
     sim.style.color = s.connected ? '#22c55e' : '#8ea0b8';
+    const vrSim = document.getElementById('vrSim');
+    vrSim.textContent = s.simText || '';
+    vrSim.className = 'vr-pill' + (s.connected ? ' ok' : '');
+
     document.getElementById('phase').textContent = s.phase || '—';
+    document.getElementById('vrPhase').textContent = s.phase || '—';
     const atc = document.getElementById('atc');
-    if(s.radioBusy){ atc.style.display='inline-block'; atc.textContent = s.radioLabel || ui.radioFallback; }
-    else atc.style.display='none';
+    const vrAtc = document.getElementById('vrAtc');
+    if(s.radioBusy){
+      const lbl = s.radioLabel || ui.radioFallback;
+      atc.style.display='inline-block'; atc.textContent = lbl;
+      vrAtc.style.display='inline-block'; vrAtc.textContent = lbl;
+    } else {
+      atc.style.display='none';
+      vrAtc.style.display='none';
+    }
+    document.getElementById('vrHoldBadge').style.display = s.holding ? 'inline-block' : 'none';
     document.getElementById('ac').textContent = s.aircraft || '';
+    document.getElementById('vrAc').textContent = s.aircraft || '';
     const ofp = document.getElementById('ofp');
     if(s.ofpSummary){ ofp.style.display='block'; ofp.textContent = '✈ SimBrief · ' + s.ofpSummary; }
     else ofp.style.display='none';
@@ -442,32 +598,69 @@ async function poll(){
     else ldg.style.display='none';
 
     const offer = document.getElementById('offer');
-    if(s.offer){ offer.style.display='flex'; document.getElementById('offerTxt').textContent = s.offer; }
-    else offer.style.display='none';
+    const vrOffer = document.getElementById('vrOffer');
+    if(s.offer){
+      offer.style.display='flex'; document.getElementById('offerTxt').textContent = s.offer;
+      vrOffer.style.display='flex'; document.getElementById('vrOfferTxt').textContent = s.offer;
+    } else {
+      offer.style.display='none';
+      vrOffer.style.display='none';
+    }
 
     document.getElementById('lt').textContent = s.listTitle || '';
     document.getElementById('ch').textContent = s.challenge || '';
     document.getElementById('re').textContent = s.response || '';
     document.getElementById('rd').textContent = s.reading || '';
-    document.getElementById('holdBtn').textContent = s.holding ? ui.resume : ui.hold;
+    const holdLabel = s.holding ? ui.resume : ui.hold;
+    document.getElementById('holdBtn').textContent = holdLabel;
+    document.getElementById('vrHoldBtn').textContent = holdLabel;
+
+    const items = s.items || [];
+    const curIdx = items.findIndex(it => it.current);
+    document.getElementById('vrLt').textContent = s.listTitle || ui.title;
+    document.getElementById('vrProg').textContent = curIdx >= 0 ? `${curIdx + 1}/${items.length}` : '';
+    document.getElementById('vrCh').textContent = s.challenge || ui.vrIdle;
+    document.getElementById('vrRe').textContent = s.response || '';
+    document.getElementById('vrRd').textContent = s.reading || (!items.length && !s.response ? ui.vrIdle : '');
 
     const sb = document.getElementById('sbHint');
+    const vrHint = document.getElementById('vrHint');
     if(s.itemHint){
       sb.style.display='block';
       sb.textContent = s.itemHint;
       sb.style.background = s.itemHintWarn ? '#3b2109' : '#112638';
       sb.style.color = s.itemHintWarn ? '#fcd34d' : '#7dd3fc';
-    } else sb.style.display='none';
+      vrHint.style.display='block';
+      vrHint.textContent = s.itemHint;
+      vrHint.style.background = s.itemHintWarn ? '#3b1e00' : '#0b253a';
+      vrHint.style.borderColor = s.itemHintWarn ? '#f59e0b' : '#38bdf8';
+      vrHint.style.color = s.itemHintWarn ? '#fde047' : '#bae6fd';
+    } else {
+      sb.style.display='none';
+      vrHint.style.display='none';
+    }
+
+    const upcoming = curIdx >= 0 ? items.slice(curIdx + 1, curIdx + 4) : [];
+    const vrNext = document.getElementById('vrNext');
+    if(upcoming.length > 0){
+      vrNext.style.display = 'flex';
+      document.getElementById('vrNextList').innerHTML = upcoming.map(it =>
+        `<div class="vr-nrow"><span class="vr-nchal">${esc(it.challenge)}</span><span class="vr-nans">${esc(it.answer)}</span></div>`
+      ).join('');
+    } else {
+      vrNext.style.display = 'none';
+      document.getElementById('vrNextList').innerHTML = '';
+    }
 
     document.getElementById('lists').innerHTML = (s.lists||[]).map(l =>
       `<button class="lchip ${l.current?'cur':''} ${l.done?'done':''}" data-checklist="${esc(l.id)}">${l.done?'✓ ':''}${esc(l.title)}</button>`
     ).join('');
 
-    document.getElementById('items').innerHTML = (s.items||[]).map(it =>
+    document.getElementById('items').innerHTML = items.map(it =>
       `<div class="row ${it.current?'cur':''}"><span>${esc(it.mark)} ${esc(it.challenge)}</span><span style="color:var(--acc)">${esc(it.answer)}</span></div>`
     ).join('') || `<div class="sub" style="padding:6px">${esc(ui.empty)}</div>`;
 
-    if(tab === 1){
+    if(tab === 1 && !vrMode){
       document.getElementById('vCard').innerHTML = (s.card||[]).map(c =>
         `<div class="csec"><h4><span>${esc(c.title)}</span><button style="padding:5px 10px;font-size:12px" data-checklist="${esc(c.id)}">${esc(ui.start)}</button></h4>` +
         c.items.map(i => `<div class="row"><span>${esc(i.c)}</span><span style="color:var(--dim)">${esc(i.r)}</span></div>`).join('') +

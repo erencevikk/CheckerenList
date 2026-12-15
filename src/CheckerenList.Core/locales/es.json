@@ -799,5 +799,18 @@
   "New aircraft: Embraer Phenom 300E (FSReborn) with 12 checklists. Not yet tried in the aircraft; only standard simulator values are read and you confirm the other items.": "Nuevo avión: Embraer Phenom 300E (FSReborn) con 12 listas de comprobación. Aún no se ha probado en el avión; solo se leen los valores estándar del simulador y tú confirmas los demás puntos.",
   "The last checklist lines that used the Windows voice are now read in Eren's voice.": "Las últimas frases de checklist que usaban la voz de Windows ahora se leen con la voz de Eren.",
   "The 10,000 ft call no longer waits for ATC; it is said at the crossing, and repeated if it is cut off.": "El aviso de 10.000 ft ya no espera al ATC; se dice en el momento del cruce y se repite si se corta.",
-  "A “checklist ready” or “checklist complete” cut off by the radio is said again, and a waiting checklist opens after 8 s of ATC silence.": "Un “checklist ready” o “checklist complete” cortado por la radio se repite, y una checklist en espera se abre tras 8 s de silencio del ATC."
+  "A “checklist ready” or “checklist complete” cut off by the radio is said again, and a waiting checklist opens after 8 s of ATC silence.": "Un “checklist ready” o “checklist complete” cortado por la radio se repite, y una checklist en espera se abre tras 8 s de silencio del ATC.",
+  "Volume now goes up to 200%; a limiter keeps it from clipping. Settings → Quick setup → Volume.": "El volumen ahora llega hasta el 200 %; un limitador evita la distorsión. Ajustes → Configuración rápida → Volumen.",
+  "VR View": "Vista VR",
+  "Normal View": "Vista normal",
+  "Up next": "A continuación",
+  "No active checklist — start by voice or wait for auto-trigger.": "No hay ninguna checklist activa — iníciala por voz o espera el disparo automático.",
+  "Use in VR (OpenKneeboard / OVR Toolkit / XSOverlay)": "Usar en VR (OpenKneeboard / OVR Toolkit / XSOverlay)",
+  "VR URL (127.0.0.1)": "Dirección VR (127.0.0.1)",
+  "Copy VR URL": "Copiar dirección VR",
+  "Open VR view": "Abrir vista VR",
+  "Copied": "Copiado",
+  "Start kneeboard & get VR URL": "Activar kneeboard y obtener dirección VR",
+  "OpenKneeboard: add a Web Dashboard tab and paste the 127.0.0.1 URL above.\nOVR Toolkit / XSOverlay: open the VR view in a small browser window on this PC and pin it in VR (or capture the 'CheckerenList mini' window in Fixed mode).\nVoice push-to-talk works in VR as usual. Not yet tested in a VR headset.": "OpenKneeboard: añade una pestaña Web Dashboard y pega la dirección 127.0.0.1 de arriba.\nOVR Toolkit / XSOverlay: abre la vista VR en una ventana pequeña del navegador en este PC y fíjala en VR (o captura la ventana 'CheckerenList mini' en modo Fijo).\nPulsar para hablar funciona igual en VR. Aún no se ha probado con visor VR.",
+  "Kneeboard now has a large, high-contrast VR view (?vr=1) that follows the active item, plus a Use in VR section in Settings for OpenKneeboard, OVR Toolkit, and XSOverlay. Not yet tested in a VR headset.": "El kneeboard ahora incluye una vista VR grande y de alto contraste (?vr=1) que sigue el elemento activo, además de la sección Usar en VR en Ajustes para OpenKneeboard, OVR Toolkit y XSOverlay. Aún no se ha probado con visor VR."
 }

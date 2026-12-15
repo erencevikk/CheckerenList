@@ -799,5 +799,18 @@
   "New aircraft: Embraer Phenom 300E (FSReborn) with 12 checklists. Not yet tried in the aircraft; only standard simulator values are read and you confirm the other items.": "新增机型：Embraer Phenom 300E（FSReborn），含 12 份检查单。尚未在该机型中实测；仅读取模拟器标准数值，其余项目由你确认。",
   "The last checklist lines that used the Windows voice are now read in Eren's voice.": "此前由 Windows 语音朗读的最后几句检查单语句，现在改用 Eren 的声音。",
   "The 10,000 ft call no longer waits for ATC; it is said at the crossing, and repeated if it is cut off.": "10,000 ft 提示不再等待 ATC：穿越高度时立即播报，被打断时会重播。",
-  "A “checklist ready” or “checklist complete” cut off by the radio is said again, and a waiting checklist opens after 8 s of ATC silence.": "被无线电打断的“checklist ready”和“checklist complete”会重新播报；等待中的检查单在 ATC 静默 8 秒后打开。"
+  "A “checklist ready” or “checklist complete” cut off by the radio is said again, and a waiting checklist opens after 8 s of ATC silence.": "被无线电打断的“checklist ready”和“checklist complete”会重新播报；等待中的检查单在 ATC 静默 8 秒后打开。",
+  "Volume now goes up to 200%; a limiter keeps it from clipping. Settings → Quick setup → Volume.": "音量现在最高可调到 200%，限幅器可防止爆音。设置 → 快速设置 → 音量。",
+  "VR View": "VR 视图",
+  "Normal View": "普通视图",
+  "Up next": "接下来",
+  "No active checklist — start by voice or wait for auto-trigger.": "当前没有活动检查单 — 请通过语音启动或等待自动触发。",
+  "Use in VR (OpenKneeboard / OVR Toolkit / XSOverlay)": "在 VR 中使用（OpenKneeboard / OVR Toolkit / XSOverlay）",
+  "VR URL (127.0.0.1)": "VR 地址 (127.0.0.1)",
+  "Copy VR URL": "复制 VR 地址",
+  "Open VR view": "打开 VR 视图",
+  "Copied": "已复制",
+  "Start kneeboard & get VR URL": "开启 kneeboard 并获取 VR 地址",
+  "OpenKneeboard: add a Web Dashboard tab and paste the 127.0.0.1 URL above.\nOVR Toolkit / XSOverlay: open the VR view in a small browser window on this PC and pin it in VR (or capture the 'CheckerenList mini' window in Fixed mode).\nVoice push-to-talk works in VR as usual. Not yet tested in a VR headset.": "OpenKneeboard：添加 Web Dashboard 标签页并粘贴上面的 127.0.0.1 地址。\nOVR Toolkit / XSOverlay：在此电脑上用小号浏览器窗口打开 VR 视图并在 VR 中固定该窗口（或在固定模式下捕获“CheckerenList mini”窗口）。\n语音按键通话在 VR 中照常工作。尚未在 VR 头显中实测。",
+  "Kneeboard now has a large, high-contrast VR view (?vr=1) that follows the active item, plus a Use in VR section in Settings for OpenKneeboard, OVR Toolkit, and XSOverlay. Not yet tested in a VR headset.": "Kneeboard 新增跟随当前项目的大字高对比度 VR 视图 (?vr=1)，并在设置中添加了面向 OpenKneeboard、OVR Toolkit 和 XSOverlay 的“在 VR 中使用”说明。尚未在 VR 头显中实测。"
 }
