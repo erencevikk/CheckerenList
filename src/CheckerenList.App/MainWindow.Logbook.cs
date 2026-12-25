@@ -138,7 +138,7 @@ public partial class MainWindow
         retryJournalAfter = journalWriteFailed ? now.AddSeconds(5) : default;
     }
 
-    private void FlushLogbook()
+    private void FlushLogbook(bool reportFailure = true)
     {
         if (journalStore is null || journalTracker is null || options.Isolated) return;
         CollectJournalWrites(DateTimeOffset.UtcNow);
@@ -146,7 +146,7 @@ public partial class MainWindow
             pendingJournalWrites[snap.Header.Id] = snap;
         var failures = journalStore.Save(pendingJournalWrites.Values.ToArray());
         foreach (var (_, error) in failures) Log.Write("flight log save on exit", error);
-        if (failures.Count > 0)
+        if (failures.Count > 0 && reportFailure)
             MessageBox.Show(this, L("Son uçuş değişiklikleri diske yazılamadı.",
                 "The final flight changes could not be saved."), "CheckerenList", MessageBoxButton.OK, MessageBoxImage.Warning);
     }

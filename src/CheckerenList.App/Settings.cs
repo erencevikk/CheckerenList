@@ -38,6 +38,8 @@ public sealed class AppSettings
     public bool CheckUpdates { get; set; } = true;
     /// <summary>The window's X hides the app next to the clock; false: the X quits.</summary>
     public bool CloseToTray { get; set; } = true;
+    /// <summary>An instance started by MSFS (EXE.xml) closes itself 10 s after MSFS is gone; manual starts stay.</summary>
+    public bool CloseWithSimulator { get; set; } = true;
     /// <summary>Optional controller button for push-to-talk ("JOY:vendor:product:button"); empty: none.</summary>
     public string JoystickPtt { get; set; } = "";
     public string JoystickRadioPtt { get; set; } = "";

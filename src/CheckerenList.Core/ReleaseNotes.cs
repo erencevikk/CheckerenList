@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 31),
+        [
+            ("MSFS'in başlattığı (EXE.xml) kopya, MSFS kapanınca 10 saniye sonra kendiliğinden çıkar. Elle ya da Windows'la açılan kopya açık kalır. Ayarlar → Hızlı kurulum → MSFS kapanınca kapatılabilir.",
+             "The copy MSFS started (EXE.xml) closes by itself 10 seconds after MSFS has gone. A copy started by hand or by Windows stays open. Settings → Quick setup → When MSFS closes turns it off."),
+            ("Bağlantının kopması tek başına çıkış nedeni değildir; uçuş günlüğü ve konuşma tamamlanır, ön planda açık pencere varsa gizlenene/küçültülene kadar beklenir.",
+             "Losing the link alone does not exit; the flight log and speech finish first, and a window open in the foreground delays exit until it is hidden or minimised.")
+        ]),
         new(new AppVersion(0, 6, 30),
         [
             ("Kneeboard sayfasına aktif maddeyi takip eden büyük, yüksek kontrastlı VR görünümü (?vr=1) ve Ayarlar'a OpenKneeboard, OVR Toolkit ve XSOverlay için VR'da kullan bölümü eklendi. VR gözlükle henüz denenmedi.",

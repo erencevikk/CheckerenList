@@ -1190,6 +1190,10 @@ public partial class MainWindow
             BuildSettings();
         };
         Row("MSFS", withMsfs);
+        Row(L("MSFS kapanınca", "When MSFS closes"), Toggle(
+            L("MSFS'in başlattığı kopya kendiliğinden kapansın (elle açılan kalır)",
+              "Close the copy MSFS started (manual starts stay open)"),
+            Settings.CloseWithSimulator, v => Settings.CloseWithSimulator = v));
         var quickPractice = new Button { Content = L("İlk uçuş provasını aç", "Open first-flight practice"), HorizontalAlignment = HorizontalAlignment.Left };
         quickPractice.Click += (_, _) => StartFirstFlightPractice();
         Row(L("Ses ve tuş provası", "Practice"), quickPractice);

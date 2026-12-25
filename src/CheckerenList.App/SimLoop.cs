@@ -7,7 +7,7 @@ namespace CheckerenList.App;
 /// Polls the simulator on one background task. While nothing is connected it only tries now and then; when a
 /// simulator closes, data requests stop with it.
 /// </summary>
-public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : IDisposable
+public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish, Func<string, ISimSource[]>? sourceFactory = null) : IDisposable
 {
     private CancellationTokenSource? stop;
     private Task? task;
@@ -29,9 +29,9 @@ public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : ID
 
     private async Task Run(string choice, CancellationToken token)
     {
-        using var msfs = new MsfsSource(() => settings.SimConnectPath, () => settings.Language);
-        using var xplane = new XPlaneSource(language: () => settings.Language);
-        ISimSource[] sources = choice switch { "msfs" => [msfs], "xplane" => [xplane], _ => [msfs, xplane] };
+        using var msfs = sourceFactory is null ? new MsfsSource(() => settings.SimConnectPath, () => settings.Language) : null;
+        using var xplane = sourceFactory is null ? new XPlaneSource(language: () => settings.Language) : null;
+        ISimSource[] sources = sourceFactory?.Invoke(choice) ?? (choice switch { "msfs" => [msfs!], "xplane" => [xplane!], _ => [msfs!, xplane!] });
         ISimSource? active = null;
         bool wasConnected = false;
         while (!token.IsCancellationRequested)
@@ -65,6 +65,7 @@ public sealed class SimLoop(AppSettings settings, Action<Snapshot> publish) : ID
                 catch (OperationCanceledException) { break; }
             }
         }
+        if (wasConnected) publish(new Snapshot { Time = DateTimeOffset.UtcNow });
     }
 
     public void Stop()

@@ -812,5 +812,9 @@
   "Copied": "已复制",
   "Start kneeboard & get VR URL": "开启 kneeboard 并获取 VR 地址",
   "OpenKneeboard: add a Web Dashboard tab and paste the 127.0.0.1 URL above.\nOVR Toolkit / XSOverlay: open the VR view in a small browser window on this PC and pin it in VR (or capture the 'CheckerenList mini' window in Fixed mode).\nVoice push-to-talk works in VR as usual. Not yet tested in a VR headset.": "OpenKneeboard：添加 Web Dashboard 标签页并粘贴上面的 127.0.0.1 地址。\nOVR Toolkit / XSOverlay：在此电脑上用小号浏览器窗口打开 VR 视图并在 VR 中固定该窗口（或在固定模式下捕获“CheckerenList mini”窗口）。\n语音按键通话在 VR 中照常工作。尚未在 VR 头显中实测。",
-  "Kneeboard now has a large, high-contrast VR view (?vr=1) that follows the active item, plus a Use in VR section in Settings for OpenKneeboard, OVR Toolkit, and XSOverlay. Not yet tested in a VR headset.": "Kneeboard 新增跟随当前项目的大字高对比度 VR 视图 (?vr=1)，并在设置中添加了面向 OpenKneeboard、OVR Toolkit 和 XSOverlay 的“在 VR 中使用”说明。尚未在 VR 头显中实测。"
+  "Kneeboard now has a large, high-contrast VR view (?vr=1) that follows the active item, plus a Use in VR section in Settings for OpenKneeboard, OVR Toolkit, and XSOverlay. Not yet tested in a VR headset.": "Kneeboard 新增跟随当前项目的大字高对比度 VR 视图 (?vr=1)，并在设置中添加了面向 OpenKneeboard、OVR Toolkit 和 XSOverlay 的“在 VR 中使用”说明。尚未在 VR 头显中实测。",
+  "When MSFS closes": "MSFS 关闭时",
+  "Close the copy MSFS started (manual starts stay open)": "关闭由 MSFS 启动的副本（手动启动的副本保持打开）",
+  "The copy MSFS started (EXE.xml) closes by itself 10 seconds after MSFS has gone. A copy started by hand or by Windows stays open. Settings → Quick setup → When MSFS closes turns it off.": "由 MSFS（EXE.xml）启动的副本会在 MSFS 关闭 10 秒后自动退出。手动或由 Windows 启动的副本保持打开。可在设置 → 快速设置 → MSFS 关闭时中关闭此行为。",
+  "Losing the link alone does not exit; the flight log and speech finish first, and a window open in the foreground delays exit until it is hidden or minimised.": "仅连接断开不会退出；飞行日志和语音会先完成，位于前台的窗口会延迟退出，直到被隐藏或最小化。"
 }

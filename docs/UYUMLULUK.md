@@ -1,5 +1,11 @@
 # Uyumluluk ve test matrisi
 
+## 25.12.2026 · v0.6.31
+
+- .NET SDK 10.0.115 ile `CheckerenList.sln` Release derlemesi: **0 uyarı, 0 hata**.
+- **255/255** otomatik test geçti (`recordings/` bu kopyada bulunduğu için ses testleri de dahil). Denetim düzeltmeleri sahte süreç listesi ve sahte saatle sınandı: elle/Windows açılışı ve kapalı ayar (`CloseWithSimulator`), MSFS kapanınca 10 sn ve **5 sn'lik** süreç kontrol aralığı, bağlantı "connected" kalsa bile çökme sonrası çıkış (paused/menü/loading), normal kapanış ve link koptuktan sonra çökme, MSFS 2020+2024 birlikte, okunamayan süreç listesinin "unknown" sayılması, uyku/uyanma sonrası sayacın baştan başlaması, X-Plane linkinin yalnız gerçek veri veya X-Plane süreci varken engellemesi, 10 sn içinde yeniden başlama, hiç simülatör görmemiş kopya, iş sürerken ve ön plan penceresi açıkken gecikme, ayarın anında etkisi/kalıcılığı, MSFS açılışında güncelleme bildiriminin ana pencereyi öne getirmemesi, SimLoop yeniden başlatmasının "disconnected" yayınlaması ve 10 dilde yeni metinler.
+- **Sınanmadı:** Gerçek MSFS 2020/2024 veya X-Plane 12 ile canlı açılış/kapanış, gerçek `EXE.xml` kaydının `--msfs` ile başlatması, WPF GUI'de `MainWindow.Quit` sonrası ayar/tray/audio/mikrofon geri yüklemesi, Win32 `GetForegroundWindow` ile ön plan penceresi algısı, gerçek uçuş günlüğü ve konuşma sürerken otomatik çıkış, gerçek Win32 erişim hatası ve gerçek PC uyku/uyanması.
+
 ## 16.12.2026 · v0.6.30
 
 - 240/240 Release testi geçti: VR kneeboard sayfası (`?vr=1`), eşlik eden `127.0.0.1` yerel dinleyici, 10 dilde VR arayüz/sürüm notu eşliği, %200 ses artışı ve limiter tavanı otomatik testlerle sınandı.

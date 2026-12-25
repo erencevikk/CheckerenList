@@ -5472,8 +5472,388 @@ Test("ATC speaking again holds a checklist that was read in a gap of the reply w
     Check(session.Engine.State == RunState.Running, "not resumed after the reply window");
 });
 
+Test("simulator exit stays for hand, Windows and setting-off starts", () =>
+{
+    var processes = new List<string> { "FlightSimulator2024" };
+    var gate = new SimulatorExitGate(() => processes);
+    var now = epoch;
+    for (int i = 0; i < 5; i++, now = now.AddSeconds(1))
+        Check(!gate.Observe(now, startedBySimulator: false, enabled: true, SimLink.Msfs, false, false, false), "manual start exited while connected");
+    processes.Clear();
+    for (int i = 0; i < 60; i++, now = now.AddSeconds(1))
+        Check(!gate.Observe(now, startedBySimulator: false, enabled: true, SimLink.Down, false, false, false), "manual start auto-exited");
+    Check(gate.ProcessChecks == 0, "manual start checked processes");
+    for (int i = 0; i < 60; i++, now = now.AddSeconds(1))
+        Check(!gate.Observe(now, startedBySimulator: false, enabled: true, SimLink.Down, false, false, false), "Windows start auto-exited");
+
+    var off = new SimulatorExitGate(() => []);
+    var t = epoch;
+    for (int i = 0; i < 5; i++, t = t.AddSeconds(1))
+        Check(!off.Observe(t, startedBySimulator: true, enabled: false, SimLink.Msfs, false, false, false), "off setting exited while connected");
+    for (int i = 0; i < 60; i++, t = t.AddSeconds(1))
+        Check(!off.Observe(t, startedBySimulator: true, enabled: false, SimLink.Down, false, false, false), "off setting auto-exited");
+    Check(off.ProcessChecks == 0 && !off.ExitRequested, "off setting checked processes or requested exit");
+});
+
+Test("simulator exit closes 10 s after MSFS is gone and checks every 5 s", () =>
+{
+    var processes = new List<string> { "FlightSimulator", "explorer" };
+    var gate = new SimulatorExitGate(() => processes);
+    Check(!gate.Observe(epoch, true, true, SimLink.Down, false, false, false), "closed on first sight");
+    Check(gate.SeenSimulator && gate.ProcessChecks == 1, "first process check missing");
+    processes.Remove("FlightSimulator");
+    for (int second = 1; second < 10; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed before 10 s at " + second);
+    Check(gate.Observe(epoch.AddSeconds(10), true, true, SimLink.Down, false, false, false), "did not close after 10 s");
+    Check(gate.ProcessChecks == 3, "process check cadence wrong: " + gate.ProcessChecks);
+});
+
+Test("simulator exit closes when MSFS crashes while the link still says connected", () =>
+{
+    var processes = new List<string> { "FlightSimulator2024" };
+    var gate = new SimulatorExitGate(() => processes);
+    Check(!gate.Observe(epoch, true, true, SimLink.Msfs, false, false, false), "closed on first sight");
+    Check(gate.ProcessChecks == 1, "process list not read while the MSFS link was up");
+    processes.Clear();
+    for (int second = 1; second < 10; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Msfs, false, false, false), "closed before 10 s at " + second);
+    Check(gate.Observe(epoch.AddSeconds(10), true, true, SimLink.Msfs, false, false, false),
+        "did not close while the stale MSFS link still said connected");
+    Check(gate.ProcessChecks == 3, "expected checks at 0, 5 and 10 s, got " + gate.ProcessChecks);
+});
+
+Test("simulator exit handles a normal simulator quit and a crash after the link drops", () =>
+{
+    var processes = new List<string> { "FlightSimulator2024" };
+    var gate = new SimulatorExitGate(() => processes);
+    var t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Msfs, false, false, false), "closed while linked");
+    Check(gate.ProcessChecks == 1, "process list not read while link was up");
+    processes.Clear();
+    bool exit = false;
+    int elapsed = 0;
+    for (; elapsed < 13 && !exit; elapsed++)
+    {
+        t = t.AddSeconds(1);
+        exit = gate.Observe(t, true, true, SimLink.Down, false, false, false);
+    }
+    Check(exit && elapsed >= 10 && elapsed <= 12, "normal quit timing wrong: " + elapsed);
+
+    processes = ["FlightSimulator"];
+    gate = new SimulatorExitGate(() => processes);
+    t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Msfs, false, false, false), "closed while MSFS link alive");
+    processes.Clear();
+    t = t.AddSeconds(1);
+    Check(!gate.Observe(t, true, true, SimLink.Msfs, false, false, false), "closed on a stale link");
+    Check(gate.ProcessChecks == 1, "crashed sim probed every tick instead of every 5 s");
+    exit = false;
+    for (; t < epoch.AddSeconds(20) && !exit;)
+    {
+        t = t.AddSeconds(1);
+        exit = gate.Observe(t, true, true, SimLink.Msfs, false, false, false);
+    }
+    Check(exit && t >= epoch.AddSeconds(10), "crash did not close 10 s after the last sign of MSFS");
+    Check(gate.ProcessChecks == 3, "crash check cadence wrong: " + gate.ProcessChecks);
+});
+
+Test("simulator exit watches MSFS 2020 and 2024 together", () =>
+{
+    var processes = new List<string> { "FlightSimulator", "FlightSimulator2024" };
+    var gate = new SimulatorExitGate(() => processes);
+    var t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed with both simulators running");
+    processes.Remove("FlightSimulator");
+    for (int i = 0; i < 30; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed while MSFS 2024 still ran");
+    }
+    processes.Clear();
+    bool exit = false;
+    int waited = 0;
+    while (!exit && waited < 20)
+    {
+        t = t.AddSeconds(1);
+        waited++;
+        exit = gate.Observe(t, true, true, SimLink.Down, false, false, false);
+    }
+    Check(exit && waited >= 10 && waited <= 12, "both simulators gone timing wrong: " + waited);
+    Check(SimulatorExitGate.LinkOf(new Snapshot { Connected = true, Sim = SimKind.XPlane12 }) == SimLink.Other, "X-Plane link not Other");
+    Check(SimulatorExitGate.LinkOf(new Snapshot { Connected = true, Sim = SimKind.Msfs2020 }) == SimLink.Msfs, "MSFS 2020 link wrong");
+    Check(SimulatorExitGate.LinkOf(new Snapshot { Connected = true, Sim = SimKind.Msfs2024 }) == SimLink.Msfs, "MSFS 2024 link wrong");
+    Check(SimulatorExitGate.LinkOf(new Snapshot()) == SimLink.Down, "down link wrong");
+});
+
+Test("X-Plane link blocks exit only while it sends data or its process exists", () =>
+{
+    var processes = new List<string> { "FlightSimulator" };
+    var gate = new SimulatorExitGate(() => processes);
+    var t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed on first sight");
+    processes.Clear();
+    for (int i = 0; i < 30; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Other, true, false, false), "closed while X-Plane really sent data");
+    }
+    Check(gate.ProcessChecks == 7, "process list not read every 5 s while X-Plane was linked: " + gate.ProcessChecks);
+    Check(gate.Observe(t.AddSeconds(1), true, true, SimLink.Other, false, false, false),
+        "stale X-Plane link without its process still blocked the exit");
+
+    processes = ["FlightSimulator"];
+    gate = new SimulatorExitGate(() => processes);
+    t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed on first sight (process)");
+    processes.Clear();
+    processes.Add("X-Plane");
+    for (int i = 0; i < 30; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Other, false, false, false), "closed while the X-Plane process existed");
+    }
+    Check(gate.ProcessChecks == 7, "process list not read every 5 s with X-Plane process: " + gate.ProcessChecks);
+    processes.Remove("X-Plane");
+    bool exit = false;
+    int waited = 0;
+    while (!exit && waited < 8)
+    {
+        t = t.AddSeconds(1);
+        waited++;
+        exit = gate.Observe(t, true, true, SimLink.Other, false, false, false);
+    }
+    Check(exit && waited <= 6, "did not close once X-Plane process and data were both gone: " + waited);
+    var snapshot = new Snapshot { Connected = true, Sim = SimKind.XPlane12, Time = epoch };
+    Check(SimulatorExitGate.LinkSendingData(snapshot, epoch.AddSeconds(1)), "fresh X-Plane snapshot not treated as live data");
+    Check(!SimulatorExitGate.LinkSendingData(snapshot, epoch.AddSeconds(10)), "stale X-Plane snapshot treated as live data");
+});
+
+Test("simulator exit restarts its 10 s count when the simulator comes back within 10 s", () =>
+{
+    var processes = new List<string> { "FlightSimulator" };
+    var gate = new SimulatorExitGate(() => processes);
+    var t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed on first sight");
+    processes.Clear();
+    for (int i = 0; i < 8; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed before restart");
+    }
+    processes.Add("FlightSimulator");
+    for (int i = 0; i < 12; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed after restart within 10 s");
+    }
+    Check(gate.SeenSimulator && !gate.ExitRequested, "restart was not seen");
+    processes.Clear();
+    bool exit = false;
+    int waited = 0;
+    while (!exit && waited < 20)
+    {
+        t = t.AddSeconds(1);
+        waited++;
+        exit = gate.Observe(t, true, true, SimLink.Down, false, false, false);
+    }
+    Check(exit && waited >= 10 && waited <= 12, "did not close after the final disappearance: " + waited);
+});
+
+Test("simulator exit never closes when no MSFS process was ever seen", () =>
+{
+    var gate = new SimulatorExitGate(() => ["notepad", "explorer"]);
+    var t = epoch;
+    for (int i = 0; i < 60; i++, t = t.AddSeconds(1))
+        Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed without ever seeing a simulator");
+    Check(!gate.SeenSimulator && !gate.ExitRequested && gate.ProcessChecks == 12, "unexpected process checks: " + gate.ProcessChecks);
+});
+
+Test("simulator exit waits for work in progress and a foreground window, then exits", () =>
+{
+    var processes = new List<string> { "FlightSimulator" };
+    var gate = new SimulatorExitGate(() => processes);
+    var t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "early exit");
+    processes.Clear();
+    for (int i = 0; i < 10; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Down, false, true, false), "exited while work was in progress");
+    }
+    Check(gate.ExitRequested, "exit was not requested after 10 s");
+    for (int i = 0; i < 5; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!gate.Observe(t, true, true, SimLink.Down, false, true, false), "exited during work in progress");
+    }
+    t = t.AddSeconds(1);
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, true), "exited while a foreground window was open");
+    t = t.AddSeconds(1);
+    Check(gate.Observe(t, true, true, SimLink.Down, false, false, false), "did not exit after work finished and the window was hidden or minimised");
+
+    var returned = new List<string> { "FlightSimulator" };
+    var cancelled = new SimulatorExitGate(() => returned);
+    t = epoch;
+    Check(!cancelled.Observe(t, true, true, SimLink.Down, false, false, false), "early exit (return)");
+    returned.Clear();
+    for (int i = 0; i < 10; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!cancelled.Observe(t, true, true, SimLink.Down, false, false, true), "exited while foreground window was open");
+    }
+    Check(cancelled.ExitRequested, "pending exit missing under foreground window");
+    returned.Add("FlightSimulator2024");
+    for (int i = 0; i < 5; i++)
+    {
+        t = t.AddSeconds(1);
+        Check(!cancelled.Observe(t, true, true, SimLink.Down, false, false, true), "exited in foreground after simulator returned");
+    }
+    t = t.AddSeconds(1);
+    Check(!cancelled.Observe(t, true, true, SimLink.Down, false, false, false), "restart did not cancel the pending exit");
+    Check(!cancelled.ExitRequested, "pending exit survived the simulator restart");
+});
+
+Test("simulator exit treats an unreadable process list as unknown", () =>
+{
+    Check(SimulatorExitGate.RunningProcesses(_ => throw new System.ComponentModel.Win32Exception()) is null,
+        "a process list read error must be unknown, not absent");
+    var processes = new List<string> { "FlightSimulator" };
+    IReadOnlyCollection<string>? read = processes;
+    var gate = new SimulatorExitGate(() => read);
+    Check(!gate.Observe(epoch, true, true, SimLink.Down, false, false, false), "closed on first sight");
+    processes.Clear();
+    for (int second = 1; second < 10; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed early at " + second);
+    read = null;
+    Check(!gate.Observe(epoch.AddSeconds(10), true, true, SimLink.Down, false, false, false), "unknown process list closed the program");
+    Check(!gate.ExitRequested && gate.SeenSimulator, "unknown process list continued or reset the count");
+    read = processes;
+    for (int second = 11; second < 20; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed before 10 new s after unknown at " + second);
+    Check(gate.Observe(epoch.AddSeconds(20), true, true, SimLink.Down, false, false, false), "did not close 10 s after the unknown reading");
+
+    IReadOnlyCollection<string>? none = null;
+    var unseen = new SimulatorExitGate(() => none);
+    for (int second = 0; second <= 60; second++)
+        Check(!unseen.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "unknown started the count without a simulator");
+    Check(!unseen.SeenSimulator && !unseen.ExitRequested && unseen.ProcessChecks == 13, "unexpected unknown checks: " + unseen.ProcessChecks);
+});
+
+Test("simulator exit starts counting anew after PC sleep/resume", () =>
+{
+    var processes = new List<string> { "FlightSimulator" };
+    var gate = new SimulatorExitGate(() => processes);
+    Check(!gate.Observe(epoch, true, true, SimLink.Down, false, false, false), "closed on first sight");
+    processes.Clear();
+    for (int second = 1; second <= 6; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed before sleep at " + second);
+    var resume = epoch.AddSeconds(126);
+    Check(!gate.Observe(resume, true, true, SimLink.Down, false, false, false), "exited on resume");
+    Check(!gate.ExitRequested, "resume did not restart the count");
+    for (int second = 1; second < 10; second++)
+        Check(!gate.Observe(resume.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed before 10 s after resume at " + second);
+    Check(gate.Observe(resume.AddSeconds(10), true, true, SimLink.Down, false, false, false), "did not close 10 s after resume");
+});
+
+Test("close-with-simulator setting takes effect at once", () =>
+{
+    var processes = new List<string> { "FlightSimulator" };
+    var gate = new SimulatorExitGate(() => processes);
+    var t = epoch;
+    Check(!gate.Observe(t, true, true, SimLink.Down, false, false, false), "closed on first sight");
+    processes.Clear();
+    for (int second = 1; second <= 9; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed before 10 s");
+    Check(!gate.Observe(epoch.AddSeconds(10), true, false, SimLink.Down, false, false, false), "setting off did not take effect at once");
+    Check(!gate.ExitRequested, "pending exit survived turning the setting off");
+    processes.Add("FlightSimulator");
+    Check(!gate.Observe(epoch.AddSeconds(11), true, true, SimLink.Down, false, false, false), "closed after turning the setting back on");
+    processes.Clear();
+    for (int second = 12; second <= 20; second++)
+        Check(!gate.Observe(epoch.AddSeconds(second), true, true, SimLink.Down, false, false, false), "closed early after turn on at " + second);
+    Check(gate.Observe(epoch.AddSeconds(21), true, true, SimLink.Down, false, false, false), "did not close 10 s after turning the setting back on");
+});
+
+Test("update notice does not reveal the main window for an MSFS start", () =>
+{
+    Check(!CheckerenList.App.MainWindow.RevealMainWindowForUpdate(fromMsfs: true, minimized: true, hidden: true),
+        "an MSFS start revealed the main window for an update");
+    Check(!CheckerenList.App.MainWindow.RevealMainWindowForUpdate(true, false, true), "MSFS start revealed a hidden window");
+    Check(CheckerenList.App.MainWindow.RevealMainWindowForUpdate(false, true, false), "minimised manual start not revealed");
+    Check(CheckerenList.App.MainWindow.RevealMainWindowForUpdate(false, false, true), "hidden manual start not revealed");
+    Check(!CheckerenList.App.MainWindow.RevealMainWindowForUpdate(false, false, false), "visible manual start needlessly revealed");
+});
+
+Test("sim loop restart publishes a disconnected snapshot", () =>
+{
+    var settings = new CheckerenList.App.AppSettings { Source = "auto" };
+    var connected = new TaskCompletionSource<Snapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+    var disconnected = new TaskCompletionSource<Snapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+    using var loop = new CheckerenList.App.SimLoop(settings, snapshot =>
+    {
+        if (snapshot.Connected) connected.TrySetResult(snapshot);
+        else disconnected.TrySetResult(snapshot);
+    }, _ => [new FakeSimSource()]);
+    loop.Start(null);
+    Check(connected.Task.Wait(TimeSpan.FromSeconds(5)), "fake source never connected");
+    loop.Start(null);
+    Check(disconnected.Task.Wait(TimeSpan.FromSeconds(5)), "sim loop restart published no disconnected snapshot");
+});
+
+Test("close-with-simulator setting defaults on, persists off and new strings are localized", () =>
+{
+    Check(new CheckerenList.App.AppSettings().CloseWithSimulator, "CloseWithSimulator must default on");
+    string previous = CheckerenList.App.AppPaths.Data;
+    var folder = Directory.CreateTempSubdirectory("cl-simexit-").FullName;
+    try
+    {
+        CheckerenList.App.AppPaths.Data = folder;
+        var settings = new CheckerenList.App.SettingsStore();
+        Check(settings.Current.CloseWithSimulator, "fresh settings must default on");
+        settings.Current.CloseWithSimulator = false;
+        settings.Save();
+        var reloaded = new CheckerenList.App.SettingsStore();
+        Check(!reloaded.Current.CloseWithSimulator, "off setting was not saved");
+    }
+    finally
+    {
+        CheckerenList.App.AppPaths.Data = previous;
+        try { Directory.Delete(folder, true); } catch { }
+    }
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        string label = I18n.T(lang, "MSFS kapanınca", "When MSFS closes");
+        string toggle = I18n.T(lang, "MSFS'in başlattığı kopya kendiliğinden kapansın (elle açılan kalır)",
+            "Close the copy MSFS started (manual starts stay open)");
+        Check(!string.IsNullOrWhiteSpace(label) && !string.IsNullOrWhiteSpace(toggle), "empty setting string for " + lang);
+        if (lang != "en")
+            Check(label != "When MSFS closes" && toggle != "Close the copy MSFS started (manual starts stay open)",
+                "untranslated setting string for " + lang);
+    }
+    var notes = ReleaseNotes.ToShow("0.6.30", new AppVersion(0, 6, 31), firstRun: false);
+    Check(notes.Count == 1 && notes[0].Version == new AppVersion(0, 6, 31), "0.6.31 release notes missing");
+    var enLines = notes[0].Lines("en");
+    Check(enLines.Count == 2 && enLines[0].Contains("10 seconds"), "0.6.31 release notes wrong");
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        var lines = notes[0].Lines(lang);
+        Check(lines.Count == 2 && lines.All(l => !string.IsNullOrWhiteSpace(l)), $"empty 0.6.31 note for {lang}");
+        if (lang != "en")
+            Check(lines[0] != enLines[0] && lines[1] != enLines[1], $"untranslated 0.6.31 note for {lang}");
+    }
+});
+
 Console.WriteLine($"\n{passed} passed, {failed} failed");
 return failed == 0 ? 0 : 1;
+
+sealed class FakeSimSource : ISimSource
+{
+    public string Status => "fake";
+    public void SetProfile(AircraftProfile? profile) { }
+    public Task<Snapshot> PollAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new Snapshot { Time = DateTimeOffset.UtcNow, Connected = true, Sim = SimKind.Msfs2024 });
+    public void Dispose() { }
+}
 
 sealed class FakeCapture : NAudio.Wave.IWaveIn
 {

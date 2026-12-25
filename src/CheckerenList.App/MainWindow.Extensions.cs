@@ -964,9 +964,9 @@ public partial class MainWindow
         rendering = true;
     }
 
-    private void DisposeExtensions()
+    private void DisposeExtensions(bool reportFailure = true)
     {
-        FlushLogbook();
+        FlushLogbook(reportFailure);
         atcAudio?.Dispose();
         kneeboard?.Dispose();
         StopCopilotLink();

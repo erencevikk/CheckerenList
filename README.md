@@ -5,11 +5,11 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  [![Release 0.6.30](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
+  [![Release 0.6.31](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
-  ![240 tests passing](https://img.shields.io/badge/tests-240_passing-2e7d32?style=flat-square)
+  ![255 tests](https://img.shields.io/badge/tests-255-2e7d32?style=flat-square)
   [![Source license GPL-3.0](https://img.shields.io/badge/Source-GPL--3.0-006b80?style=flat-square)](LICENSE)
 
   **[English](#-english) · [Türkçe](#-türkçe) · [⬇️ Download / İndir](https://github.com/erencevikk/CheckerenList/releases/latest) · [▶️ Video](https://youtu.be/vOq34GsPcb4) · [Illustrated guide / Görsel kılavuz](docs/CheckerenList_Kilavuz.pdf)**
@@ -26,11 +26,13 @@
 
 | Requirements | Download |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.30 public beta:** [`CheckerenList-0.6.30-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.30) and its SHA-256 file on the Releases page. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.31 public beta:** [`CheckerenList-0.6.31-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.31) and its SHA-256 file on the Releases page. |
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG), Embraer Phenom 300E (FSReborn; new in 0.6.27, not yet tried in the aircraft). Other aircraft get a simple checklist that you confirm item by item.
 
 **VR:** Open **Settings → Advanced → Use in VR** to enable the local kneeboard and copy the `127.0.0.1` VR URL (`?vr=1`) for a large, high-contrast, no-scroll view in **OpenKneeboard** (Web Dashboard), **OVR Toolkit**, or **XSOverlay**. Voice push-to-talk works in VR as usual *(not yet tested in a VR headset)*.
+
+**Close with MSFS:** When MSFS starts CheckerenList from its `EXE.xml` (`--msfs`), the app checks the process list every 5 seconds regardless of the simulator link and closes itself 10 seconds after both MSFS processes are gone (this also works after a crash on a pause, menu or loading screen). An unreadable process list is treated as unknown and does not count; the count restarts after PC sleep/resume. An X-Plane link blocks closing only while X-Plane really sends data or its process exists. A copy started by hand or by Windows stays open. Turn this off in **Settings → Quick setup → When MSFS closes**.
 
 ### Your first checklist
 
@@ -49,9 +51,9 @@
 > [!IMPORTANT]
 > For flight simulation only. The executable is **not code-signed**, so Windows SmartScreen may warn you (**More info → Run anyway**). Check your download first:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.30-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.31-win-x64.zip -Algorithm SHA256
 > ```
-> If the value differs from `CheckerenList-0.6.30-win-x64.sha256.txt` on the Releases page, do not run it.
+> If the value differs from `CheckerenList-0.6.31-win-x64.sha256.txt` on the Releases page, do not run it.
 
 ➡️ The detailed sections below are in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
 
@@ -68,9 +70,11 @@
 
 | Gereksinimler | İndirme |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.30 herkese açık beta:** [`CheckerenList-0.6.30-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.30) ve SHA-256 dosyası Releases sayfasında. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.31 herkese açık beta:** [`CheckerenList-0.6.31-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.31) ve SHA-256 dosyası Releases sayfasında. |
 
 **VR:** **Ayarlar → Gelişmiş → VR'da kullan** bölümünden yerel kneeboard'ı açıp `127.0.0.1` VR adresini (`?vr=1`) kopyalayabilir, **OpenKneeboard** (Web Dashboard), **OVR Toolkit** veya **XSOverlay** içinde büyük, yüksek kontrastlı görünümü kullanabilirsin. Sesli bas-konuş VR'da da aynı şekilde çalışır *(gerçek VR gözlüğüyle henüz denenmedi)*.
+
+**MSFS kapanınca:** MSFS, CheckerenList'i `EXE.xml` üzerinden (`--msfs`) başlattıysa uygulama süreç listesini bağlantı durumundan bağımsız 5 saniyede bir okur ve MSFS 2020/2024 süreçleri 10 saniye yoksa kendiliğinden çıkar (duraklatma, menü veya yükleme ekranında çökme dahil). Okunamayan süreç listesi belirsiz sayılır ve sayacı başlatmaz/sürdürmez; PC uyku/uyanma sonrası sayaç baştan başlar. X-Plane bağlantısı yalnız X-Plane gerçekten veri gönderiyorsa veya X-Plane süreci varsa kapanmayı engeller. Elle veya Windows'la açılan kopya açık kalır. **Ayarlar → Hızlı kurulum → MSFS kapanınca** ile kapatılabilir.
 
 ### 🚀 İlk checklist
 
@@ -85,9 +89,9 @@
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.30-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.31-win-x64.zip -Algorithm SHA256
 > ```
-> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.30-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
+> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.31-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
 
 ## ✨ Özellikler
 
@@ -109,6 +113,7 @@
 | 📓 | **Uçuş kayıtları, 3B ödüller ve rütbeler** | `/100` iniş puanı, yaklaşma grafiği, rota izi, Checklist Karnesi, Tam SOP / Sıfır Uyuşmazlık / Kusursuz Uçuş 3B madalyaları, SOP serisi ve 3B kaptan rütbe rozetleri. PilotPing içe aktarma, CSV dışa aktarma |
 | 🔟 | **Ten thousand flow** | MSFS'te gösterge irtifası tırmanışta 9.500 ft, alçalışta 10.500 ft eşiğini geçince Eren'in kaydı çalar. ATC konuşmasını beklemez; checklist ya da bas-konuş sırasında 3 dakikaya kadar erteler |
 | 🤫 | **Sessiz izleme ve ilk uçuş provası** | Otomatik kararları yalnız günlüğe yazdır ya da simülatörsüz prova yap |
+| ⏻ | **MSFS kapanınca çıkış** | MSFS'in `EXE.xml` (`--msfs`) ile başlattığı kopya, süreç listesini bağlantıdan bağımsız 5 sn'de bir okuyup MSFS 2020/2024 süreçleri 10 sn yoksa kendiliğinden çıkar; bağlantı kopması tek başına çıkış nedeni değildir. Okunamayan liste belirsiz sayılır; uyku/uyanma sonrası sayaç baştan başlar. X-Plane linki yalnız gerçek veri veya X-Plane süreci varken engeller. Elle veya Windows'la açılan kopya açık kalır. **Ayarlar → Hızlı kurulum → MSFS kapanınca** ile kapatılabilir (varsayılan açık) |
 | 🧩 | **Özel profiller** | Kendi uçağın için JSON profil ekle; hatalı profil yüklenmez, nedeni gösterilir. Uygulamadaki düzenleyici checklist zamanlamasını değiştirir |
 | 🛡️ | **PMDG veri yayını denetimi** | 737/777 SDK veri yayını kapalıysa uyarır, tek tıkla `.bak` yedeğiyle açar |
 | 🌐 | **10 Arayüz dili** | İngilizce (varsayılan), Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince. Dil değişince arayüz anında güncellenir; sesli konuşma İngilizcedir |
@@ -190,6 +195,7 @@ Güvenilir telemetri "uymuyor" derken onaylarsan uygulama bir kez uyarır. İkin
 | **Tek motor taksi** | Varsayılan kapalı. Açılırsa Airbus After Start ve Boeing Before Taxi tek motorla ilerleyebilir. |
 | **Tandır düzeni** | A320 ailesi için ikinci tetik takımı (`timings.tandir`). |
 | **MSFS ile başlatma** | **Ayarlar → Başlangıç.** Yalnız `CheckerenList` kaydı yönetilir, değişiklikten önce yedek alınır. |
+| **MSFS kapanınca** | Yalnız `EXE.xml` (`--msfs`) ile açılan kopya, süreç listesini bağlantı durumundan bağımsız 5 sn'de bir okuyup MSFS 2020/2024 süreçleri 10 sn yoksa normal çıkış yoluyla kapanır (bağlantı "connected" kalsa bile). Okunamayan süreç listesi belirsiz sayılır; PC uyku/uyanma sonrası sayaç baştan başlar. X-Plane linki yalnız X-Plane gerçekten veri gönderiyorsa veya X-Plane süreci varsa kapanmayı engeller. Uçuş günlüğü ve konuşma biter, ön plandaki pencere gizlenene/küçültülene kadar beklenir. |
 | **Joystick** | Bas-konuş, telsiz PTT, Onayla ve Bekle için cihaz başına 128 düğmeye kadar. |
 
 ## 🥽 VR'da kullanım
@@ -258,7 +264,7 @@ flowchart LR
 | `profiles/` | Uçağa özel, sürümlü checklist ve sinyal eşlemeleri. **Yeni uçak = yeni JSON** |
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
-| `tests/` | Otomatik regresyon ve I18n testleri (**240 test geçti**) |
+| `tests/` | Otomatik regresyon ve I18n testleri (**255 test**; ayrıntılar [uyumluluk matrisinde](docs/UYUMLULUK.md)) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 
@@ -324,6 +330,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] Embraer Phenom 300E profili ve eksik kalan ses kayıtları (0.6.27); uçakta denenmesi bekliyor
 - [x] 10.000 ft anonsu ve telsizin kestiği checklist sözlerinin susmaması (0.6.28); uçuşta denenmesi bekliyor
 - [x] Ses seviyesi %200'e kadar (limiter ile) ve VR uyumlu büyük/yüksek kontrastlı kneeboard görünümü + Ayarlar VR rehberi (0.6.30)
+- [x] MSFS'in açtığı kopyanın MSFS kapanınca kendiliğinden çıkması (0.6.31); canlı MSFS'te denenmesi bekliyor
 - [ ] VR gözlükte denenmesi bekliyor (OpenKneeboard, OVR Toolkit, XSOverlay)
 - [ ] Rahat ses onayının canlı uçuşta denenmesi
 - [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
@@ -333,7 +340,7 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [ ] Türkçe sesli komut desteği
 - [ ] Kod imzalı EXE
 
-Son sürümlerde 10 dilli arayüz, ilk kurulum sihirbazı, doğal sesli başlatma komutları ve ATC sırasında kesintisiz bas-konuş desteği eklendi. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
+Son sürümlerde 10 dilli arayüz, ilk kurulum sihirbazı, doğal sesli başlatma komutları, ATC sırasında kesintisiz bas-konuş ve MSFS kapanınca kendiliğinden çıkış desteği eklendi. [Sürüm notları](docs/CODEX_ILERLEME.md) · [Uyumluluk ve testler](docs/UYUMLULUK.md)
 
 ## 📚 Belgeler
 

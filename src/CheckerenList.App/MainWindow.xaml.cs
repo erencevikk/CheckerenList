@@ -128,6 +128,7 @@ public partial class MainWindow : Window
         loop = new SimLoop(Settings, s => Dispatcher.BeginInvoke(() => { if (replay is null) latest = s; }));
         if (options.Replay is { } file) StartReplay(file);
         else loop.Start(session.Profile);
+        if (options.FromMsfs) simulatorExit = new SimulatorExitGate(SimulatorExitGate.RunningProcesses);
         timer.Tick += (_, _) => Tick();
         timer.Start();
         // A short press must not fall between two screen ticks.
@@ -217,11 +218,9 @@ public partial class MainWindow : Window
             UpdateBanner.Visibility = Visibility.Visible;
             if (release.Version is { } nextVersion)
                 tray?.NotifyUpdate(nextVersion.ToString(), Settings.Language);
-            if (options.FromMsfs || WindowState == WindowState.Minimized || !IsVisible)
-            {
-                card?.Close();
-                ShowFromTray();
-            }
+            bool reveal = RevealMainWindowForUpdate(options.FromMsfs, WindowState == WindowState.Minimized, !IsVisible);
+            if (options.FromMsfs || reveal) card?.Close();
+            if (reveal) ShowFromTray();
         }
         BuildSettings();
         rendering = true;
@@ -252,6 +251,7 @@ public partial class MainWindow : Window
     private void Tick()
     {
         var now = DateTimeOffset.UtcNow;
+        if (TickSimulatorExit(now)) return;
         if (replay is not null)
         {
             // Example data runs on the same one-second cadence as SimConnect.
@@ -670,6 +670,10 @@ public partial class MainWindow : Window
         $"variant={LogValue(AircraftIdentity.AircraftFolder(snapshot.Aircraft.Path))} " +
         $"profile={LogValue(profile?.Id ?? "")} profileVersion={LogValue(profile?.Version ?? "")}";
 
+    /// <summary>An update notice never un-minimises the window an MSFS start keeps out of the foreground.</summary>
+    internal static bool RevealMainWindowForUpdate(bool fromMsfs, bool minimized, bool hidden) =>
+        !fromMsfs && (minimized || hidden);
+
     internal static string FlightLogItem(HistoryEntry entry) =>
         $"item {entry.Checklist}/{entry.Item} {LogValue(entry.Challenge)} result={entry.Status} " +
         $"answer={LogValue(entry.Answer)} telemetry={LogValue(entry.Reading)} mismatch={entry.Mismatch} noData={entry.NoData}";
@@ -908,7 +912,7 @@ public partial class MainWindow : Window
         replay?.Dispose();
         mini?.Close();
         noticeWindow?.Close();
-        DisposeExtensions();
+        DisposeExtensions(!silentClose);
         if (options.Screenshot is null) store.Save();
     }
 }
