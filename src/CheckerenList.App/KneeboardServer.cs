@@ -230,10 +230,22 @@ public sealed class KneeboardServer : IDisposable
                 string path = qIdx >= 0 ? rawTarget[..qIdx] : rawTarget;
                 string query = qIdx >= 0 ? rawTarget[(qIdx + 1)..] : "";
                 string? providedKey = ExtractParam(query, "k");
+                bool loopback = client.Client.RemoteEndPoint is IPEndPoint remote && IPAddress.IsLoopback(remote.Address);
 
+                // EFB app (MSFS 2024) reads its page and API from this PC only: no QR token, but the
+                // page's XHRs must carry a custom header (browsers cannot add it cross-site without
+                // a CORS preflight, which this server never grants).
+                if (method == "GET" && path == "/efb/ping" && loopback)
+                {
+                    await WriteResponseAsync(stream, "200 OK", "text/plain; charset=utf-8", "ok", ct,
+                        "Access-Control-Allow-Origin: *\r\n");
+                    return;
+                }
+                bool efbClient = loopback && HasEfbHeader(headers);
+                bool efbPage = loopback && method == "GET" && path == "/efb";
                 if (!CryptographicOperations.FixedTimeEquals(
                         Encoding.UTF8.GetBytes(providedKey ?? ""),
-                        Encoding.UTF8.GetBytes(token)))
+                        Encoding.UTF8.GetBytes(token)) && !efbClient && !efbPage)
                 {
                     await WriteResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8",
                         "CheckerenList Mobil Checklist: QR kodu okutarak acin (gecersiz anahtar).", ct);
@@ -243,6 +255,11 @@ public sealed class KneeboardServer : IDisposable
                 if (method == "GET" && (path == "/" || path == "/index.html"))
                 {
                     await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", HtmlPage, ct);
+                    return;
+                }
+                if (method == "GET" && path == "/efb")
+                {
+                    await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", EfbPage, ct);
                     return;
                 }
                 if (method == "GET" && path == "/api/state")
@@ -303,6 +320,11 @@ public sealed class KneeboardServer : IDisposable
         catch (JsonException) { return null; }
     }
 
+    private static bool HasEfbHeader(string[] headers) =>
+        headers.Skip(1).Any(line =>
+            line.StartsWith("X-CheckerenList-EFB:", StringComparison.OrdinalIgnoreCase) &&
+            line[(line.IndexOf(':') + 1)..].Trim() == "1");
+
     private static string? ExtractParam(string query, string name)
     {
         foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
@@ -315,10 +337,10 @@ public sealed class KneeboardServer : IDisposable
         return null;
     }
 
-    private static async Task WriteResponseAsync(NetworkStream stream, string status, string contentType, string content, CancellationToken ct)
+    private static async Task WriteResponseAsync(NetworkStream stream, string status, string contentType, string content, CancellationToken ct, string extraHeaders = "")
     {
         byte[] payload = Encoding.UTF8.GetBytes(content);
-        string headers = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {payload.Length}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n";
+        string headers = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {payload.Length}\r\n{extraHeaders}Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n";
         byte[] hdrBytes = Encoding.ASCII.GetBytes(headers);
         await stream.WriteAsync(hdrBytes, ct);
         await stream.WriteAsync(payload, ct);
@@ -671,6 +693,238 @@ async function poll(){
 }
 setInterval(poll, 600);
 poll();
+</script>
+</body>
+</html>
+""";
+
+    /// <summary>
+    /// Large, conservative (ES5/CSS without variables or grid) view for the MSFS 2024 EFB app. The page is
+    /// served on loopback only and talks to the same state/command API with the X-CheckerenList-EFB header.
+    /// </summary>
+    private const string EfbPage = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>CheckerenList</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+#root{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;padding:8px;background:#000}
+#top{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;margin-bottom:6px}
+.pill{background:#0d1117;border:2px solid #475569;color:#fff;padding:4px 9px;border-radius:8px;font-size:15px;font-weight:700;white-space:nowrap;margin-right:6px}
+.pill.ok{border-color:#22c55e;color:#4ade80}
+.pill.atc{border-color:#facc15;color:#fde047;background:#291f00}
+.pill.hold{border-color:#f59e0b;color:#fde047;background:#3b1e00}
+#ac{color:#cbd5e1;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0;text-align:right}
+#err{display:none;flex:0 0 auto;color:#fca5a5;font-size:14px;font-weight:700;margin-bottom:4px}
+#offer{display:none;flex:0 0 auto;flex-direction:row;align-items:center;background:#052e16;border:3px solid #22c55e;border-radius:10px;padding:6px 10px;margin-bottom:6px}
+#offerTxt{flex:1 1 auto;font-size:22px;font-weight:800;color:#dcfce7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:8px}
+#offerBtn{flex:0 0 auto;background:#22c55e;color:#021409;border:none;border-radius:8px;padding:6px 14px;font-size:20px;font-weight:800;font-family:inherit}
+#main{flex:1 1 auto;min-height:0;overflow:hidden;background:#090d14;border:3px solid #38bdf8;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center}
+#lrow{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+#lt{font-size:20px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prog{font-size:18px;font-weight:800;color:#94a3b8;margin-left:8px;white-space:nowrap}
+#ch{font-size:40px;font-weight:900;color:#fff;line-height:1.1;margin:2px 0;overflow:hidden}
+#re{font-size:42px;font-weight:900;color:#fde047;line-height:1.1;margin:2px 0;overflow:hidden}
+#rd{font-size:18px;font-weight:600;color:#e2e8f0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint{display:none;margin-top:6px;padding:5px 10px;border-radius:8px;font-size:17px;font-weight:700;border:2px solid #38bdf8;background:#0b253a;color:#bae6fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#next{display:none;flex:0 0 auto;background:#090d14;border:2px solid #334155;border-radius:10px;padding:6px 12px;margin-top:6px}
+#nextHdr{font-size:12px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.nrow{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;padding:2px 0;font-size:20px;font-weight:700}
+.nchal{color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:10px}
+.nans{color:#7dd3fc;font-weight:800;white-space:nowrap}
+#bar{flex:0 0 auto;display:flex;flex-direction:row;margin-top:6px}
+#bar button{flex:1 1 0;border:2px solid #475569;background:#111827;color:#fff;padding:10px 4px;margin-right:6px;border-radius:10px;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+#bar button:last-child{margin-right:0}
+#bar button.ok{flex:2 1 0;background:#22c55e;border-color:#4ade80;color:#021409}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="top">
+    <span id="sim" class="pill">...</span>
+    <span id="phase" class="pill" style="display:none"></span>
+    <span id="holdBadge" class="pill hold" style="display:none"></span>
+    <span id="atc" class="pill atc" style="display:none"></span>
+    <span id="ac"></span>
+  </div>
+  <div id="err"></div>
+  <div id="offer">
+    <div id="offerTxt"></div>
+    <button id="offerBtn" type="button">Start</button>
+  </div>
+  <div id="main">
+    <div id="lrow"><div id="lt">CheckerenList</div><div id="prog"></div></div>
+    <div id="ch">Ready</div>
+    <div id="re"></div>
+    <div id="rd"></div>
+    <div id="hint"></div>
+  </div>
+  <div id="next">
+    <div id="nextHdr">Up next</div>
+    <div id="nextList"></div>
+  </div>
+  <div id="bar">
+    <button id="bOk" class="ok" type="button">Confirm</button>
+    <button id="bHold" type="button">Hold</button>
+    <button id="bRepeat" type="button">Repeat</button>
+    <button id="bSkip" type="button">Skip</button>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var ui = {
+    title:'CheckerenList', start:'Start', confirm:'Confirm', hold:'Hold', resume:'Resume',
+    repeat:'Repeat', skip:'Skip',
+    errConflict:'Action unavailable right now. Finish the open checklist or switch on desktop.',
+    errLost:'Desktop connection lost.', radioFallback:'Radio / ATC', vrNext:'Up next', vrHolding:'HOLDING',
+    vrIdle:'No active checklist - start by voice or wait for auto-trigger.'
+  };
+  function byId(id){ return document.getElementById(id); }
+  function setText(id, value){
+    var el = byId(id);
+    if (el) el.textContent = value === null || value === undefined ? '' : String(value);
+  }
+  function setShow(id, on, display){
+    var el = byId(id);
+    if (el) el.style.display = on ? (display || 'block') : 'none';
+  }
+  var statusLost = false;
+  function setStatus(message){
+    var el = byId('err');
+    el.textContent = message || '';
+    el.style.display = message ? 'block' : 'none';
+  }
+  function request(method, url, body, done){
+    var x = new XMLHttpRequest();
+    try {
+      x.open(method, url, true);
+      x.timeout = 4000;
+      x.setRequestHeader('X-CheckerenList-EFB', '1');
+      if (body) x.setRequestHeader('Content-Type', 'application/json');
+      x.onreadystatechange = function(){
+        if (x.readyState !== 4) return;
+        var data = null;
+        if (x.status) { try { data = JSON.parse(x.responseText); } catch (e) { data = null; } }
+        done(x.status || 0, data);
+      };
+      x.send(body || null);
+    } catch (e) { done(0, null); }
+  }
+  function cmd(action){
+    request('POST', '/api/cmd', '{"action":"' + action + '"}', function(code){
+      if (code === 409) setStatus(ui.errConflict);
+      else if (code >= 200 && code < 300) { statusLost = false; setStatus(''); }
+      else if (code === 0) { statusLost = true; setStatus(ui.errLost); }
+      poll();
+    });
+  }
+  function esc(s){
+    return (s || '').replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  var pending = false;
+  function poll(){
+    if (pending) return;
+    pending = true;
+    request('GET', '/api/state', null, function(code, s){
+      pending = false;
+      if (!s || code !== 200) {
+        if (code === 0) { statusLost = true; setStatus(ui.errLost); }
+        return;
+      }
+      if (statusLost) { statusLost = false; setStatus(''); }
+      var k, i;
+      if (s.ui) {
+        for (k in s.ui) {
+          if (Object.prototype.hasOwnProperty.call(s.ui, k) && s.ui[k] !== null && s.ui[k] !== undefined) ui[k] = s.ui[k];
+        }
+      }
+      setText('offerBtn', ui.start);
+      setText('bOk', ui.confirm);
+      setText('bHold', s.holding ? ui.resume : ui.hold);
+      setText('bRepeat', ui.repeat);
+      setText('bSkip', ui.skip);
+      setText('nextHdr', ui.vrNext);
+      setText('holdBadge', ui.vrHolding);
+
+      var sim = byId('sim');
+      sim.textContent = s.simText || '';
+      sim.className = 'pill' + (s.connected ? ' ok' : '');
+      setShow('phase', !!s.phase, 'inline-block');
+      setText('phase', s.phase || '');
+      setShow('holdBadge', !!s.holding, 'inline-block');
+      if (s.radioBusy) {
+        setShow('atc', true, 'inline-block');
+        setText('atc', s.radioLabel || ui.radioFallback);
+      } else {
+        setShow('atc', false);
+      }
+      setText('ac', s.aircraft || '');
+
+      if (s.offer) {
+        setShow('offer', true, 'flex');
+        setText('offerTxt', s.offer);
+      } else {
+        setShow('offer', false);
+      }
+
+      var items = s.items || [];
+      var cur = -1;
+      for (i = 0; i < items.length; i++) {
+        if (items[i].current) { cur = i; break; }
+      }
+      setText('lt', s.listTitle || ui.title);
+      setText('prog', cur >= 0 ? (cur + 1) + '/' + items.length : '');
+      setText('ch', s.challenge || ui.vrIdle);
+      setText('re', s.response || '');
+      setText('rd', s.reading || (!items.length && !s.response ? ui.vrIdle : ''));
+
+      var hint = byId('hint');
+      if (s.itemHint) {
+        hint.style.display = 'block';
+        hint.textContent = s.itemHint;
+        hint.style.background = s.itemHintWarn ? '#3b1e00' : '#0b253a';
+        hint.style.borderColor = s.itemHintWarn ? '#f59e0b' : '#38bdf8';
+        hint.style.color = s.itemHintWarn ? '#fde047' : '#bae6fd';
+      } else {
+        hint.style.display = 'none';
+      }
+
+      var up = [];
+      if (cur >= 0) {
+        for (i = cur + 1; i < items.length && up.length < 3; i++) up.push(items[i]);
+      }
+      if (up.length > 0) {
+        byId('next').style.display = 'block';
+        var html = '';
+        for (i = 0; i < up.length; i++) {
+          html += '<div class="nrow"><span class="nchal">' + esc(up[i].challenge) +
+            '</span><span class="nans">' + esc(up[i].answer) + '</span></div>';
+        }
+        byId('nextList').innerHTML = html;
+      } else {
+        byId('next').style.display = 'none';
+        byId('nextList').innerHTML = '';
+      }
+    });
+  }
+  function bind(id, action) {
+    var el = byId(id);
+    if (el && el.addEventListener) el.addEventListener('click', function(){ cmd(action); });
+  }
+  bind('bOk', 'confirm');
+  bind('offerBtn', 'confirm');
+  bind('bHold', 'hold');
+  bind('bRepeat', 'repeat');
+  bind('bSkip', 'skip');
+  setInterval(poll, 600);
+  poll();
+})();
 </script>
 </body>
 </html>

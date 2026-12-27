@@ -1,5 +1,12 @@
 # Uyumluluk ve test matrisi
 
+## 28.12.2026 — MSFS 2024 EFB uygulaması (0.6.31 kaynağı, yayınlanmadı)
+
+- **258/258** otomatik test geçti: EFB loopback sayfası ve ping/CORS, tokensız state isteğinin 403'ü, EFB başlığıyla state ve komut, LAN'dan EFB sayfasının 403'ü, UserCfg/Community algılama, paket kurulumunun yalnız `checkerenlist-efb` klasörüne yazması, paket sürümü/URL eşliği ve 10 dilde EFB metinleri.
+- `efb/checkerenlist-efb` paketi üretildi; EFB sayfası 1024×768 sahte veriyle Chrome'da görsel olarak denetlendi (TEMİZ).
+- Paket Eren'in MSFS 2024 Community klasörüne (`checkerenlist-efb`, sürüm 0.6.31) kopyalandı; test derlemesi `dist\CheckerenList-0.6.31-efb` üretildi. `EXE.xml` eski `dist\CheckerenList-0.6.31` kopyasını gösterdiği için yeni EFB sayfası için yeni klasördeki EXE çalıştırılmalı.
+- **Sınanmadı:** MSFS 2024 EFB uygulama listesinde görünme, EFB içinde iframe/XHR (Coherent GT), sekmeli EFB'de dokunmatik kullanım, VR gözlükte EFB, canlı uçuş.
+
 ## 25.12.2026 · v0.6.31
 
 - .NET SDK 10.0.115 ile `CheckerenList.sln` Release derlemesi: **0 uyarı, 0 hata**.

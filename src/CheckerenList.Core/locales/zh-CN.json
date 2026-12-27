@@ -816,5 +816,15 @@
   "When MSFS closes": "MSFS 关闭时",
   "Close the copy MSFS started (manual starts stay open)": "关闭由 MSFS 启动的副本（手动启动的副本保持打开）",
   "The copy MSFS started (EXE.xml) closes by itself 10 seconds after MSFS has gone. A copy started by hand or by Windows stays open. Settings → Quick setup → When MSFS closes turns it off.": "由 MSFS（EXE.xml）启动的副本会在 MSFS 关闭 10 秒后自动退出。手动或由 Windows 启动的副本保持打开。可在设置 → 快速设置 → MSFS 关闭时中关闭此行为。",
-  "Losing the link alone does not exit; the flight log and speech finish first, and a window open in the foreground delays exit until it is hidden or minimised.": "仅连接断开不会退出；飞行日志和语音会先完成，位于前台的窗口会延迟退出，直到被隐藏或最小化。"
+  "Losing the link alone does not exit; the flight log and speech finish first, and a window open in the foreground delays exit until it is hidden or minimised.": "仅连接断开不会退出；飞行日志和语音会先完成，位于前台的窗口会延迟退出，直到被隐藏或最小化。",
+  "MSFS 2024 EFB tablet app": "MSFS 2024 EFB 平板应用",
+  "EFB app": "EFB 应用",
+  "Adds CheckerenList as an app on the MSFS 2024 in-cockpit EFB tablet; open it from the cockpit EFB in VR. Also starts the Mobile Checklist server. Restart MSFS after installing.": "将 CheckerenList 作为应用添加到 MSFS 2024 驾驶舱 EFB 平板；在 VR 中可从驾驶舱 EFB 打开。同时启动 Mobile Checklist 服务器。安装后请重启 MSFS。",
+  "Install EFB app": "安装 EFB 应用",
+  "✓ Installed (version {0})": "✓ 已安装（版本 {0}）",
+  "Not installed": "未安装",
+  "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.": "未找到 MSFS 2024 Community 文件夹。打开一次 MSFS 2024 后就会显示在这里。",
+  "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.": "✓ EFB 应用已安装。如果 MSFS 正在运行，请重启，然后在驾驶舱 EFB 中选择 CheckerenList。",
+  "Could not install the EFB app: {0}": "无法安装 EFB 应用：{0}",
+  "EFB package was not found in this installation.": "此安装中未找到 EFB 包。"
 }

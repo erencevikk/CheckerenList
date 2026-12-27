@@ -58,6 +58,10 @@ try {
     }
     Get-ChildItem -LiteralPath $stage -Filter '*.pdb' -File | Remove-Item
 
+    $efbOut = Join-Path $stage 'efb/checkerenlist-efb'
+    New-Item -ItemType Directory -Force $efbOut | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root 'efb/checkerenlist-efb') -Destination (Join-Path $stage 'efb') -Recurse -Force
+
     Copy-Item -LiteralPath $simConnect.FullName -Destination (Join-Path $stage 'SimConnect.dll')
 
     $defaultModel = Join-Path $root 'models/vosk-model-en-us-0.22-lgraph'
@@ -72,6 +76,7 @@ try {
     foreach ($needed in 'CheckerenList.exe', 'CheckerenList.dll', 'CheckerenList.runtimeconfig.json', 'SimConnect.dll', 'libvosk.dll',
         'profiles/fenix-a320.json', 'profiles/checklists/a32x.json', 'samples/fenix-yer-akisi.json',
         'recordings/q_parking_brake.wav', 'recordings/sys.ten_thousand_flow.wav',
+        'efb/checkerenlist-efb/manifest.json', 'efb/checkerenlist-efb/html_ui/efb_ui/efb_apps/CheckerenList/CheckerenList.js',
         'CheckerenList_Kilavuz.pdf', 'BENI OKU.txt', 'LISANSLAR.txt') {
         if (!(Test-Path -LiteralPath (Join-Path $stage $needed))) { throw "Pakette eksik: $needed" }
     }

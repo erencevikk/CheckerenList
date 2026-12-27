@@ -816,5 +816,15 @@
   "When MSFS closes": "Alla chiusura di MSFS",
   "Close the copy MSFS started (manual starts stay open)": "Chiudi la copia avviata da MSFS (gli avvii manuali restano aperti)",
   "The copy MSFS started (EXE.xml) closes by itself 10 seconds after MSFS has gone. A copy started by hand or by Windows stays open. Settings → Quick setup → When MSFS closes turns it off.": "La copia avviata da MSFS (EXE.xml) si chiude da sola 10 secondi dopo la chiusura di MSFS. Una copia avviata a mano o da Windows resta aperta. Impostazioni → Configurazione rapida → Alla chiusura di MSFS disattiva questa opzione.",
-  "Losing the link alone does not exit; the flight log and speech finish first, and a window open in the foreground delays exit until it is hidden or minimised.": "Perdere il collegamento da solo non fa uscire; il registro di volo e il parlato terminano prima e una finestra aperta in primo piano ritarda l’uscita finché non viene nascosta o ridotta a icona."
+  "Losing the link alone does not exit; the flight log and speech finish first, and a window open in the foreground delays exit until it is hidden or minimised.": "Perdere il collegamento da solo non fa uscire; il registro di volo e il parlato terminano prima e una finestra aperta in primo piano ritarda l’uscita finché non viene nascosta o ridotta a icona.",
+  "MSFS 2024 EFB tablet app": "App tablet EFB di MSFS 2024",
+  "EFB app": "App EFB",
+  "Adds CheckerenList as an app on the MSFS 2024 in-cockpit EFB tablet; open it from the cockpit EFB in VR. Also starts the Mobile Checklist server. Restart MSFS after installing.": "Aggiunge CheckerenList come app sul tablet EFB dell'abitacolo di MSFS 2024; si apre dall'EFB dell'abitacolo in VR. Avvia anche il server di Mobile Checklist. Riavvia MSFS dopo l'installazione.",
+  "Install EFB app": "Installa app EFB",
+  "✓ Installed (version {0})": "✓ Installata (versione {0})",
+  "Not installed": "Non installata",
+  "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.": "Cartella Community di MSFS 2024 non trovata. Apri MSFS 2024 una volta e comparirà qui.",
+  "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.": "✓ App EFB installata. Se MSFS è aperto, riavvialo e scegli CheckerenList nell'EFB dell'abitacolo.",
+  "Could not install the EFB app: {0}": "Impossibile installare l'app EFB: {0}",
+  "EFB package was not found in this installation.": "Pacchetto EFB non trovato in questa installazione."
 }

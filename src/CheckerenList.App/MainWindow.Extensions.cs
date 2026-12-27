@@ -39,6 +39,7 @@ public partial class MainWindow
     private readonly AutoTurnaroundDetector autoTurnaround = new();
     private string autoTurnaroundNotice = "";
     private DateTimeOffset autoTurnaroundUntil;
+    private string efbNotice = "";
 
     private void InitExtensions()
     {
@@ -84,6 +85,47 @@ public partial class MainWindow
 
         if (!options.Isolated && options.Screenshot is null && Settings.AutoFetchSimBrief && !string.IsNullOrWhiteSpace(Settings.SimBriefId))
             _ = RefreshSimBriefAsync(manual: false);
+
+        SyncEfbPackageOnStartup();
+    }
+
+    /// <summary>Updates an already installed EFB app package after a CheckerenList update.</summary>
+    private void SyncEfbPackageOnStartup()
+    {
+        if (options.Isolated || options.Screenshot is not null) return;
+        string? community = MsfsEfb.FindCommunityFolder();
+        string? bundled = MsfsEfb.FindBundledPackageDir();
+        if (community is null || bundled is null) return;
+        string? installed = MsfsEfb.InstalledVersion(community);
+        if (installed is null || installed == MsfsEfb.ReadPackageVersion(bundled)) return;
+        var result = MsfsEfb.Install(bundled, community);
+        if (!result.Ok) Log.Write("EFB app update: " + result.Error);
+    }
+
+    private void InstallEfbFromUi(string bundledDir)
+    {
+        string? community = MsfsEfb.FindCommunityFolder();
+        if (community is null)
+        {
+            efbNotice = L("MSFS 2024 Community klasörü bulunamadı. MSFS 2024'ü bir kez açıp kapatınca burada görünür.",
+                "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.");
+        }
+        else
+        {
+            Settings.KneeboardEnabled = true;
+            if (kneeboard?.Running != true) StartKneeboardWithFallback();
+            store.Save();
+            var result = MsfsEfb.Install(bundledDir, community);
+            if (!result.Ok)
+                efbNotice = LF("EFB uygulaması kurulamadı: {0}", "Could not install the EFB app: {0}", result.Error);
+            else if (kneeboard?.Running != true)
+                efbNotice = L("Mobil Checklist sunucusu başlatılamadı: ", "Could not start Mobile Checklist server: ") + (kneeboard?.LastError ?? "");
+            else
+                efbNotice = L("✓ EFB uygulaması kuruldu. MSFS açıksa yeniden başlat; uçak içi EFB'de CheckerenList'i seç.",
+                    "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.");
+        }
+        rendering = true;
+        BuildSettings();
     }
 
     private void NotifySimBriefTurnaround()
@@ -900,6 +942,45 @@ public partial class MainWindow
         Row("", Text(L(
             "OpenKneeboard: Web Dashboard sekmesi ekle ve yukarıdaki 127.0.0.1 adresini yapıştır.\nOVR Toolkit / XSOverlay: VR görünümünü bu bilgisayarda küçük bir tarayıcı penceresinde açıp VR'da sabitle (veya Sabit moddaki 'CheckerenList mini' penceresini yakala).\nSesli bas-konuş VR'da da aynı şekilde çalışır. Gerçek VR gözlüğüyle henüz denenmedi.",
             "OpenKneeboard: add a Web Dashboard tab and paste the 127.0.0.1 URL above.\nOVR Toolkit / XSOverlay: open the VR view in a small browser window on this PC and pin it in VR (or capture the 'CheckerenList mini' window in Fixed mode).\nVoice push-to-talk works in VR as usual. Not yet tested in a VR headset."), 12, true));
+
+        // 3c. MSFS 2024 EFB tablet app
+        Header(L("MSFS 2024 EFB tablet uygulaması", "MSFS 2024 EFB tablet app"));
+        Row("", Text(L(
+            "CheckerenList'i MSFS 2024'ün uçak içi EFB tabletine uygulama olarak ekler; VR'da kokpitteki EFB'den açılır. Mobil Checklist sunucusunu da açar. Kurduktan sonra MSFS'i yeniden başlat.",
+            "Adds CheckerenList as an app on the MSFS 2024 in-cockpit EFB tablet; open it from the cockpit EFB in VR. Also starts the Mobile Checklist server. Restart MSFS after installing."), 12, true));
+        string? efbCommunity = MsfsEfb.FindCommunityFolder();
+        string? efbBundle = MsfsEfb.FindBundledPackageDir();
+        var efbPanel = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+        if (efbCommunity is null)
+        {
+            efbPanel.Children.Add(Text(L("MSFS 2024 Community klasörü bulunamadı. MSFS 2024'ü bir kez açıp kapatınca burada görünür.",
+                "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here."), 12, true));
+        }
+        else if (efbBundle is null)
+        {
+            efbPanel.Children.Add(Text(L("EFB paketi bu kurulumda bulunamadı.", "EFB package was not found in this installation."), 12, true));
+        }
+        else
+        {
+            string? installed = MsfsEfb.InstalledVersion(efbCommunity);
+            bool needsInstall = installed is null || installed != MsfsEfb.ReadPackageVersion(efbBundle);
+            string status = installed is { } v
+                ? LF("✓ Kurulu (sürüm {0})", "✓ Installed (version {0})", v)
+                : L("Kurulu değil", "Not installed");
+            efbPanel.Children.Add(new TextBlock { Text = status, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+            if (needsInstall)
+            {
+                var efbBtn = new Button
+                {
+                    Content = L("EFB uygulamasını kur", "Install EFB app"),
+                    Padding = new Thickness(10, 2, 10, 2)
+                };
+                efbBtn.Click += (_, _) => InstallEfbFromUi(efbBundle);
+                efbPanel.Children.Add(efbBtn);
+            }
+        }
+        Row(L("EFB uygulaması", "EFB app"), efbPanel);
+        if (efbNotice.Length > 0) Row("", Text(efbNotice, 12, true));
 
         // 4. PMDG SDK Diagnostics (737 & 777 families)
         var pmdg737 = PmdgOptionsCheck.Inspect("pmdg-737");

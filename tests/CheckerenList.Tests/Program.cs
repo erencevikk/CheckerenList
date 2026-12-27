@@ -4675,6 +4675,127 @@ Test("VR kneeboard UI strings and v0.6.30 release notes are localized in all 10 
     }
 });
 
+Test("MSFS 2024 EFB loopback page works without QR token while state and commands need the EFB header", () =>
+{
+    string receivedAction = "";
+    using var server = new CheckerenList.App.KneeboardServer(
+        () => """{"connected":true,"challenge":"Flaps?","ui":{"confirm":"Onayla"}}""",
+        (act, _, _) => { receivedAction = act; return Task.FromResult(true); });
+    Check(server.Start(0) && server.Port > 0 && server.LocalPort == server.Port, "kneeboard failed to start");
+    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+    string baseUrl = $"http://127.0.0.1:{server.LocalPort}";
+
+    var ping = http.GetAsync(baseUrl + "/efb/ping").Result;
+    Check(ping.IsSuccessStatusCode && ping.Headers.TryGetValues("Access-Control-Allow-Origin", out var cors) && cors.Contains("*"),
+        "EFB ping missing CORS header");
+
+    var page = http.GetStringAsync(baseUrl + "/efb").Result;
+    Check(page.Contains("X-CheckerenList-EFB") && page.Contains("/api/state") && page.Contains("/api/cmd") && page.Contains("id=\"bOk\""),
+        "EFB page HTML structure missing");
+
+    var tokenless = http.GetAsync(baseUrl + "/api/state").Result;
+    Check(tokenless.StatusCode == HttpStatusCode.Forbidden, "tokenless loopback state without the EFB header must be 403");
+
+    using (var stateReq = new HttpRequestMessage(HttpMethod.Get, baseUrl + "/api/state"))
+    {
+        stateReq.Headers.Add("X-CheckerenList-EFB", "1");
+        var state = http.SendAsync(stateReq).Result;
+        Check(state.IsSuccessStatusCode && state.Content.ReadAsStringAsync().Result.Contains("Flaps?"), "EFB header state read failed");
+    }
+    using (var cmdReq = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/api/cmd"))
+    {
+        cmdReq.Headers.Add("X-CheckerenList-EFB", "1");
+        cmdReq.Content = new StringContent("""{"action":"confirm"}""", Encoding.UTF8, "application/json");
+        var cmd = http.SendAsync(cmdReq).Result;
+        Check(cmd.IsSuccessStatusCode && receivedAction == "confirm", "EFB header command dispatch failed");
+    }
+
+    if (CheckerenList.App.KneeboardServer.BestLanIp() is { } lan && IPAddress.TryParse(lan, out var lanAddr))
+    {
+        Check(server.Start(0, lanAddr) && server.Port > 0, "LAN kneeboard failed to start");
+        var lanEfb = http.GetAsync($"http://{lan}:{server.Port}/efb").Result;
+        Check(lanEfb.StatusCode == HttpStatusCode.Forbidden, "EFB page must not be served to LAN clients without a token");
+    }
+});
+
+Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays in sync with the app version", () =>
+{
+    string temp = Path.Combine(Path.GetTempPath(), "cl-efb-test-" + Guid.NewGuid().ToString("N"));
+    try
+    {
+        string packages = Path.Combine(temp, "Packages");
+        string community = Path.Combine(packages, "Community");
+        string cfgDir = Path.Combine(temp, "LocalCache");
+        Directory.CreateDirectory(community);
+        Directory.CreateDirectory(cfgDir);
+        string cfg = Path.Combine(cfgDir, "UserCfg.opt");
+        File.WriteAllText(cfg, "Version 66\r\nInstalledPackagesPath \"" + packages + "\"\r\n");
+        Check(CheckerenList.App.MsfsEfb.ParseInstalledPackagesPath(File.ReadAllText(cfg)) == packages, "UserCfg InstalledPackagesPath not parsed");
+        Check(CheckerenList.App.MsfsEfb.FindCommunityFolder(cfg) == community, "Community folder not resolved from UserCfg");
+        var candidates = CheckerenList.App.MsfsEfb.UserCfgCandidates();
+        Check(candidates.Count == 2 && candidates[0].EndsWith(@"Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\UserCfg.opt", StringComparison.Ordinal) &&
+            candidates[1].EndsWith(@"Microsoft Flight Simulator 2024\UserCfg.opt", StringComparison.Ordinal),
+            "Store and Steam UserCfg.opt paths missing");
+
+        string bundle = Path.Combine(temp, "efb", "checkerenlist-efb");
+        string appDir = Path.Combine(bundle, "html_ui", "efb_ui", "efb_apps", "CheckerenList");
+        Directory.CreateDirectory(appDir);
+        File.WriteAllText(Path.Combine(bundle, "manifest.json"), """{"package_version":"9.9.9"}""");
+        File.WriteAllText(Path.Combine(appDir, "CheckerenList.js"), "// test");
+        Check(CheckerenList.App.MsfsEfb.FindBundledPackageDir(temp) == bundle, "bundled EFB package not found");
+        Check(CheckerenList.App.MsfsEfb.ReadPackageVersion(bundle) == "9.9.9", "package version not read");
+
+        Directory.CreateDirectory(Path.Combine(community, "other-addon"));
+        File.WriteAllText(Path.Combine(community, "other-addon", "keep.txt"), "keep");
+        Check(CheckerenList.App.MsfsEfb.InstalledVersion(community) is null, "package should not be installed yet");
+        var result = CheckerenList.App.MsfsEfb.Install(bundle, community);
+        Check(result.Ok && CheckerenList.App.MsfsEfb.InstalledVersion(community) == "9.9.9", "EFB package install failed: " + result.Error);
+        Check(File.Exists(Path.Combine(community, "checkerenlist-efb", "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js")),
+            "EFB app file missing after install");
+        Check(File.Exists(Path.Combine(community, "other-addon", "keep.txt")), "install touched another Community package");
+    }
+    finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+
+    string? repoBundle = CheckerenList.App.MsfsEfb.FindBundledPackageDir(root);
+    Check(repoBundle is not null, "repository EFB package is missing (run efb/build.ps1)");
+    string version = CheckerenList.App.MsfsEfb.ReadPackageVersion(repoBundle!) ?? "";
+    string js = File.ReadAllText(Path.Combine(repoBundle!, "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js")).Replace("\r\n", "\n");
+    var appVersion = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(Path.Combine(root, "src", "CheckerenList.App", "CheckerenList.App.csproj")), @"<Version>([^<]+)</Version>");
+    Check(appVersion.Success && version == appVersion.Groups[1].Value, "EFB package version must match the app version (run efb/build.ps1)");
+    Check(version.Length > 0 && js.Contains($"var VERSION = '{version}';") && js.Contains("http://127.0.0.1:8787/efb"),
+        "EFB package version or loopback URL is out of sync");
+});
+
+Test("MSFS 2024 EFB settings strings are localized in all 10 languages", () =>
+{
+    (string Tr, string En)[] efbTexts =
+    [
+        ("MSFS 2024 EFB tablet uygulaması", "MSFS 2024 EFB tablet app"),
+        ("EFB uygulaması", "EFB app"),
+        ("CheckerenList'i MSFS 2024'ün uçak içi EFB tabletine uygulama olarak ekler; VR'da kokpitteki EFB'den açılır. Mobil Checklist sunucusunu da açar. Kurduktan sonra MSFS'i yeniden başlat.",
+         "Adds CheckerenList as an app on the MSFS 2024 in-cockpit EFB tablet; open it from the cockpit EFB in VR. Also starts the Mobile Checklist server. Restart MSFS after installing."),
+        ("EFB uygulamasını kur", "Install EFB app"),
+        ("✓ Kurulu (sürüm {0})", "✓ Installed (version {0})"),
+        ("Kurulu değil", "Not installed"),
+        ("MSFS 2024 Community klasörü bulunamadı. MSFS 2024'ü bir kez açıp kapatınca burada görünür.",
+         "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here."),
+        ("✓ EFB uygulaması kuruldu. MSFS açıksa yeniden başlat; uçak içi EFB'de CheckerenList'i seç.",
+         "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB."),
+        ("EFB uygulaması kurulamadı: {0}", "Could not install the EFB app: {0}"),
+        ("EFB paketi bu kurulumda bulunamadı.", "EFB package was not found in this installation.")
+    ];
+    foreach (var (lang, _) in I18n.Languages)
+    {
+        foreach (var (tr, en) in efbTexts)
+        {
+            string value = I18n.T(lang, tr, en);
+            Check(!string.IsNullOrWhiteSpace(value), $"empty EFB translation for {lang}: {en}");
+            if (lang != "en")
+                Check(value != en, $"untranslated EFB string in {lang}: {en}");
+        }
+    }
+});
+
 Test("FSLabs A321neo uses approved A32X checklist with consensus triggers while unapproved drafts stay hidden", () =>
 {
     Check(load.Profiles.All(p => p.Id != "fbw-a380x"), "draft profile fbw-a380x leaked into shipped profiles");
