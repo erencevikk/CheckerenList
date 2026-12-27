@@ -85,7 +85,11 @@
       createFrame() {
         var host = this.frameHost.instance;
         if (!host || this.destroyed) return;
-        if (this.frame && this.frame.parentNode) this.frame.parentNode.removeChild(this.frame);
+        if (this.frame) {
+          this.frame.onload = null;
+          try { this.frame.src = 'about:blank'; } catch (_) { }
+          if (this.frame.parentNode) this.frame.parentNode.removeChild(this.frame);
+        }
 
         var self = this;
         var f = document.createElement('iframe');
@@ -124,10 +128,11 @@
         xhr.timeout = 1500;
         xhr.onreadystatechange = function () {
           if (xhr.readyState !== 4 || self.destroyed) return;
-          var ok = xhr.status === 200;
+          var ok = xhr.status === 200 && String(xhr.responseText || '').trim() === 'ok';
           var wasOk = self.serverOk;
           self.serverOk = ok;
-          if (ok && wasOk !== true) self.createFrame();
+          // Only reload when the server was known to be down; the initial frame is created in onAfterRender.
+          if (ok && wasOk === false) self.createFrame();
           self.updateMessage();
         };
         try { xhr.send(); } catch (e) {

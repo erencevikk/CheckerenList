@@ -5,6 +5,7 @@
 - **258/258** otomatik test geçti: Community klasörü doğrulama, elle seçilen Community'nin UserCfg'nin önüne geçmesi, Community adı taşımayan klasörün reddi, yeni EFB ayar varsayılanları, 10 dilde teklif/ayar metinleri.
 - Açılış teklif penceresi ve Ayarlar EFB bölümü WPF ekran görüntüleriyle (sahte veri) hy4-flash, mimo-v2.6-flash ve üst denetim claude-haiku-5-5 tarafından **TEMİZ** bulundu.
 - **Kod denetimi:** hy4-flash, mimo-v2.6-flash ve üst denetim claude-haiku-5-5; Host doğrulaması (DNS rebinding), copilot link bypass kapatma, `/` X-Frame-Options, OPTIONS `/efb/ping`, kurulum sırası/atomik manifest, junction reddi, geçersiz override geri düşmeme, `Community2024`, MSFS açıkken sessiz güncellemeyi atlama ve sürüm karşılaştırması düzeltildi; Host sahteleme, copilot link, onarım ve sürüm testleri eklendi (258/258). Bilinçli kalan: `/efb` frame-ancestors CSP'si ve 8787 doluysa sabit port uyarısı.
+- **Antigravity Gemini (gemini-4-neon-high):** dosya symlink'i/atomik değiştirme, 0 bayt dosya onarımı, sürüm normalizasyonu, teklifte klasör değişimi, çift Host ve JS çift iframe düzeltmeleri yapıldı; 258/258 test geçti.
 - **Sınanmadı:** Gerçek MSFS 2024 Community klasörüyle açılış teklifi, Klasör değiştir/Otomatik bul/Bir daha sorma tıklamaları, EFB uygulama listesinde görünme, EFB içinde iframe/XHR, VR.
 
 ## 28.12.2026 — MSFS 2024 EFB uygulaması (0.6.31 kaynağı, yayınlanmadı)

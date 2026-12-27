@@ -4707,6 +4707,19 @@ Test("MSFS 2024 EFB loopback page works without QR token while state and command
         Check(rejected.StatusCode == HttpStatusCode.Forbidden, $"spoofed Host must be rejected on {path} (got {rejected.StatusCode})");
     }
 
+    // Duplicate Host headers are refused as well (RFC 9112).
+    using (var raw = new System.Net.Sockets.TcpClient())
+    {
+        raw.Connect(IPAddress.Loopback, server.LocalPort);
+        using var rawStream = raw.GetStream();
+        byte[] duplicateHost = Encoding.ASCII.GetBytes(
+            $"GET /efb HTTP/1.1\r\nHost: 127.0.0.1:{server.LocalPort}\r\nHost: evil.example\r\nConnection: close\r\n\r\n");
+        rawStream.Write(duplicateHost);
+        using var reader = new StreamReader(rawStream, Encoding.ASCII);
+        string statusLine = reader.ReadLine() ?? "";
+        Check(statusLine.Contains("403"), $"duplicate Host must be rejected (got '{statusLine}')");
+    }
+
     using (var options = new HttpRequestMessage(HttpMethod.Options, baseUrl + "/efb/ping"))
     {
         options.Headers.Add("Origin", "coui://html_ui");
@@ -4813,6 +4826,9 @@ Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays
 
         Check(CheckerenList.App.MsfsEfb.CompareVersions("0.6.32", "0.6.31") > 0 &&
               CheckerenList.App.MsfsEfb.CompareVersions("0.6.31", "0.6.31") == 0 &&
+              CheckerenList.App.MsfsEfb.CompareVersions("0.6.31.0", "0.6.31") == 0 &&
+              CheckerenList.App.MsfsEfb.CompareVersions("0.6.32-beta", "0.6.32") < 0 &&
+              CheckerenList.App.MsfsEfb.CompareVersions("0.6.32", "0.6.32-beta") > 0 &&
               CheckerenList.App.MsfsEfb.CompareVersions("0.6.30", "0.6.31") < 0, "version comparison wrong");
         Check(CheckerenList.App.MsfsEfb.IsPackageComplete(community) && !CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle),
             "whole installed package should be up to date");
@@ -4821,6 +4837,9 @@ Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays
             "a partial package must be offered for repair");
         Check(CheckerenList.App.MsfsEfb.Install(bundle, community).Ok && CheckerenList.App.MsfsEfb.IsPackageComplete(community),
             "repair install failed");
+        File.WriteAllText(Path.Combine(community, "checkerenlist-efb", "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js"), "");
+        Check(!CheckerenList.App.MsfsEfb.IsPackageComplete(community) && CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle),
+            "an empty app file must not count as a complete package");
         Directory.Delete(Path.Combine(community, "checkerenlist-efb"), true);
         Check(CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle), "missing package must need installation");
     }

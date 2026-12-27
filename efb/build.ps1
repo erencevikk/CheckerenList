@@ -19,7 +19,10 @@ $appSrc = Join-Path $here 'PackageSources/CheckerenList'
 New-Item -ItemType Directory -Force $contentInfo, $appOut | Out-Null
 
 Copy-Item (Join-Path $here 'PackageDefinitions/erencevikk-checkerenlist-efb/ContentInfo/thumbnail.jpg') (Join-Path $contentInfo 'Thumbnail.jpg') -Force
-Copy-Item (Join-Path $appSrc 'CheckerenList.js') (Join-Path $appOut 'CheckerenList.js') -Force
+# Keep the app's VERSION in sync with the package version in the built output.
+$jsSource = Get-Content (Join-Path $appSrc 'CheckerenList.js') -Raw
+$jsPatched = [regex]::Replace($jsSource, "var VERSION = '[^']*';", "var VERSION = '$Version';")
+Set-Content -LiteralPath (Join-Path $appOut 'CheckerenList.js') -Value $jsPatched -Encoding utf8 -NoNewline
 New-Item -ItemType Directory -Force (Join-Path $appOut 'Assets') | Out-Null
 Copy-Item (Join-Path $appSrc 'Assets/app-icon.svg') (Join-Path $appOut 'Assets/app-icon.svg') -Force
 

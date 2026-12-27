@@ -94,8 +94,13 @@ public partial class MainWindow
 
     private static bool IsMsfs2024Running()
     {
-        try { return Process.GetProcessesByName("FlightSimulator2024").Length > 0; }
-        catch { return false; }
+        try
+        {
+            var processes = Process.GetProcessesByName("FlightSimulator2024");
+            try { return processes.Length > 0; }
+            finally { foreach (var process in processes) process.Dispose(); }
+        }
+        catch { return true; } // cannot read the process list: do not write into Community while unsure
     }
 
     /// <summary>
@@ -110,7 +115,9 @@ public partial class MainWindow
         if (community is null || bundled is null) return;
         string? installed = MsfsEfb.InstalledVersion(community);
         string? bundledVersion = MsfsEfb.ReadPackageVersion(bundled);
-        if (installed is null || bundledVersion is null || MsfsEfb.CompareVersions(bundledVersion, installed) <= 0) return;
+        if (installed is null || bundledVersion is null) return;
+        bool incomplete = !MsfsEfb.IsPackageComplete(community);
+        if (!incomplete && MsfsEfb.CompareVersions(bundledVersion, installed) <= 0) return;
         var result = MsfsEfb.Install(bundled, community);
         if (!result.Ok) Log.Write("EFB app update: " + result.Error);
     }

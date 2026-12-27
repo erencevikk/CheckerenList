@@ -93,15 +93,22 @@ public static class MsfsEfb
 
     public static int CompareVersions(string? left, string? right)
     {
-        static bool TryParse(string? value, out Version version)
+        static (Version Version, bool PreRelease) Parse(string? value)
         {
             string clean = string.IsNullOrWhiteSpace(value) ? "0.0.0" : value.Trim();
             int dash = clean.IndexOf('-');
-            if (dash > 0) clean = clean[..dash];
-            return Version.TryParse(clean, out version!);
+            bool pre = dash > 0;
+            if (pre) clean = clean[..dash];
+            string[] parts = clean.Split('.');
+            int[] numbers = [0, 0, 0, 0];
+            for (int i = 0; i < parts.Length && i < 4; i++) int.TryParse(parts[i], out numbers[i]);
+            return (new Version(numbers[0], numbers[1], numbers[2], numbers[3]), pre);
         }
-        if (TryParse(left, out var a) && TryParse(right, out var b)) return a.CompareTo(b);
-        return string.Compare(left ?? "", right ?? "", StringComparison.OrdinalIgnoreCase);
+        var a = Parse(left);
+        var b = Parse(right);
+        int compare = a.Version.CompareTo(b.Version);
+        if (compare != 0) return compare;
+        return a.PreRelease == b.PreRelease ? 0 : a.PreRelease ? -1 : 1;
     }
 
     /// <summary>Finds the bundled EFB package next to the app (release) or in the repository ("efb/").</summary>
@@ -141,13 +148,19 @@ public static class MsfsEfb
 
     public static string? InstalledVersion(string communityDir) => ReadPackageVersion(InstalledPackageDir(communityDir));
 
+    private static bool NonEmptyFile(string path)
+    {
+        try { return new FileInfo(path) is { Exists: true, Length: > 0 }; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     /// <summary>True when the installed package has its manifest, layout and main script (a partial copy is not enough).</summary>
     public static bool IsPackageComplete(string communityDir)
     {
         string dir = InstalledPackageDir(communityDir);
         return IsPackageDir(dir) &&
-               File.Exists(Path.Combine(dir, "layout.json")) &&
-               File.Exists(Path.Combine(dir, "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js"));
+               NonEmptyFile(Path.Combine(dir, "layout.json")) &&
+               NonEmptyFile(Path.Combine(dir, "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js"));
     }
 
     /// <summary>Missing/partial package or a newer bundled version; an older bundled version never downgrades.</summary>
@@ -163,7 +176,7 @@ public static class MsfsEfb
     private static bool IsReparsePoint(string path)
     {
         try { return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        catch (IOException) { return false; } // FileNotFoundException / DirectoryNotFoundException
     }
 
     /// <summary>
@@ -190,8 +203,21 @@ public static class MsfsEfb
                 string parent = Path.GetDirectoryName(destination)!;
                 for (string? dir = parent; dir is not null && dir.Length >= target.Length; dir = Path.GetDirectoryName(dir))
                     if (IsReparsePoint(dir)) return (false, "The Community package folder is a link.");
+                if (File.Exists(destination) && IsReparsePoint(destination))
+                    return (false, "The Community package contains a linked file.");
                 Directory.CreateDirectory(parent);
-                File.Copy(file, destination, overwrite: true);
+                // Write through a temporary file in the same folder, then replace atomically (never follows a link).
+                string temp = destination + ".tmp-" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    File.Copy(file, temp, overwrite: false);
+                    File.Move(temp, destination, overwrite: true);
+                }
+                finally
+                {
+                    try { if (File.Exists(temp)) File.Delete(temp); }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                }
             }
             return (true, "");
         }

@@ -238,10 +238,12 @@ public sealed class KneeboardServer : IDisposable
                 // DNS rebinding defence: a page on another domain that resolves to 127.0.0.1 would be "same origin"
                 // for its own Host name. Only accept our loopback host names on the EFB shortcut paths.
                 int localPort = (client.Client.LocalEndPoint as IPEndPoint)?.Port ?? 0;
-                string host = HeaderValue(headers, "Host") ?? "";
-                bool localHost = host.Equals($"127.0.0.1:{localPort}", StringComparison.OrdinalIgnoreCase) ||
-                                 host.Equals($"localhost:{localPort}", StringComparison.OrdinalIgnoreCase) ||
-                                 host.Equals($"[::1]:{localPort}", StringComparison.OrdinalIgnoreCase);
+                string[] hostLines = headers.Skip(1)
+                    .Where(line => line.StartsWith("Host:", StringComparison.OrdinalIgnoreCase)).ToArray();
+                string host = hostLines.Length == 1 ? hostLines[0][5..].Trim() : "";
+                bool localHost = localPort > 0 && (host.Equals($"127.0.0.1:{localPort}", StringComparison.OrdinalIgnoreCase) ||
+                                                   host.Equals($"localhost:{localPort}", StringComparison.OrdinalIgnoreCase) ||
+                                                   host.Equals($"[::1]:{localPort}", StringComparison.OrdinalIgnoreCase));
                 bool loopbackEfb = allowEfbClients && loopback && localHost;
 
                 // EFB app (MSFS 2024) reads its page and API from this PC only: no QR token, but the

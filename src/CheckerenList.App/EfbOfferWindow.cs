@@ -193,7 +193,20 @@ public sealed class EfbOfferWindow : Window
         UpdateInstallEnabled();
     }
 
-    private void UpdateInstallEnabled() => installBtn.IsEnabled = communityDir is not null && installCheck.IsChecked == true;
+    private bool TargetIsUpToDate =>
+        communityDir is not null && installedVersion is not null &&
+        MsfsEfb.IsPackageComplete(communityDir) &&
+        MsfsEfb.CompareVersions(bundledVersion, installedVersion) <= 0;
+
+    private void UpdateInstallEnabled() =>
+        installBtn.IsEnabled = communityDir is not null && !TargetIsUpToDate && installCheck.IsChecked == true;
+
+    private void RefreshInstalledFromTarget()
+    {
+        installedVersion = communityDir is not null && MsfsEfb.IsPackageComplete(communityDir)
+            ? MsfsEfb.InstalledVersion(communityDir)
+            : null;
+    }
 
     private void ChangeFolder()
     {
@@ -213,6 +226,7 @@ public sealed class EfbOfferWindow : Window
         communityDir = Path.GetFullPath(dialog.FolderName);
         manualOverride = communityDir;
         saveCommunity(communityDir);
+        RefreshInstalledFromTarget();
         RefreshOffer();
     }
 
@@ -230,6 +244,7 @@ public sealed class EfbOfferWindow : Window
         communityDir = detected;
         manualOverride = "";
         saveCommunity("");
+        RefreshInstalledFromTarget();
         RefreshOffer();
     }
 
