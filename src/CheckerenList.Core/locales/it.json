@@ -826,5 +826,17 @@
   "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.": "Cartella Community di MSFS 2024 non trovata. Apri MSFS 2024 una volta e comparirà qui.",
   "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.": "✓ App EFB installata. Se MSFS è aperto, riavvialo e scegli CheckerenList nell'EFB dell'abitacolo.",
   "Could not install the EFB app: {0}": "Impossibile installare l'app EFB: {0}",
-  "EFB package was not found in this installation.": "Pacchetto EFB non trovato in questa installazione."
+  "EFB package was not found in this installation.": "Pacchetto EFB non trovato in questa installazione.",
+  "Installed version {0} → new version {1}": "Versione installata {0} → nuova versione {1}",
+  "Update EFB app": "Aggiorna app EFB",
+  "Choose Community folder": "Scegli cartella Community",
+  "Change folder...": "Cambia cartella...",
+  "Detect automatically": "Rileva automaticamente",
+  "The selected folder must be named Community.": "La cartella selezionata deve chiamarsi Community.",
+  "Community folder": "Cartella Community",
+  "Offer at startup": "Offri all'avvio",
+  "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated": "All'avvio di CheckerenList, offri di installare l'app EFB di MSFS 2024 se manca o non è aggiornata",
+  "Don't ask again": "Non chiedere più",
+  "Install the CheckerenList EFB app": "Installa l'app EFB di CheckerenList",
+  "Update the CheckerenList EFB app": "Aggiorna l'app EFB di CheckerenList"
 }

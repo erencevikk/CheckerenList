@@ -134,6 +134,7 @@ public partial class MainWindow : Window
         // A short press must not fall between two screen ticks.
         controllerButtons.Tick += (_, _) => PollControllerButtons();
         controllerButtons.Start();
+        bool showedNews = false;
         if (store.IsFirstRun && options.Screenshot is null && !options.Isolated && !options.FromMsfs)
         {
             var welcome = new WelcomeWindow(Settings, !LaunchControl.IsBuildOutput) { Owner = this };
@@ -149,8 +150,16 @@ public partial class MainWindow : Window
                 var window = new WhatsNewWindow(this, notes, Settings.Language);
                 window.ContentRendered += (_, _) => RememberCurrentVersion();
                 window.Show();
+                showedNews = true;
             }
             else RememberCurrentVersion();
+        }
+        // MSFS 2024 EFB app: offer to install/update at startup (PilotPing-style); silently update when started by MSFS.
+        if (options.Screenshot is null && !options.Isolated)
+        {
+            if (options.FromMsfs) SyncEfbPackageSilently();
+            else if (showedNews) SyncEfbPackageSilently();
+            else Dispatcher.BeginInvoke(new Action(TryShowEfbStartupOffer), DispatcherPriority.ApplicationIdle);
         }
         if (options.Card) ShowCard(options.FromMsfs);
         UpdateBannerDismiss.Click += (_, _) => UpdateBanner.Visibility = Visibility.Collapsed;
@@ -168,6 +177,15 @@ public partial class MainWindow : Window
             else if (tab.Equals("sounds", StringComparison.OrdinalIgnoreCase)) { TabSounds.Visibility = Visibility.Visible; Tabs.SelectedItem = TabSounds; }
             else if (tab.Equals("settings", StringComparison.OrdinalIgnoreCase)) Tabs.SelectedItem = TabSettings;
             else if (options.Isolated && tab.Equals("notice-demo", StringComparison.OrdinalIgnoreCase)) ShowSampleNotice();
+            else if (options.Isolated && tab.Equals("efb-offer-demo", StringComparison.OrdinalIgnoreCase)) ShowEfbOfferDemo();
+            else if (options.Isolated && tab.Equals("settings-efb", StringComparison.OrdinalIgnoreCase))
+            {
+                Tabs.SelectedItem = TabSettings;
+                var scrollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+                int tries = 0;
+                scrollTimer.Tick += (_, _) => { if (++tries > 6) scrollTimer.Stop(); else ScrollSettingsToEfb(); };
+                scrollTimer.Start();
+            }
         }
         PrepareVoiceGuide();
         if (options.CardPhrases) { cardPhrases = true; rendering = true; }
@@ -840,6 +858,48 @@ public partial class MainWindow : Window
         rendering = true;
     }
 
+    private static void ExpandExpanders(DependencyObject parent)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Expander expander && !expander.IsExpanded) expander.IsExpanded = true;
+            ExpandExpanders(child);
+        }
+    }
+
+    private static TextBlock? FindTextBlock(DependencyObject parent, string text)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is TextBlock block && block.Text == text) return block;
+            if (FindTextBlock(child, text) is { } found) return found;
+        }
+        return null;
+    }
+
+    /// <summary>Screenshot helper only (--data-dir --tab settings-efb): opens "Advanced settings" and scrolls to the EFB section.</summary>
+    private void ScrollSettingsToEfb()
+    {
+        ExpandExpanders(SettingsPanel);
+        showAdvancedSettings = true;
+        UpdateLayout();
+        var element = FindTextBlock(SettingsPanel, L("MSFS 2024 EFB tablet uygulaması", "MSFS 2024 EFB tablet app"));
+        if (element is null) return;
+        DependencyObject? parent = VisualTreeHelper.GetParent(SettingsPanel);
+        while (parent is not null && parent is not ScrollViewer) parent = VisualTreeHelper.GetParent(parent);
+        if (parent is not ScrollViewer scroll) return;
+        try
+        {
+            var position = element.TransformToAncestor(scroll).Transform(new Point(0, 0));
+            scroll.ScrollToVerticalOffset(scroll.VerticalOffset + position.Y - 10);
+        }
+        catch (InvalidOperationException) { }
+    }
+
     private void SaveScreenshot(string path)
     {
         var root = (FrameworkElement)Content;
@@ -859,6 +919,7 @@ public partial class MainWindow : Window
         if (mini is not null) mini.SaveScreenshot(Path.ChangeExtension(path, ".mini.png"));
         card?.SaveScreenshot(Path.ChangeExtension(path, ".card.png"));
         noticeWindow?.SaveScreenshot(Path.ChangeExtension(path, ".notice.png"));
+        efbOffer?.SaveScreenshot(Path.ChangeExtension(path, ".efb-offer.png"));
     }
 
     /// <summary>Really ends the program: microphone, keys and simulator connection are released.</summary>

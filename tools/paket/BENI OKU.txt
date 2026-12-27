@@ -14,7 +14,7 @@ ENGLISH
 10. Volume goes up to 200% with a peak limiter (Settings → Quick setup → Volume).
 11. A copy started by MSFS (EXE.xml) closes by itself 10 seconds after MSFS has gone; a copy started by hand stays open. Settings → Quick setup → When MSFS closes turns it off (not yet tested with a real simulator).
 
-- MSFS 2024 EFB: Settings > Advanced > MSFS 2024 EFB tablet app > Install EFB app. Restart MSFS, then open CheckerenList on the in-cockpit EFB (VR included; not yet tested in the EFB).
+- MSFS 2024 EFB: on startup CheckerenList offers to install/update the EFB app in the detected Community folder (you can change the folder; 'Don't ask again' turns the offer off). Settings > Advanced > MSFS 2024 EFB tablet app installs it manually. Restart MSFS, then open CheckerenList on the in-cockpit EFB (VR included; not yet tested in the EFB).
 TÜRKÇE
 1. Arşivi tamamen çıkar. CheckerenList.exe dosyasını kendi klasöründen çalıştır.
 2. Ayarlar → Hızlı kurulum'da mikrofonu, Onayla / Bekle-Devam ve Bas-konuş tuşlarını seç.
@@ -29,7 +29,7 @@ TÜRKÇE
 11. Ses seviyesi %200'e kadar açılabilir; limiter patlamayı önler (Ayarlar → Hızlı kurulum → Ses seviyesi).
 12. MSFS'in (EXE.xml) başlattığı kopya, MSFS kapanınca 10 saniye sonra kendiliğinden çıkar; elle açılan açık kalır. Ayarlar → Hızlı kurulum → MSFS kapanınca kapatılabilir (gerçek simülatörde henüz denenmedi).
 
-- MSFS 2024 EFB: Ayarlar > Gelişmiş > MSFS 2024 EFB tablet uygulaması > EFB uygulamasını kur. MSFS'i yeniden başlat, sonra uçak içi EFB'de CheckerenList'i aç (VR dahil; EFB'de henüz denenmedi).
+- MSFS 2024 EFB: açılışta CheckerenList, bulunan Community klasörüne EFB uygulamasını kurmayı/güncellemeyi önerir (klasörü değiştirebilir, 'Bir daha sorma' ile kapatabilirsin). Elle kurmak için Ayarlar > Gelişmiş > MSFS 2024 EFB tablet uygulaması. MSFS'i yeniden başlat, sonra uçak içi EFB'de CheckerenList'i aç (VR dahil; EFB'de henüz denenmedi).
 - Ayarlar → Mini HUD: Akıllı, Sabit ve Yalnız gerektiğinde modları, arka plan opaklığı ve önizleme.
 - Mini HUD onay kaynağını ve kabul edilmeyen sesli yanıtta beklenen cevabı kısaca gösterir.
 - Ayarlar → Prova ve sessiz izleme: ses çıkışını, mikrofonu ve Onayla tuşunu simülatörsüz dene.

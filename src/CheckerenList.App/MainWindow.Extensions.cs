@@ -85,26 +85,82 @@ public partial class MainWindow
 
         if (!options.Isolated && options.Screenshot is null && Settings.AutoFetchSimBrief && !string.IsNullOrWhiteSpace(Settings.SimBriefId))
             _ = RefreshSimBriefAsync(manual: false);
-
-        SyncEfbPackageOnStartup();
     }
 
-    /// <summary>Updates an already installed EFB app package after a CheckerenList update.</summary>
-    private void SyncEfbPackageOnStartup()
+    private bool efbStartupOfferShown;
+    private EfbOfferWindow? efbOffer;
+
+    private bool CanShowStartupDialogs => !options.Isolated && options.Screenshot is null && !options.FromMsfs;
+
+    /// <summary>
+    /// Silently updates an already installed EFB app package (when the startup offer is off or MSFS started the app).
+    /// Never installs a missing package; that is left to the startup offer or the Settings button.
+    /// </summary>
+    private void SyncEfbPackageSilently()
     {
-        if (options.Isolated || options.Screenshot is not null) return;
-        string? community = MsfsEfb.FindCommunityFolder();
+        string? community = MsfsEfb.FindCommunityFolder(overridePath: Settings.EfbCommunityFolder);
         string? bundled = MsfsEfb.FindBundledPackageDir();
         if (community is null || bundled is null) return;
         string? installed = MsfsEfb.InstalledVersion(community);
-        if (installed is null || installed == MsfsEfb.ReadPackageVersion(bundled)) return;
+        string? bundledVersion = MsfsEfb.ReadPackageVersion(bundled);
+        if (installed is null || bundledVersion is null || installed == bundledVersion) return;
         var result = MsfsEfb.Install(bundled, community);
         if (!result.Ok) Log.Write("EFB app update: " + result.Error);
     }
 
+    /// <summary>
+    /// Startup offer for the MSFS 2024 EFB app (like PilotPing's in-game package offer): when the MSFS 2024
+    /// Community folder is found and checkerenlist-efb is missing or outdated, offer to install/update it.
+    /// No dialog when MSFS 2024 is not installed or the user chose "Don't ask again".
+    /// </summary>
+    private void TryShowEfbStartupOffer()
+    {
+        if (efbStartupOfferShown || !CanShowStartupDialogs) return;
+        if (Settings.EfbStartupPromptDisabled) { SyncEfbPackageSilently(); return; }
+        string? bundled = MsfsEfb.FindBundledPackageDir();
+        string? bundledVersion = bundled is null ? null : MsfsEfb.ReadPackageVersion(bundled);
+        string? community = MsfsEfb.FindCommunityFolder(overridePath: Settings.EfbCommunityFolder);
+        if (bundled is null || bundledVersion is null || community is null) return; // no MSFS 2024 Community: do not nag
+        string? installed = MsfsEfb.InstalledVersion(community);
+        if (installed == bundledVersion) return;
+        efbStartupOfferShown = true;
+        card?.Close();
+        var dialog = new EfbOfferWindow(this, Settings.Language, bundledVersion, installed, community, Settings.EfbCommunityFolder,
+            dir => InstallEfbPackage(bundled, dir),
+            manual =>
+            {
+                Settings.EfbCommunityFolder = manual;
+                store.Save();
+                efbNotice = "";
+            },
+            () =>
+            {
+                Settings.EfbStartupPromptDisabled = true;
+                store.Save();
+                efbNotice = "";
+            });
+        efbOffer = dialog;
+        dialog.Closed += (_, _) => { if (ReferenceEquals(efbOffer, dialog)) efbOffer = null; };
+        dialog.ShowDialog();
+        if (!closed)
+        {
+            rendering = true;
+            if (ReferenceEquals(Tabs.SelectedItem, TabSettings)) BuildSettings();
+        }
+    }
+
+    /// <summary>Copies the EFB package, turns on the local checklist server and saves. The EFB page needs that server.</summary>
+    private (bool Ok, string Error) InstallEfbPackage(string bundledDir, string communityDir)
+    {
+        Settings.KneeboardEnabled = true;
+        if (kneeboard?.Running != true) StartKneeboardWithFallback();
+        store.Save();
+        return MsfsEfb.Install(bundledDir, communityDir);
+    }
+
     private void InstallEfbFromUi(string bundledDir)
     {
-        string? community = MsfsEfb.FindCommunityFolder();
+        string? community = MsfsEfb.FindCommunityFolder(overridePath: Settings.EfbCommunityFolder);
         if (community is null)
         {
             efbNotice = L("MSFS 2024 Community klasörü bulunamadı. MSFS 2024'ü bir kez açıp kapatınca burada görünür.",
@@ -112,10 +168,7 @@ public partial class MainWindow
         }
         else
         {
-            Settings.KneeboardEnabled = true;
-            if (kneeboard?.Running != true) StartKneeboardWithFallback();
-            store.Save();
-            var result = MsfsEfb.Install(bundledDir, community);
+            var result = InstallEfbPackage(bundledDir, community);
             if (!result.Ok)
                 efbNotice = LF("EFB uygulaması kurulamadı: {0}", "Could not install the EFB app: {0}", result.Error);
             else if (kneeboard?.Running != true)
@@ -126,6 +179,32 @@ public partial class MainWindow
         }
         rendering = true;
         BuildSettings();
+    }
+
+    /// <summary>Lets the user pick the MSFS 2024 Community folder; returns null on cancel or invalid selection.</summary>
+    private string? PickEfbCommunityFolder(string? initial)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = L("Community klasörünü seç", "Choose Community folder")
+        };
+        if (!string.IsNullOrWhiteSpace(initial) && Directory.Exists(initial)) dialog.InitialDirectory = initial;
+        if (dialog.ShowDialog(this) != true) return null;
+        if (MsfsEfb.IsUsableCommunityFolder(dialog.FolderName)) return Path.GetFullPath(dialog.FolderName);
+        efbNotice = L("Seçilen klasörün adı Community olmalı.", "The selected folder must be named Community.");
+        return null;
+    }
+
+    /// <summary>Demo mode for screenshots only (--data-dir --tab efb-offer-demo); never used in normal runs.</summary>
+    private void ShowEfbOfferDemo()
+    {
+        string? bundle = MsfsEfb.FindBundledPackageDir();
+        string version = (bundle is null ? null : MsfsEfb.ReadPackageVersion(bundle)) ?? "0.0.0";
+        var dialog = new EfbOfferWindow(this, Settings.Language, version, null, @"C:\MSFS2024\Packages\Community", "",
+            _ => (true, ""), _ => { }, () => { });
+        efbOffer = dialog;
+        dialog.Closed += (_, _) => { if (ReferenceEquals(efbOffer, dialog)) efbOffer = null; };
+        dialog.Show();
     }
 
     private void NotifySimBriefTurnaround()
@@ -948,38 +1027,98 @@ public partial class MainWindow
         Row("", Text(L(
             "CheckerenList'i MSFS 2024'ün uçak içi EFB tabletine uygulama olarak ekler; VR'da kokpitteki EFB'den açılır. Mobil Checklist sunucusunu da açar. Kurduktan sonra MSFS'i yeniden başlat.",
             "Adds CheckerenList as an app on the MSFS 2024 in-cockpit EFB tablet; open it from the cockpit EFB in VR. Also starts the Mobile Checklist server. Restart MSFS after installing."), 12, true));
-        string? efbCommunity = MsfsEfb.FindCommunityFolder();
         string? efbBundle = MsfsEfb.FindBundledPackageDir();
-        var efbPanel = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+        string? efbCommunity = MsfsEfb.FindCommunityFolder(overridePath: Settings.EfbCommunityFolder);
+        var efbFolderActions = new WrapPanel();
+        var pickCommunityBtn = new Button
+        {
+            Content = efbCommunity is null ? L("Community klasörünü seç", "Choose Community folder") : L("Klasör değiştir...", "Change folder..."),
+            Padding = new Thickness(10, 2, 10, 2),
+            Margin = new Thickness(0, 0, 8, 0)
+        };
+        pickCommunityBtn.Click += (_, _) =>
+        {
+            string? picked = PickEfbCommunityFolder(efbCommunity);
+            if (picked is not null)
+            {
+                Settings.EfbCommunityFolder = picked;
+                store.Save();
+                efbNotice = "";
+                rendering = true;
+                BuildSettings();
+            }
+            else if (efbNotice.Length > 0) BuildSettings();
+        };
+        efbFolderActions.Children.Add(pickCommunityBtn);
+        if (!string.IsNullOrWhiteSpace(Settings.EfbCommunityFolder))
+        {
+            var autoCommunityBtn = new Button { Content = L("Otomatik bul", "Detect automatically"), Padding = new Thickness(10, 2, 10, 2) };
+            autoCommunityBtn.Click += (_, _) =>
+            {
+                Settings.EfbCommunityFolder = "";
+                store.Save();
+                efbNotice = "";
+                rendering = true;
+                BuildSettings();
+            };
+            efbFolderActions.Children.Add(autoCommunityBtn);
+        }
         if (efbCommunity is null)
         {
-            efbPanel.Children.Add(Text(L("MSFS 2024 Community klasörü bulunamadı. MSFS 2024'ü bir kez açıp kapatınca burada görünür.",
+            Row(L("Community klasörü", "Community folder"), efbFolderActions);
+            Row("", Text(L("MSFS 2024 Community klasörü bulunamadı. MSFS 2024'ü bir kez açıp kapatınca burada görünür.",
                 "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here."), 12, true));
-        }
-        else if (efbBundle is null)
-        {
-            efbPanel.Children.Add(Text(L("EFB paketi bu kurulumda bulunamadı.", "EFB package was not found in this installation."), 12, true));
         }
         else
         {
-            string? installed = MsfsEfb.InstalledVersion(efbCommunity);
-            bool needsInstall = installed is null || installed != MsfsEfb.ReadPackageVersion(efbBundle);
-            string status = installed is { } v
-                ? LF("✓ Kurulu (sürüm {0})", "✓ Installed (version {0})", v)
-                : L("Kurulu değil", "Not installed");
-            efbPanel.Children.Add(new TextBlock { Text = status, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
-            if (needsInstall)
+            var efbPathBox = new TextBox
             {
-                var efbBtn = new Button
+                Text = efbCommunity,
+                IsReadOnly = true,
+                FontSize = 12,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Padding = new Thickness(6, 4, 6, 4)
+            };
+            Row(L("Community klasörü", "Community folder"), efbPathBox);
+            Row("", efbFolderActions);
+            if (efbBundle is null)
+            {
+                Row(L("EFB uygulaması", "EFB app"), Text(L("EFB paketi bu kurulumda bulunamadı.",
+                    "EFB package was not found in this installation."), 12, true));
+            }
+            else
+            {
+                string? installed = MsfsEfb.InstalledVersion(efbCommunity);
+                string? bundledVersion = MsfsEfb.ReadPackageVersion(efbBundle);
+                bool needsInstall = installed is null || installed != bundledVersion;
+                var efbPanel = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                string status = installed is { } v
+                    ? LF("✓ Kurulu (sürüm {0})", "✓ Installed (version {0})", v)
+                    : L("Kurulu değil", "Not installed");
+                efbPanel.Children.Add(new TextBlock { Text = status, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                if (needsInstall)
                 {
-                    Content = L("EFB uygulamasını kur", "Install EFB app"),
-                    Padding = new Thickness(10, 2, 10, 2)
-                };
-                efbBtn.Click += (_, _) => InstallEfbFromUi(efbBundle);
-                efbPanel.Children.Add(efbBtn);
+                    var efbBtn = new Button
+                    {
+                        Content = installed is null ? L("EFB uygulamasını kur", "Install EFB app") : L("EFB uygulamasını güncelle", "Update EFB app"),
+                        Padding = new Thickness(10, 2, 10, 2)
+                    };
+                    efbBtn.Click += (_, _) => InstallEfbFromUi(efbBundle);
+                    efbPanel.Children.Add(efbBtn);
+                }
+                Row(L("EFB uygulaması", "EFB app"), efbPanel);
             }
         }
-        Row(L("EFB uygulaması", "EFB app"), efbPanel);
+        string efbOfferLabel = L("CheckerenList açılırken MSFS 2024 EFB uygulaması kurulu değilse veya güncel değilse kurmayı öner",
+            "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated");
+        var efbOfferToggle = Toggle(efbOfferLabel, !Settings.EfbStartupPromptDisabled, v =>
+        {
+            Settings.EfbStartupPromptDisabled = !v;
+            store.Save();
+            efbNotice = "";
+        });
+        efbOfferToggle.Content = new TextBlock { Text = efbOfferLabel, TextWrapping = TextWrapping.Wrap, MaxWidth = 440 };
+        Row(L("Açılışta öner", "Offer at startup"), efbOfferToggle);
         if (efbNotice.Length > 0) Row("", Text(efbNotice, 12, true));
 
         // 4. PMDG SDK Diagnostics (737 & 777 families)

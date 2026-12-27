@@ -1,5 +1,18 @@
 # CheckerenList Codex ilerlemesi
 
+## 28.12.2026 — v0.6.31 kaynağı: açılışta MSFS 2024 EFB kurulum teklifi (PilotPing benzeri)
+
+- **PilotPing incelemesi:** PilotPing açılışta Community klasörünü ve kendi paketlerini (`pilotping-efb`, `pilotping-panel`) tarar; eksik/eski paket için "Kur / Şimdi değil / Bir daha sorma" teklif penceresi gösterir, Community klasörünü elle değiştirme/otomatik bulma sunar ve yalnız kendi paket klasörlerine dokunur; `--msfs` ile başlatılınca teklif göstermez. Bu akış CheckerenList'in WPF yapısına uyarlandı.
+- **Eklenenler:**
+  - `EfbOfferWindow` (`src/CheckerenList.App/EfbOfferWindow.cs`): açılışta MSFS 2024 Community klasörü bulunduysa ve `checkerenlist-efb` kurulu değilse veya eskiyse teklif penceresi — başlık, açıklama, kurulu/yeni sürüm satırı, Community yolu, **Klasör değiştir...** / **Otomatik bul**, onay kutusu, **Kur / Güncelle**, **Şimdi değil**, **Bir daha sorma**, sonuç ve MSFS'i yeniden başlatma notu. Kurulumda yalnız `<Community>\checkerenlist-efb` klasörüne yazılır.
+  - `MsfsEfb.IsUsableCommunityFolder` (var olan, adı `Community` olan, sürücü kökü olmayan klasör), `FindCommunityFolder(..., overridePath)` elle seçimi tercih eder, `Install` doğrulaması; Store (`%LOCALAPPDATA%\Packages\Microsoft.Limitless_8wekyb3d8bbwe\LocalCache\UserCfg.opt`) ve Steam (`%APPDATA%\Microsoft Flight Simulator 2024\UserCfg.opt`) desteklenir.
+  - `Settings.EfbCommunityFolder` ve `Settings.EfbStartupPromptDisabled`; Ayarlar → Gelişmiş → MSFS 2024 EFB tablet uygulaması bölümünde Community yolu, Klasör değiştir/Otomatik bul, durum ve Kur/Güncelle düğmesi, "Açılışta öner" onay kutusu (etiket iki satıra sarılır).
+  - Açılış akışı (`MainWindow.xaml.cs` OnReady): normal açılışta (İlk Kurulum sonrası, Yenilikler penceresi yoksa) teklif; `--msfs` ile açılışta veya "Bir daha sorma" seçiliyken sessiz güncelleme; MSFS 2024 Community klasörü yoksa hiç rahatsız etmez; izole/ekran görüntüsü kipinde çalışmaz. Ayarlar'daki kurulum Mobil Checklist sunucusunu açar.
+  - 13 yeni arayüz metni 10 dile eklendi (8 locale dosyası); README, `docs/UYUMLULUK.md`, `BENI OKU.txt` güncellendi.
+- **Sınama:** `.NET SDK 10.0.404` Release derlemesi 0 uyarı / 0 hata; **258/258** test geçti (Community klasörü doğrulama, elle seçilen klasörün UserCfg'nin önüne geçmesi, `Community` adı taşımayan klasörün reddi, yeni ayar varsayılanları, 10 dilde yeni metinler). EFB paketi değişmedi (sayfa/JS aynı, sürüm 0.6.31).
+- **Görsel denetim:** `efb-offer.efb-offer.png` (açılış teklifi) ve `efb-settings.png` (Ayarlar EFB bölümü) sahte veriyle üretildi. hy4-flash ve mimo-v2.6-flash ilk turda teklif penceresini TEMİZ, Ayarlar görüntüsünü KUSURLU buldu (EFB bölümü kapalı "Advanced settings" altındaydı; ardından "Offer at startup" etiketi taşıyordu). Görüntü yakalama düzeltildi ve etiket iki satıra sarıldı; ikinci turda iki model de TEMİZ verdi. Üst denetim claude-haiku-5-5: her iki görsel TEMİZ.
+- **Sınanmadı:** Teklif penceresinin gerçek MSFS 2024 Community klasörüyle açılıp kurulum yapması, Klasör değiştir/Otomatik bul ve "Bir daha sorma" akışının gerçek tıklamalarla denenmesi, MSFS 2024 EFB listesinde görünme, EFB içinde iframe/XHR, VR'da kullanım, canlı uçuş.
+
 ## 28.12.2026 — v0.6.31 kaynağı: MSFS 2024 EFB tablet uygulaması (yayınlanmadı)
 
 - **Ne yapıldı:** CheckerenList için MSFS 2024'ün uçak içi EFB tabletinde görünen `checkerenlist-efb` paketi eklendi (`efb/`). EFB uygulaması (`CheckerenList`) `http://127.0.0.1:8787/efb` sayfasını iframe ile gösterir; sayfa büyük, yüksek kontrastlı, dokunmatik düğmeli (Onayla / Bekle / Tekrarla / Atla) ve mevcut mobil API'nin aynısını kullanır. VR'da kokpitteki EFB'den açılabilir.

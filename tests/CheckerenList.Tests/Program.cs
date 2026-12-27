@@ -4753,8 +4753,20 @@ Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays
         Check(File.Exists(Path.Combine(community, "checkerenlist-efb", "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js")),
             "EFB app file missing after install");
         Check(File.Exists(Path.Combine(community, "other-addon", "keep.txt")), "install touched another Community package");
+
+        string manualCommunity = Path.Combine(temp, "OtherPackages", "Community");
+        string invalidFolder = Path.Combine(temp, "NotCommunity");
+        Directory.CreateDirectory(manualCommunity);
+        Directory.CreateDirectory(invalidFolder);
+        Check(CheckerenList.App.MsfsEfb.IsUsableCommunityFolder(manualCommunity) && !CheckerenList.App.MsfsEfb.IsUsableCommunityFolder(invalidFolder),
+            "Community folder validation wrong");
+        Check(CheckerenList.App.MsfsEfb.FindCommunityFolder(cfg, manualCommunity) == Path.GetFullPath(manualCommunity),
+            "manual Community folder override was not preferred over UserCfg");
+        Check(!CheckerenList.App.MsfsEfb.Install(bundle, invalidFolder).Ok, "install must reject a folder not named Community");
     }
     finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+    var defaults = new CheckerenList.App.AppSettings();
+    Check(defaults.EfbCommunityFolder == "" && !defaults.EfbStartupPromptDisabled && !defaults.KneeboardEnabled, "new EFB settings defaults wrong");
 
     string? repoBundle = CheckerenList.App.MsfsEfb.FindBundledPackageDir(root);
     Check(repoBundle is not null, "repository EFB package is missing (run efb/build.ps1)");
@@ -4782,7 +4794,22 @@ Test("MSFS 2024 EFB settings strings are localized in all 10 languages", () =>
         ("✓ EFB uygulaması kuruldu. MSFS açıksa yeniden başlat; uçak içi EFB'de CheckerenList'i seç.",
          "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB."),
         ("EFB uygulaması kurulamadı: {0}", "Could not install the EFB app: {0}"),
-        ("EFB paketi bu kurulumda bulunamadı.", "EFB package was not found in this installation.")
+        ("EFB paketi bu kurulumda bulunamadı.", "EFB package was not found in this installation."),
+        ("Kurulu sürüm {0} → yeni sürüm {1}", "Installed version {0} → new version {1}"),
+        ("EFB uygulamasını güncelle", "Update EFB app"),
+        ("Community klasörünü seç", "Choose Community folder"),
+        ("Klasör değiştir...", "Change folder..."),
+        ("Otomatik bul", "Detect automatically"),
+        ("Seçilen klasörün adı Community olmalı.", "The selected folder must be named Community."),
+        ("Community klasörü", "Community folder"),
+        ("Açılışta öner", "Offer at startup"),
+        ("CheckerenList açılırken MSFS 2024 EFB uygulaması kurulu değilse veya güncel değilse kurmayı öner",
+         "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated"),
+        ("Şimdi değil", "Not now"),
+        ("Bir daha sorma", "Don't ask again"),
+        ("CheckerenList EFB uygulamasını kur", "Install the CheckerenList EFB app"),
+        ("CheckerenList EFB uygulamasını güncelle", "Update the CheckerenList EFB app"),
+        ("Kapat", "Close")
     ];
     foreach (var (lang, _) in I18n.Languages)
     {

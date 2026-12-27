@@ -12,6 +12,7 @@ namespace CheckerenList.App;
 public static class MsfsEfb
 {
     public const string PackageFolderName = "checkerenlist-efb";
+    public const string CommunityFolderName = "Community";
     public const string BundledDirectoryName = "efb";
 
     private static readonly Regex InstalledPackagesPattern = new(
@@ -38,9 +39,30 @@ public static class MsfsEfb
         return path.Length > 0 ? path : null;
     }
 
-    /// <summary>Returns the MSFS 2024 Community folder (Store or Steam) from UserCfg.opt, or null when it cannot be found.</summary>
-    public static string? FindCommunityFolder(string? userCfgPath = null)
+    /// <summary>
+    /// A folder the user picked or UserCfg.opt pointed to must exist, be named Community and not be a drive root.
+    /// </summary>
+    public static bool IsUsableCommunityFolder(string? path)
     {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            string full = Path.GetFullPath(path.Trim().TrimEnd('\\', '/'));
+            if (!Directory.Exists(full)) return false;
+            if (!string.Equals(Path.GetFileName(full), CommunityFolderName, StringComparison.OrdinalIgnoreCase)) return false;
+            string? root = Path.GetPathRoot(full);
+            return root is not null && !string.Equals(full.TrimEnd('\\'), root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Returns the MSFS 2024 Community folder (manual choice, Store or Steam), or null when it cannot be found.</summary>
+    public static string? FindCommunityFolder(string? userCfgPath = null, string? overridePath = null)
+    {
+        if (IsUsableCommunityFolder(overridePath)) return Path.GetFullPath(overridePath!.Trim());
         IEnumerable<string> candidates = userCfgPath is not null ? [userCfgPath] : UserCfgCandidates();
         foreach (string cfg in candidates)
         {
@@ -99,7 +121,9 @@ public static class MsfsEfb
     {
         try
         {
-            string target = InstalledPackageDir(communityDir);
+            if (!IsUsableCommunityFolder(communityDir)) return (false, "Community folder not found.");
+            if (!IsPackageDir(bundledDir)) return (false, "Bundled EFB package not found.");
+            string target = InstalledPackageDir(Path.GetFullPath(communityDir.Trim()));
             Directory.CreateDirectory(target);
             foreach (string file in Directory.EnumerateFiles(bundledDir, "*", SearchOption.AllDirectories))
             {

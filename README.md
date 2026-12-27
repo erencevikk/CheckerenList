@@ -30,7 +30,7 @@
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG), Embraer Phenom 300E (FSReborn; new in 0.6.27, not yet tried in the aircraft). Other aircraft get a simple checklist that you confirm item by item.
 
-**VR:** Open **Settings → Advanced → Use in VR** to enable the local kneeboard and copy the `127.0.0.1` VR URL (`?vr=1`) for a large, high-contrast, no-scroll view in **OpenKneeboard** (Web Dashboard), **OVR Toolkit**, or **XSOverlay**. On MSFS 2024 you can also install the bundled **CheckerenList** EFB app from the same section and open it from the in-cockpit EFB tablet, including in VR. Voice push-to-talk works in VR as usual *(not yet tested in a VR headset or in the EFB)*.
+**VR:** Open **Settings → Advanced → Use in VR** to enable the local kneeboard and copy the `127.0.0.1` VR URL (`?vr=1`) for a large, high-contrast, no-scroll view in **OpenKneeboard** (Web Dashboard), **OVR Toolkit**, or **XSOverlay**. On MSFS 2024, CheckerenList also **offers at startup** to install or update the bundled **CheckerenList** EFB app into the detected Community folder (like an in-game package offer); **Settings → MSFS 2024 EFB tablet app** installs it manually, shows the status and lets you choose another Community folder. Then open CheckerenList from the in-cockpit EFB tablet, including in VR. Voice push-to-talk works in VR as usual *(not yet tested in a VR headset or in the EFB)*.
 
 **Close with MSFS:** When MSFS starts CheckerenList from its `EXE.xml` (`--msfs`), the app checks the process list every 5 seconds regardless of the simulator link and closes itself 10 seconds after both MSFS processes are gone (this also works after a crash on a pause, menu or loading screen). An unreadable process list is treated as unknown and does not count; the count restarts after PC sleep/resume. An X-Plane link blocks closing only while X-Plane really sends data or its process exists. A copy started by hand or by Windows stays open. Turn this off in **Settings → Quick setup → When MSFS closes**.
 
@@ -72,7 +72,7 @@
 | --- | --- |
 | Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.31 herkese açık beta:** [`CheckerenList-0.6.31-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.31) ve SHA-256 dosyası Releases sayfasında. |
 
-**VR:** **Ayarlar → Gelişmiş → VR'da kullan** bölümünden yerel kneeboard'ı açıp `127.0.0.1` VR adresini (`?vr=1`) kopyalayabilir, **OpenKneeboard** (Web Dashboard), **OVR Toolkit** veya **XSOverlay** içinde büyük, yüksek kontrastlı görünümü kullanabilirsin. MSFS 2024'te aynı bölümden paketle gelen **CheckerenList** EFB uygulamasını kurup kokpitteki EFB tabletinden (VR dahil) açabilirsin. Sesli bas-konuş VR'da da aynı şekilde çalışır *(gerçek VR gözlüğüyle ve EFB'de henüz denenmedi)*.
+**VR:** **Ayarlar → Gelişmiş → VR'da kullan** bölümünden yerel kneeboard'ı açıp `127.0.0.1` VR adresini (`?vr=1`) kopyalayabilir, **OpenKneeboard** (Web Dashboard), **OVR Toolkit** veya **XSOverlay** içinde büyük, yüksek kontrastlı görünümü kullanabilirsin. MSFS 2024'te CheckerenList açılışta paketle gelen **CheckerenList** EFB uygulamasını bulunan Community klasörüne kurmayı/güncellemeyi önerir; **Ayarlar → MSFS 2024 EFB tablet uygulaması** elle kurar, durumu gösterir ve istersen başka bir Community klasörü seçmeni sağlar. Sonra uçak içi EFB tabletinden (VR dahil) CheckerenList'i aç. Sesli bas-konuş VR'da da aynı şekilde çalışır *(gerçek VR gözlüğüyle ve EFB'de henüz denenmedi)*.
 
 **MSFS kapanınca:** MSFS, CheckerenList'i `EXE.xml` üzerinden (`--msfs`) başlattıysa uygulama süreç listesini bağlantı durumundan bağımsız 5 saniyede bir okur ve MSFS 2020/2024 süreçleri 10 saniye yoksa kendiliğinden çıkar (duraklatma, menü veya yükleme ekranında çökme dahil). Okunamayan süreç listesi belirsiz sayılır ve sayacı başlatmaz/sürdürmez; PC uyku/uyanma sonrası sayaç baştan başlar. X-Plane bağlantısı yalnız X-Plane gerçekten veri gönderiyorsa veya X-Plane süreci varsa kapanmayı engeller. Elle veya Windows'la açılan kopya açık kalır. **Ayarlar → Hızlı kurulum → MSFS kapanınca** ile kapatılabilir.
 
@@ -202,7 +202,7 @@ Güvenilir telemetri "uymuyor" derken onaylarsan uygulama bir kez uyarır. İkin
 
 CheckerenList simülatöre müdahale etmez ve kendi OpenXR katmanını yazmaz; VR'da ekran gösteren hazır araçlarla (**OpenKneeboard**, **OVR Toolkit**, **XSOverlay**) veya MSFS 2024'ün kokpit içi **EFB** tabletiyle birlikte çalışır:
 
-1. **MSFS 2024 EFB (VR dahil):** **Ayarlar → Gelişmiş → MSFS 2024 EFB tablet uygulaması** bölümünde **EFB uygulamasını kur** düğmesine bas. Bu, `checkerenlist-efb` paketini MSFS 2024 Community klasörüne kopyalar ve Mobil Checklist sunucusunu açar. MSFS'i yeniden başlatıp uçak içi EFB'de **CheckerenList** uygulamasını seç; EFB içindeki büyük görünüm dokunmatik düğmelerle (Onayla, Bekle, Tekrarla, Atla) çalışır. MSFS 2020'de EFB uygulama sistemi yoktur; 2-6. adımları kullan.
+1. **MSFS 2024 EFB (VR dahil):** MSFS 2024'ün Community klasörü bulunduğunda CheckerenList açılışta EFB uygulamasını kurmayı/güncellemeyi önerir (**Kur**, **Şimdi değil**, **Bir daha sorma**; Community klasörünü değiştirebilir veya otomatik buldurabilirsin). Elle kurmak ya da klasörü değiştirmek için **Ayarlar → Gelişmiş → MSFS 2024 EFB tablet uygulaması** bölümünü kullan; **EFB uygulamasını kur** düğmesi `checkerenlist-efb` paketini Community klasörüne kopyalar ve Mobil Checklist sunucusunu açar. MSFS'i yeniden başlatıp uçak içi EFB'de **CheckerenList** uygulamasını seç; EFB içindeki büyük görünüm dokunmatik düğmelerle (Onayla, Bekle, Tekrarla, Atla) çalışır. MSFS 2020'de EFB uygulama sistemi yoktur; 2-6. adımları kullan.
 2. **Ayarlar → Gelişmiş → VR'da kullan** bölümünde **Kneeboard'ı aç ve VR adresini al** düğmesine bas (veya yerel sunucuyu açılışta otomatik başlat).
 3. Verilen `127.0.0.1` VR adresini (`?vr=1`) tek tıkla kopyala. Bu görünüm kaydırma gerektirmez; etkin checklist adını, etkin maddeyi, beklenen yanıtı ve sıradaki 3 maddeyi büyük, yüksek kontrastlı yazıyla otomatik takip eder.
 4. **OpenKneeboard:** Yeni bir **Web Dashboard** sekmesi ekle ve kopyaladığın `127.0.0.1` adresini yapıştır.
@@ -334,8 +334,10 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] Ses seviyesi %200'e kadar (limiter ile) ve VR uyumlu büyük/yüksek kontrastlı kneeboard görünümü + Ayarlar VR rehberi (0.6.30)
 - [x] MSFS'in açtığı kopyanın MSFS kapanınca kendiliğinden çıkması (0.6.31); canlı MSFS'te denenmesi bekliyor
 - [x] MSFS 2024 EFB tablet uygulaması (`checkerenlist-efb`) ve Ayarlar'dan tek tıkla kurulum (0.6.31 kaynağı, yayınlanmadı)
+- [x] Açılışta PilotPing benzeri EFB kurulum/güncelleme teklifi, Community klasörü seçimi ve "bir daha sorma" (0.6.31 kaynağı, yayınlanmadı)
 - [ ] VR gözlükte denenmesi bekliyor (OpenKneeboard, OVR Toolkit, XSOverlay)
 - [ ] MSFS 2024 EFB uygulamasının gerçek uçakta ve VR'da denenmesi
+- [ ] Açılışta EFB kurulum teklifinin gerçek MSFS 2024 Community klasörüyle denenmesi
 - [ ] Rahat ses onayının canlı uçuşta denenmesi
 - [ ] 7 dakikalık beklemenin canlı uçuşta denenmesi
 - [ ] Güncel paketle MSFS ve ToLiss parktan parka uçuşu

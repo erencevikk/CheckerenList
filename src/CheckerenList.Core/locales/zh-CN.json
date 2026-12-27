@@ -386,7 +386,7 @@
   "Not found": "未找到",
   "Not installed. Put a model in: ": "未安装。请将模型放入：",
   "Not loaded yet": "尚未加载",
-  "Not now": "暂不",
+  "Not now": "现在不",
   "Not running.": "未运行。",
   "Not sure: it sounded like “{0}” ({1:0}%) — not accepted. Say it again or press Confirm.": "不太确定：听起来像“{0}”（{1:0}%）— 未采纳。请重说或按确认。",
   "Not sure: that matched none of the expected words. Say it again or press Confirm.": "未确认：未匹配任何预期词汇。请重说或按确认。",
@@ -826,5 +826,17 @@
   "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.": "未找到 MSFS 2024 Community 文件夹。打开一次 MSFS 2024 后就会显示在这里。",
   "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.": "✓ EFB 应用已安装。如果 MSFS 正在运行，请重启，然后在驾驶舱 EFB 中选择 CheckerenList。",
   "Could not install the EFB app: {0}": "无法安装 EFB 应用：{0}",
-  "EFB package was not found in this installation.": "此安装中未找到 EFB 包。"
+  "EFB package was not found in this installation.": "此安装中未找到 EFB 包。",
+  "Installed version {0} → new version {1}": "已安装版本 {0} → 新版本 {1}",
+  "Update EFB app": "更新 EFB 应用",
+  "Choose Community folder": "选择 Community 文件夹",
+  "Change folder...": "更改文件夹...",
+  "Detect automatically": "自动检测",
+  "The selected folder must be named Community.": "所选文件夹必须命名为 Community。",
+  "Community folder": "Community 文件夹",
+  "Offer at startup": "启动时提示",
+  "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated": "CheckerenList 启动时，如果缺少 MSFS 2024 EFB 应用或版本过旧，则提示安装",
+  "Don't ask again": "不再询问",
+  "Install the CheckerenList EFB app": "安装 CheckerenList EFB 应用",
+  "Update the CheckerenList EFB app": "更新 CheckerenList EFB 应用"
 }

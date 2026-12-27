@@ -62,6 +62,10 @@ public sealed class AppSettings
     public bool SimBriefPromptDismissed { get; set; }
     public bool KneeboardEnabled { get; set; }
     public int KneeboardPort { get; set; } = 8787;
+    /// <summary>Manual MSFS 2024 Community folder for the EFB app; empty = auto-detect (Store / Steam UserCfg.opt).</summary>
+    public string EfbCommunityFolder { get; set; } = "";
+    /// <summary>The startup MSFS 2024 EFB app install/update offer is off ("Don't ask again").</summary>
+    public bool EfbStartupPromptDisabled { get; set; }
     public bool ShowMiniPanel { get; set; }
     public MiniHudMode MiniHudMode { get; set; }
     public double MiniHudOpacity { get; set; } = 0.9;

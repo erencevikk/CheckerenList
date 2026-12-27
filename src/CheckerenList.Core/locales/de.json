@@ -386,7 +386,7 @@
   "Not found": "Nicht gefunden",
   "Not installed. Put a model in: ": "Nicht installiert. Modell ablegen in: ",
   "Not loaded yet": "Noch nicht geladen",
-  "Not now": "Nicht jetzt",
+  "Not now": "Jetzt nicht",
   "Not running.": "Läuft nicht.",
   "Not sure: it sounded like “{0}” ({1:0}%) — not accepted. Say it again or press Confirm.": "Unsicher: klang wie „{0}“ ({1:0}%) — nicht akzeptiert. Erneut sagen oder Bestätigen drücken.",
   "Not sure: that matched none of the expected words. Say it again or press Confirm.": "Unsicher: passte zu keinem erwarteten Wort. Erneut sagen oder Bestätigen drücken.",
@@ -826,5 +826,17 @@
   "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.": "MSFS 2024 Community-Ordner nicht gefunden. MSFS 2024 einmal öffnen, dann erscheint er hier.",
   "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.": "✓ EFB-App installiert. Falls MSFS läuft, neu starten und dann im Cockpit-EFB CheckerenList auswählen.",
   "Could not install the EFB app: {0}": "EFB-App konnte nicht installiert werden: {0}",
-  "EFB package was not found in this installation.": "EFB-Paket wurde in dieser Installation nicht gefunden."
+  "EFB package was not found in this installation.": "EFB-Paket wurde in dieser Installation nicht gefunden.",
+  "Installed version {0} → new version {1}": "Installierte Version {0} → neue Version {1}",
+  "Update EFB app": "EFB-App aktualisieren",
+  "Choose Community folder": "Community-Ordner auswählen",
+  "Change folder...": "Ordner ändern...",
+  "Detect automatically": "Automatisch erkennen",
+  "The selected folder must be named Community.": "Der ausgewählte Ordner muss Community heißen.",
+  "Community folder": "Community-Ordner",
+  "Offer at startup": "Beim Start anbieten",
+  "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated": "Beim Start von CheckerenList anbieten, die MSFS 2024 EFB-App zu installieren, wenn sie fehlt oder veraltet ist",
+  "Don't ask again": "Nicht mehr fragen",
+  "Install the CheckerenList EFB app": "CheckerenList EFB-App installieren",
+  "Update the CheckerenList EFB app": "CheckerenList EFB-App aktualisieren"
 }

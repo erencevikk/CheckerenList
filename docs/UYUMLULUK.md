@@ -1,5 +1,11 @@
 # Uyumluluk ve test matrisi
 
+## 28.12.2026 — açılışta MSFS 2024 EFB kurulum teklifi (0.6.31 kaynağı, yayınlanmadı)
+
+- **258/258** otomatik test geçti: Community klasörü doğrulama, elle seçilen Community'nin UserCfg'nin önüne geçmesi, Community adı taşımayan klasörün reddi, yeni EFB ayar varsayılanları, 10 dilde teklif/ayar metinleri.
+- Açılış teklif penceresi ve Ayarlar EFB bölümü WPF ekran görüntüleriyle (sahte veri) hy4-flash, mimo-v2.6-flash ve üst denetim claude-haiku-5-5 tarafından **TEMİZ** bulundu.
+- **Sınanmadı:** Gerçek MSFS 2024 Community klasörüyle açılış teklifi, Klasör değiştir/Otomatik bul/Bir daha sorma tıklamaları, EFB uygulama listesinde görünme, EFB içinde iframe/XHR, VR.
+
 ## 28.12.2026 — MSFS 2024 EFB uygulaması (0.6.31 kaynağı, yayınlanmadı)
 
 - **258/258** otomatik test geçti: EFB loopback sayfası ve ping/CORS, tokensız state isteğinin 403'ü, EFB başlığıyla state ve komut, LAN'dan EFB sayfasının 403'ü, UserCfg/Community algılama, paket kurulumunun yalnız `checkerenlist-efb` klasörüne yazması, paket sürümü/URL eşliği ve 10 dilde EFB metinleri.

@@ -386,7 +386,7 @@
   "Not found": "Introuvable",
   "Not installed. Put a model in: ": "Non installé. Placez un modèle dans : ",
   "Not loaded yet": "Pas encore chargée",
-  "Not now": "Plus tard",
+  "Not now": "Pas maintenant",
   "Not running.": "À l'arrêt.",
   "Not sure: it sounded like “{0}” ({1:0}%) — not accepted. Say it again or press Confirm.": "Incertain : entendu « {0} » ({1:0}%) — refusé. Répétez ou appuyez sur Confirmer.",
   "Not sure: that matched none of the expected words. Say it again or press Confirm.": "Incertain : aucun mot attendu reconnu. Répétez ou appuyez sur Confirmer.",
@@ -826,5 +826,17 @@
   "MSFS 2024 Community folder not found. Open MSFS 2024 once and it will show up here.": "Dossier Community de MSFS 2024 introuvable. Ouvrez MSFS 2024 une fois et il apparaîtra ici.",
   "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.": "✓ Application EFB installée. Si MSFS est ouvert, redémarrez-le puis choisissez CheckerenList dans l'EFB du cockpit.",
   "Could not install the EFB app: {0}": "Impossible d'installer l'application EFB : {0}",
-  "EFB package was not found in this installation.": "Le paquet EFB est introuvable dans cette installation."
+  "EFB package was not found in this installation.": "Le paquet EFB est introuvable dans cette installation.",
+  "Installed version {0} → new version {1}": "Version installée {0} → nouvelle version {1}",
+  "Update EFB app": "Mettre à jour l'application EFB",
+  "Choose Community folder": "Choisir le dossier Community",
+  "Change folder...": "Changer de dossier...",
+  "Detect automatically": "Détecter automatiquement",
+  "The selected folder must be named Community.": "Le dossier sélectionné doit s'appeler Community.",
+  "Community folder": "Dossier Community",
+  "Offer at startup": "Proposer au démarrage",
+  "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated": "Au démarrage de CheckerenList, proposer d'installer l'application EFB MSFS 2024 si elle est absente ou obsolète",
+  "Don't ask again": "Ne plus demander",
+  "Install the CheckerenList EFB app": "Installer l'application EFB CheckerenList",
+  "Update the CheckerenList EFB app": "Mettre à jour l'application EFB CheckerenList"
 }
