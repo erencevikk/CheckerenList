@@ -20,6 +20,7 @@ public sealed class KneeboardServer : IDisposable
 {
     private readonly Func<string> buildStateJson;
     private readonly Func<string, string?, CancellationToken, Task<bool>> executeCommand;
+    private readonly bool allowEfbClients;
     private readonly SemaphoreSlim clients = new(8);
     private TcpListener? listener;
     private TcpListener? loopbackListener;
@@ -31,10 +32,13 @@ public sealed class KneeboardServer : IDisposable
     public bool Running => listener is not null;
     public string LastError { get; private set; } = "";
 
-    public KneeboardServer(Func<string> buildStateJson, Func<string, string?, CancellationToken, Task<bool>> executeCommand)
+    /// <param name="allowEfbClients">False for the copilot link: only the MSFS 2024 EFB bypass (loopback page, ping,
+    /// X-CheckerenList-EFB header) should ever be open on this server; a copilot link must require its token.</param>
+    public KneeboardServer(Func<string> buildStateJson, Func<string, string?, CancellationToken, Task<bool>> executeCommand, bool allowEfbClients = true)
     {
         this.buildStateJson = buildStateJson;
         this.executeCommand = executeCommand;
+        this.allowEfbClients = allowEfbClients;
     }
 
     public bool Start(int port, IPAddress? address = null)
@@ -231,18 +235,33 @@ public sealed class KneeboardServer : IDisposable
                 string query = qIdx >= 0 ? rawTarget[(qIdx + 1)..] : "";
                 string? providedKey = ExtractParam(query, "k");
                 bool loopback = client.Client.RemoteEndPoint is IPEndPoint remote && IPAddress.IsLoopback(remote.Address);
+                // DNS rebinding defence: a page on another domain that resolves to 127.0.0.1 would be "same origin"
+                // for its own Host name. Only accept our loopback host names on the EFB shortcut paths.
+                int localPort = (client.Client.LocalEndPoint as IPEndPoint)?.Port ?? 0;
+                string host = HeaderValue(headers, "Host") ?? "";
+                bool localHost = host.Equals($"127.0.0.1:{localPort}", StringComparison.OrdinalIgnoreCase) ||
+                                 host.Equals($"localhost:{localPort}", StringComparison.OrdinalIgnoreCase) ||
+                                 host.Equals($"[::1]:{localPort}", StringComparison.OrdinalIgnoreCase);
+                bool loopbackEfb = allowEfbClients && loopback && localHost;
 
                 // EFB app (MSFS 2024) reads its page and API from this PC only: no QR token, but the
                 // page's XHRs must carry a custom header (browsers cannot add it cross-site without
                 // a CORS preflight, which this server never grants).
-                if (method == "GET" && path == "/efb/ping" && loopback)
+                if (method == "GET" && path == "/efb/ping" && loopbackEfb)
                 {
                     await WriteResponseAsync(stream, "200 OK", "text/plain; charset=utf-8", "ok", ct,
                         "Access-Control-Allow-Origin: *\r\n");
                     return;
                 }
-                bool efbClient = loopback && HasEfbHeader(headers);
-                bool efbPage = loopback && method == "GET" && path == "/efb";
+                if (method == "OPTIONS" && path == "/efb/ping" && loopbackEfb)
+                {
+                    await WriteResponseAsync(stream, "204 No Content", "text/plain", "", ct,
+                        "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET\r\n" +
+                        "Access-Control-Allow-Headers: *\r\nAccess-Control-Allow-Private-Network: true\r\n");
+                    return;
+                }
+                bool efbClient = loopbackEfb && HasEfbHeader(headers);
+                bool efbPage = loopbackEfb && method == "GET" && path == "/efb";
                 if (!CryptographicOperations.FixedTimeEquals(
                         Encoding.UTF8.GetBytes(providedKey ?? ""),
                         Encoding.UTF8.GetBytes(token)) && !efbClient && !efbPage)
@@ -254,7 +273,8 @@ public sealed class KneeboardServer : IDisposable
 
                 if (method == "GET" && (path == "/" || path == "/index.html"))
                 {
-                    await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", HtmlPage, ct);
+                    await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", HtmlPage, ct,
+                        "X-Frame-Options: DENY\r\n");
                     return;
                 }
                 if (method == "GET" && path == "/efb")
@@ -320,10 +340,18 @@ public sealed class KneeboardServer : IDisposable
         catch (JsonException) { return null; }
     }
 
-    private static bool HasEfbHeader(string[] headers) =>
-        headers.Skip(1).Any(line =>
-            line.StartsWith("X-CheckerenList-EFB:", StringComparison.OrdinalIgnoreCase) &&
-            line[(line.IndexOf(':') + 1)..].Trim() == "1");
+    private static string? HeaderValue(string[] headers, string name)
+    {
+        foreach (string line in headers.Skip(1))
+        {
+            int colon = line.IndexOf(':');
+            if (colon > 0 && line.AsSpan(0, colon).Trim().Equals(name, StringComparison.OrdinalIgnoreCase))
+                return line[(colon + 1)..].Trim();
+        }
+        return null;
+    }
+
+    private static bool HasEfbHeader(string[] headers) => HeaderValue(headers, "X-CheckerenList-EFB") == "1";
 
     private static string? ExtractParam(string query, string name)
     {

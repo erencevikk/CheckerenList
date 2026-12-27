@@ -16,7 +16,7 @@ public sealed class EfbOfferWindow : Window
 {
     private readonly string language;
     private readonly string bundledVersion;
-    private readonly Func<string, (bool Ok, string Error)> install;
+    private readonly Func<string, (bool Ok, string Error, string ServerError)> install;
     private readonly Action<string> saveCommunity;
     private readonly Action disablePrompts;
 
@@ -47,7 +47,7 @@ public sealed class EfbOfferWindow : Window
         string? installedVersion,
         string communityDir,
         string? manualOverride,
-        Func<string, (bool Ok, string Error)> install,
+        Func<string, (bool Ok, string Error, string ServerError)> install,
         Action<string> saveCommunity,
         Action disablePrompts)
     {
@@ -249,10 +249,19 @@ public sealed class EfbOfferWindow : Window
             return;
         }
         installedVersion = bundledVersion;
-        resultText.Foreground = Theme.Brush("Ok");
-        resultText.Text = L(
+        string success = L(
             "✓ EFB uygulaması kuruldu. MSFS açıksa yeniden başlat; uçak içi EFB'de CheckerenList'i seç.",
             "✓ EFB app installed. Restart MSFS if it is running, then pick CheckerenList in the in-cockpit EFB.");
+        if (result.ServerError.Length > 0)
+        {
+            resultText.Foreground = Theme.Brush("Warn");
+            resultText.Text = success + "\n" + L("Mobil Checklist sunucusu başlatılamadı: ", "Could not start Mobile Checklist server: ") + result.ServerError;
+        }
+        else
+        {
+            resultText.Foreground = Theme.Brush("Ok");
+            resultText.Text = success;
+        }
         resultText.Visibility = Visibility.Visible;
         installCheck.IsEnabled = false;
         changeBtn.IsEnabled = false;

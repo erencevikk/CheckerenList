@@ -40,7 +40,8 @@ public static class MsfsEfb
     }
 
     /// <summary>
-    /// A folder the user picked or UserCfg.opt pointed to must exist, be named Community and not be a drive root.
+    /// A folder the user picked or UserCfg.opt pointed to must exist, be named Community (or Community2024)
+    /// and not be a drive root.
     /// </summary>
     public static bool IsUsableCommunityFolder(string? path)
     {
@@ -49,7 +50,7 @@ public static class MsfsEfb
             if (string.IsNullOrWhiteSpace(path)) return false;
             string full = Path.GetFullPath(path.Trim().TrimEnd('\\', '/'));
             if (!Directory.Exists(full)) return false;
-            if (!string.Equals(Path.GetFileName(full), CommunityFolderName, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!IsCommunityFolderName(Path.GetFileName(full))) return false;
             string? root = Path.GetPathRoot(full);
             return root is not null && !string.Equals(full.TrimEnd('\\'), root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
         }
@@ -59,10 +60,18 @@ public static class MsfsEfb
         }
     }
 
-    /// <summary>Returns the MSFS 2024 Community folder (manual choice, Store or Steam), or null when it cannot be found.</summary>
+    private static bool IsCommunityFolderName(string? name) =>
+        string.Equals(name, CommunityFolderName, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "Community2024", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Returns the MSFS 2024 Community folder (manual choice, Store or Steam), or null when it cannot be found.
+    /// A non-empty manual choice that has become invalid returns null instead of silently falling back.
+    /// </summary>
     public static string? FindCommunityFolder(string? userCfgPath = null, string? overridePath = null)
     {
-        if (IsUsableCommunityFolder(overridePath)) return Path.GetFullPath(overridePath!.Trim());
+        if (!string.IsNullOrWhiteSpace(overridePath))
+            return IsUsableCommunityFolder(overridePath) ? Path.GetFullPath(overridePath.Trim()) : null;
         IEnumerable<string> candidates = userCfgPath is not null ? [userCfgPath] : UserCfgCandidates();
         foreach (string cfg in candidates)
         {
@@ -71,12 +80,28 @@ public static class MsfsEfb
                 if (!File.Exists(cfg)) continue;
                 string? packages = ParseInstalledPackagesPath(File.ReadAllText(cfg));
                 if (packages is null) continue;
-                string community = Path.Combine(packages, "Community");
-                if (Directory.Exists(community)) return community;
+                foreach (string folderName in new[] { CommunityFolderName, "Community2024" })
+                {
+                    string community = Path.Combine(packages, folderName);
+                    if (Directory.Exists(community)) return community;
+                }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
         return null;
+    }
+
+    public static int CompareVersions(string? left, string? right)
+    {
+        static bool TryParse(string? value, out Version version)
+        {
+            string clean = string.IsNullOrWhiteSpace(value) ? "0.0.0" : value.Trim();
+            int dash = clean.IndexOf('-');
+            if (dash > 0) clean = clean[..dash];
+            return Version.TryParse(clean, out version!);
+        }
+        if (TryParse(left, out var a) && TryParse(right, out var b)) return a.CompareTo(b);
+        return string.Compare(left ?? "", right ?? "", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Finds the bundled EFB package next to the app (release) or in the repository ("efb/").</summary>
@@ -116,7 +141,36 @@ public static class MsfsEfb
 
     public static string? InstalledVersion(string communityDir) => ReadPackageVersion(InstalledPackageDir(communityDir));
 
-    /// <summary>Copies the bundled package over the installed one (our own folder only). Never deletes other files.</summary>
+    /// <summary>True when the installed package has its manifest, layout and main script (a partial copy is not enough).</summary>
+    public static bool IsPackageComplete(string communityDir)
+    {
+        string dir = InstalledPackageDir(communityDir);
+        return IsPackageDir(dir) &&
+               File.Exists(Path.Combine(dir, "layout.json")) &&
+               File.Exists(Path.Combine(dir, "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js"));
+    }
+
+    /// <summary>Missing/partial package or a newer bundled version; an older bundled version never downgrades.</summary>
+    public static bool NeedsInstallOrUpdate(string communityDir, string bundledDir)
+    {
+        if (!IsPackageComplete(communityDir)) return true;
+        string? bundled = ReadPackageVersion(bundledDir);
+        string? installed = InstalledVersion(communityDir);
+        if (bundled is null || installed is null) return installed is null && bundled is not null;
+        return CompareVersions(bundled, installed) > 0;
+    }
+
+    private static bool IsReparsePoint(string path)
+    {
+        try { return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>
+    /// Copies the bundled package over the installed one (our own folder only). Never deletes other files.
+    /// manifest.json is copied last, so a failed/partial copy keeps the old version visible and is retried.
+    /// A linked (junction/symlink) target or sub-folder is refused.
+    /// </summary>
     public static (bool Ok, string Error) Install(string bundledDir, string communityDir)
     {
         try
@@ -124,12 +178,19 @@ public static class MsfsEfb
             if (!IsUsableCommunityFolder(communityDir)) return (false, "Community folder not found.");
             if (!IsPackageDir(bundledDir)) return (false, "Bundled EFB package not found.");
             string target = InstalledPackageDir(Path.GetFullPath(communityDir.Trim()));
+            if (IsReparsePoint(target)) return (false, "The Community package folder is a link.");
             Directory.CreateDirectory(target);
-            foreach (string file in Directory.EnumerateFiles(bundledDir, "*", SearchOption.AllDirectories))
+            var files = Directory.EnumerateFiles(bundledDir, "*", SearchOption.AllDirectories)
+                .OrderBy(file => string.Equals(Path.GetFileName(file), "manifest.json", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .ToArray();
+            foreach (string file in files)
             {
                 string relative = Path.GetRelativePath(bundledDir, file);
                 string destination = Path.Combine(target, relative);
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                string parent = Path.GetDirectoryName(destination)!;
+                for (string? dir = parent; dir is not null && dir.Length >= target.Length; dir = Path.GetDirectoryName(dir))
+                    if (IsReparsePoint(dir)) return (false, "The Community package folder is a link.");
+                Directory.CreateDirectory(parent);
                 File.Copy(file, destination, overwrite: true);
             }
             return (true, "");

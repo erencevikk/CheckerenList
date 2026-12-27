@@ -4696,6 +4696,30 @@ Test("MSFS 2024 EFB loopback page works without QR token while state and command
     var tokenless = http.GetAsync(baseUrl + "/api/state").Result;
     Check(tokenless.StatusCode == HttpStatusCode.Forbidden, "tokenless loopback state without the EFB header must be 403");
 
+    // DNS rebinding: another host name resolving to 127.0.0.1 must not get the tokenless EFB shortcut.
+    foreach (var (path, addHeader) in new[] { ("/efb/ping", false), ("/efb", false), ("/api/state", true), ("/api/cmd", true) })
+    {
+        using var spoof = new HttpRequestMessage(path == "/api/cmd" ? HttpMethod.Post : HttpMethod.Get, baseUrl + path);
+        spoof.Headers.Host = "evil.example";
+        if (addHeader) spoof.Headers.Add("X-CheckerenList-EFB", "1");
+        if (path == "/api/cmd") spoof.Content = new StringContent("""{"action":"confirm"}""", Encoding.UTF8, "application/json");
+        var rejected = http.SendAsync(spoof).Result;
+        Check(rejected.StatusCode == HttpStatusCode.Forbidden, $"spoofed Host must be rejected on {path} (got {rejected.StatusCode})");
+    }
+
+    using (var options = new HttpRequestMessage(HttpMethod.Options, baseUrl + "/efb/ping"))
+    {
+        options.Headers.Add("Origin", "coui://html_ui");
+        options.Headers.Add("Access-Control-Request-Method", "GET");
+        options.Headers.Add("Access-Control-Request-Private-Network", "true");
+        var preflight = http.SendAsync(options).Result;
+        Check(preflight.IsSuccessStatusCode && preflight.Headers.TryGetValues("Access-Control-Allow-Private-Network", out var pna) && pna.Contains("true"),
+            "EFB ping preflight must allow private network access");
+    }
+
+    var rootPage = http.GetAsync(baseUrl + "/?k=" + server.Token).Result;
+    Check(rootPage.Headers.TryGetValues("X-Frame-Options", out var frame) && frame.Contains("DENY"), "mobile page must refuse framing");
+
     using (var stateReq = new HttpRequestMessage(HttpMethod.Get, baseUrl + "/api/state"))
     {
         stateReq.Headers.Add("X-CheckerenList-EFB", "1");
@@ -4715,7 +4739,24 @@ Test("MSFS 2024 EFB loopback page works without QR token while state and command
         Check(server.Start(0, lanAddr) && server.Port > 0, "LAN kneeboard failed to start");
         var lanEfb = http.GetAsync($"http://{lan}:{server.Port}/efb").Result;
         Check(lanEfb.StatusCode == HttpStatusCode.Forbidden, "EFB page must not be served to LAN clients without a token");
+        using var lanCmd = new HttpRequestMessage(HttpMethod.Get, $"http://{lan}:{server.Port}/api/state");
+        lanCmd.Headers.Add("X-CheckerenList-EFB", "1");
+        Check(http.SendAsync(lanCmd).Result.StatusCode == HttpStatusCode.Forbidden, "EFB header must not bypass the token from the LAN");
     }
+
+    // The copilot link uses the same server class but must never expose the EFB shortcut.
+    using var copilot = new CheckerenList.App.KneeboardServer(
+        () => """{"connected":true,"challenge":"Flaps?"}""", (_, _, _) => Task.FromResult(true), allowEfbClients: false);
+    Check(copilot.Start(0) && copilot.LocalPort == copilot.Port, "copilot-style server failed to start");
+    string copilotBase = $"http://127.0.0.1:{copilot.LocalPort}";
+    Check(http.GetAsync(copilotBase + "/efb").Result.StatusCode == HttpStatusCode.Forbidden, "copilot link must not serve /efb without a token");
+    Check(http.GetAsync(copilotBase + "/efb/ping").Result.StatusCode == HttpStatusCode.Forbidden, "copilot link must not answer /efb/ping without a token");
+    using (var copilotState = new HttpRequestMessage(HttpMethod.Get, copilotBase + "/api/state"))
+    {
+        copilotState.Headers.Add("X-CheckerenList-EFB", "1");
+        Check(http.SendAsync(copilotState).Result.StatusCode == HttpStatusCode.Forbidden, "copilot link must not accept the EFB header shortcut");
+    }
+    Check(http.GetStringAsync($"{copilotBase}/api/state?k={copilot.Token}").Result.Contains("Flaps?"), "copilot link token access broken");
 });
 
 Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays in sync with the app version", () =>
@@ -4741,6 +4782,7 @@ Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays
         string appDir = Path.Combine(bundle, "html_ui", "efb_ui", "efb_apps", "CheckerenList");
         Directory.CreateDirectory(appDir);
         File.WriteAllText(Path.Combine(bundle, "manifest.json"), """{"package_version":"9.9.9"}""");
+        File.WriteAllText(Path.Combine(bundle, "layout.json"), "{}");
         File.WriteAllText(Path.Combine(appDir, "CheckerenList.js"), "// test");
         Check(CheckerenList.App.MsfsEfb.FindBundledPackageDir(temp) == bundle, "bundled EFB package not found");
         Check(CheckerenList.App.MsfsEfb.ReadPackageVersion(bundle) == "9.9.9", "package version not read");
@@ -4756,13 +4798,31 @@ Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays
 
         string manualCommunity = Path.Combine(temp, "OtherPackages", "Community");
         string invalidFolder = Path.Combine(temp, "NotCommunity");
+        string community2024 = Path.Combine(temp, "Packages2024", "Community2024");
         Directory.CreateDirectory(manualCommunity);
         Directory.CreateDirectory(invalidFolder);
+        Directory.CreateDirectory(community2024);
         Check(CheckerenList.App.MsfsEfb.IsUsableCommunityFolder(manualCommunity) && !CheckerenList.App.MsfsEfb.IsUsableCommunityFolder(invalidFolder),
             "Community folder validation wrong");
+        Check(CheckerenList.App.MsfsEfb.IsUsableCommunityFolder(community2024), "Community2024 must be accepted");
         Check(CheckerenList.App.MsfsEfb.FindCommunityFolder(cfg, manualCommunity) == Path.GetFullPath(manualCommunity),
             "manual Community folder override was not preferred over UserCfg");
+        Check(CheckerenList.App.MsfsEfb.FindCommunityFolder(cfg, invalidFolder) is null,
+            "an invalid manual Community folder must not silently fall back");
         Check(!CheckerenList.App.MsfsEfb.Install(bundle, invalidFolder).Ok, "install must reject a folder not named Community");
+
+        Check(CheckerenList.App.MsfsEfb.CompareVersions("0.6.32", "0.6.31") > 0 &&
+              CheckerenList.App.MsfsEfb.CompareVersions("0.6.31", "0.6.31") == 0 &&
+              CheckerenList.App.MsfsEfb.CompareVersions("0.6.30", "0.6.31") < 0, "version comparison wrong");
+        Check(CheckerenList.App.MsfsEfb.IsPackageComplete(community) && !CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle),
+            "whole installed package should be up to date");
+        File.Delete(Path.Combine(community, "checkerenlist-efb", "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js"));
+        Check(!CheckerenList.App.MsfsEfb.IsPackageComplete(community) && CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle),
+            "a partial package must be offered for repair");
+        Check(CheckerenList.App.MsfsEfb.Install(bundle, community).Ok && CheckerenList.App.MsfsEfb.IsPackageComplete(community),
+            "repair install failed");
+        Directory.Delete(Path.Combine(community, "checkerenlist-efb"), true);
+        Check(CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle), "missing package must need installation");
     }
     finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
     var defaults = new CheckerenList.App.AppSettings();
