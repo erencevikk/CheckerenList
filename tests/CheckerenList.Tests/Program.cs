@@ -1820,6 +1820,48 @@ Test("737 runway start: the first checklist by itself is After takeoff, once air
     Check(came.Count == 1 && came[0].Id == "after_takeoff" && came[0].Phase == FlightPhase.Climb, "after take-off: " + string.Join(",", came) + " in " + phase.Phase);
 });
 
+Test("runway start: a shallow sink just after take-off with flaps/gear out is not an Approach", () =>
+{
+    var (session, _, _, _) = NewSession();
+    var offered = new List<string>();
+    var active = new List<string>();
+    session.Offered += l => offered.Add(l.Id);
+    var v = Flight(true, 0);
+    v[Sig.OnRunway] = 1; v["a32x.parkBrake"] = 0; v["a32x.flaps"] = 2; v["a32x.gearLever"] = 1;
+    v[Sig.GearHandle] = 1; v[Sig.FlapsHandle] = 2;
+    int t = 0;
+    Run(session, ref t, 20, v);
+    Check(session.StartedWithEnginesRunning, "runway start not flagged");
+    foreach (var speed in new[] { 20, 40, 60, 80, 100, 120, 140, 150 }) { v[Sig.GroundSpeed] = speed; Run(session, ref t, 1, v); }
+    v[Sig.OnGround] = 0; v[Sig.OnRunway] = 0; v[Sig.GroundSpeed] = 170; v[Sig.Agl] = 600; v[Sig.Altitude] = 900; v[Sig.VerticalSpeed] = 1800;
+    Run(session, ref t, 4, v);
+    v[Sig.Agl] = 1600; v[Sig.Altitude] = 1900; v[Sig.VerticalSpeed] = 1500;
+    Run(session, ref t, 6, v);
+    Check(session.Phase.Phase == FlightPhase.Climb, "phase after lift-off: " + session.Phase.Phase);
+    // Level-off / shallow sink still in the initial climb, flaps and gear out, below 3000 ft AGL.
+    for (int i = 0; i < 20; i++)
+    {
+        v[Sig.Agl] = 1600 - i * 5; v[Sig.Altitude] = 1900 - i * 5; v[Sig.VerticalSpeed] = -400; v[Sig.GroundSpeed] = 175;
+        Run(session, ref t, 1, v);
+        if (session.Engine.Active) active.Add(session.Engine.Checklist!.Id);
+    }
+    Check(session.Phase.Phase == FlightPhase.Climb, "early sink changed the phase: " + session.Phase.Phase);
+    Check(active.Count == 0 && offered.Count == 0, "early chatter: " + string.Join(",", active.Concat(offered)));
+    // A real descent after climbing above 3000 ft AGL still becomes Approach.
+    for (int i = 0; i < 6; i++)
+    {
+        v[Sig.Agl] = 3500 + i * 50; v[Sig.Altitude] = 3800 + i * 50; v[Sig.VerticalSpeed] = 1200;
+        Run(session, ref t, 1, v);
+    }
+    Check(session.Phase.Phase == FlightPhase.Climb, "climb above 3000 ft AGL: " + session.Phase.Phase);
+    for (int i = 0; i < 16; i++)
+    {
+        v[Sig.Agl] = 2500 - i * 5; v[Sig.Altitude] = 2800 - i * 5; v[Sig.VerticalSpeed] = -400; v[Sig.GroundSpeed] = 180;
+        Run(session, ref t, 1, v);
+    }
+    Check(session.Phase.Phase == FlightPhase.Approach, "descent after a real climb must become Approach: " + session.Phase.Phase);
+});
+
 Test("corner notification: item while open, gone after a short 'complete', offer while one waits", () =>
 {
     var (session, _, _, _) = NewSession();

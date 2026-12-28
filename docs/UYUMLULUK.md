@@ -1,5 +1,9 @@
 # Uyumluluk ve test matrisi
 
+## 28.12.2026 — pistte başlama: erken Approach düzeltmesi
+
+- RunwayStart sonrası 1620 ft AGL kalkışta yanlış Climb→Approach (maxAgl < 3000) düzeltildi; regresyon testiyle **259/259** test geçti. Canlı MSFS uçuşunda henüz denenmedi.
+
 ## 28.12.2026 — açılışta MSFS 2024 EFB kurulum teklifi (0.6.31 kaynağı, yayınlanmadı)
 
 - **258/258** otomatik test geçti: Community klasörü doğrulama, elle seçilen Community'nin UserCfg'nin önüne geçmesi, Community adı taşımayan klasörün reddi, yeni EFB ayar varsayılanları, 10 dilde teklif/ayar metinleri.

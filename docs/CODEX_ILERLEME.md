@@ -1,5 +1,11 @@
 # CheckerenList Codex ilerlemesi
 
+## 28.12.2026 — pistte başlama: kalkıştan hemen sonra yanlış Approach (v0.6.31 kaynağı)
+
+- **Belirti:** Pistte başlayan Fenix A321 uçuşunda (ucus-gunlugu 19:49:57 RunwayStart, 19:54:34 kalkış) uygulama kalkıştan 19 sn sonra 1620 ft AGL'de Approach checklistini okumaya başladı (`read approach (its moment)`, 19:55:40).
+- **Neden:** `Phase.Next` içindeki Climb→Approach kuralı (`lowAndDown && vs < -300 && (gearDown || flapsOut)`) kalkıştan hemen sonraki hafif alçalmayı/ufku kapatmayı, gear ve flap'lar hâlâ dışarıdayken gerçek yaklaşma sayıyordu; Approach tetikleyicisi (Descent/Approach + AGL < 10000) da hemen ateşleniyordu. RunwayStart, ≤ Taxi fazlı departure listelerini doğru şekilde bastırıyordu; sorun Approach'un erken fazından geliyordu.
+- **Düzeltme (`src/CheckerenList.Core/Phase.cs`):** `maxAgl` (bu bacakta ulaşılan en yüksek AGL) eklendi; Climb→Approach artık yalnız `maxAgl >= 3000` olduktan sonra (gerçek bir tırmanış sonrası inişte) kabul ediliyor. Test eklendi: pistten kalkıp 1600 ft AGL'de -400 fpm ile flap/gear dışarıda uçmak Climb'da kalır ve hiçbir checklist okumaz; 3000 ft AGL üzerine çıkıp sonra alçalmak hâlâ Approach'a geçer. **259/259** test geçti.
+
 ## 28.12.2026 — v0.6.31 kaynağı: açılışta MSFS 2024 EFB kurulum teklifi (PilotPing benzeri)
 
 - **PilotPing incelemesi:** PilotPing açılışta Community klasörünü ve kendi paketlerini (`pilotping-efb`, `pilotping-panel`) tarar; eksik/eski paket için "Kur / Şimdi değil / Bir daha sorma" teklif penceresi gösterir, Community klasörünü elle değiştirme/otomatik bulma sunar ve yalnız kendi paket klasörlerine dokunur; `--msfs` ile başlatılınca teklif göstermez. Bu akış CheckerenList'in WPF yapısına uyarlandı.

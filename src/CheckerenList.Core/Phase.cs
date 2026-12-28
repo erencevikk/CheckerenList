@@ -25,6 +25,8 @@ public sealed class PhaseEngine
     private double? lastLat, lastLon;
     private bool lastOnGround;
     private double maxAltitude = double.MinValue;
+    /// <summary>Highest AGL reached in this leg; keeps the first shallow sink after take-off from looking like an approach.</summary>
+    private double maxAgl = double.MinValue;
     /// <summary>The lowest altitude of the approach being flown: a gentle go-around shows as height gained from it.</summary>
     private double approachLow = double.MaxValue;
     /// <summary>A restarted app was told that this aircraft has just flown.</summary>
@@ -52,6 +54,7 @@ public sealed class PhaseEngine
         candidate = FlightPhase.Unknown;
         approachLow = double.MaxValue;
         maxAltitude = double.MinValue;
+        maxAgl = double.MinValue;
         if (Phase == FlightPhase.AfterLanding)
             Phase = enginesRunning ? FlightPhase.EngineStart : FlightPhase.Parked;
     }
@@ -73,6 +76,7 @@ public sealed class PhaseEngine
         lastLat = lastLon = null;
         session = aircraft = flight = "";
         maxAltitude = double.MinValue;
+        maxAgl = double.MinValue;
     }
 
     private void ResetTimers()
@@ -152,6 +156,7 @@ public sealed class PhaseEngine
             HasFlown = false;
             TouchdownAt = null;
             maxAltitude = double.MinValue;
+            maxAgl = double.MinValue;
             runwayLookUntil = null;
             ResetTimers();
             events.Add(new(PhaseEventKind.Reset, old, FlightPhase.Unknown));
@@ -192,6 +197,7 @@ public sealed class PhaseEngine
             TouchdownAt = null;
             HasFlown = true;
             if (s.Read(Sig.Altitude, now) is { } altitude) maxAltitude = Math.Max(maxAltitude, altitude);
+            if (!double.IsNaN(agl)) maxAgl = Math.Max(maxAgl, agl);
         }
 
         if (Phase is not (FlightPhase.Approach or FlightPhase.Landing)) approachLow = double.MaxValue;
@@ -294,7 +300,8 @@ public sealed class PhaseEngine
                 if (agl > 800 && Math.Abs(vs) < 300 && !flapsOut) return (FlightPhase.Climb, 20);
                 return same;
             case FlightPhase.Climb:
-                if (lowAndDown && vs < -300 && (gearDown || flapsOut)) return (FlightPhase.Approach, 8);
+                // Only after a real climb: a shallow sink just after take-off with gear/flaps still out is not an approach.
+                if (lowAndDown && vs < -300 && (gearDown || flapsOut) && maxAgl >= 3000) return (FlightPhase.Approach, 8);
                 if (vs < -500) return (FlightPhase.Descent, wellBelowTop ? 30 : 90);
                 if (Math.Abs(vs) < 300 && agl > 3000 && nearTop) return (FlightPhase.Cruise, 120);
                 return same;
