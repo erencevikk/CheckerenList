@@ -1862,6 +1862,30 @@ Test("runway start: a shallow sink just after take-off with flaps/gear out is no
     Check(session.Phase.Phase == FlightPhase.Approach, "descent after a real climb must become Approach: " + session.Phase.Phase);
 });
 
+Test("Fenix runway start with a late runway signal: Before start is not read while still stationary", () =>
+{
+    var (session, _, _, _) = NewSession();
+    var read = new List<string>();
+    session.Offered += l => read.Add(l.Id);
+    var v = Flight(true, 0);
+    v[Sig.Engine1] = 0; v[Sig.Engine2] = 0; v["a32x.parkBrake"] = 1; v["a32x.beacon"] = 0; v["a32x.seatBelts"] = 0;
+    int t = 0;
+    void Go(int seconds)
+    {
+        for (int i = 0; i < seconds; i++)
+        {
+            Run(session, ref t, 1, v);
+            if (session.Engine.Active && !read.Contains(session.Engine.Checklist!.Id)) read.Add(session.Engine.Checklist.Id);
+        }
+    }
+    Go(22);
+    Check(session.Phase.Phase == FlightPhase.Parked, "phase before late runway signal: " + session.Phase.Phase);
+    v[Sig.OnRunway] = 1; v["a32x.beacon"] = 1; v["a32x.seatBelts"] = 1; v[Sig.Engine1] = 1; v[Sig.Engine2] = 1;
+    Go(40);
+    Check(session.StartedWithEnginesRunning, "late runway start not flagged");
+    Check(read.Count == 0, "came by itself while stationary on the runway: " + string.Join(",", read));
+});
+
 Test("corner notification: item while open, gone after a short 'complete', offer while one waits", () =>
 {
     var (session, _, _, _) = NewSession();

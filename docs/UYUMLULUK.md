@@ -2,7 +2,7 @@
 
 ## 28.12.2026 — pistte başlama: erken Approach düzeltmesi
 
-- RunwayStart sonrası 1620 ft AGL kalkışta yanlış Climb→Approach (maxAgl < 3000) düzeltildi; regresyon testiyle **259/259** test geçti. Canlı MSFS uçuşunda henüz denenmedi.
+- RunwayStart sonrası 1620 ft AGL kalkışta yanlış Climb→Approach (maxAgl < 3000) ve 19:08 oturumunda geç gelen runway sinyali yüzünden RunwayStart'ın kaçırılması (45 sn bekleme, hareket edince kapatma) düzeltildi; regresyon testleriyle **260/260** test geçti. Canlı MSFS uçuşunda henüz denenmedi.
 
 ## 28.12.2026 — açılışta MSFS 2024 EFB kurulum teklifi (0.6.31 kaynağı, yayınlanmadı)
 

@@ -9,7 +9,7 @@
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
-  ![259 tests](https://img.shields.io/badge/tests-259-2e7d32?style=flat-square)
+  ![260 tests](https://img.shields.io/badge/tests-260-2e7d32?style=flat-square)
   [![Source license GPL-3.0](https://img.shields.io/badge/Source-GPL--3.0-006b80?style=flat-square)](LICENSE)
 
   **[English](#-english) · [Türkçe](#-türkçe) · [⬇️ Download / İndir](https://github.com/erencevikk/CheckerenList/releases/latest) · [▶️ Video](https://youtu.be/vOq34GsPcb4) · [Illustrated guide / Görsel kılavuz](docs/CheckerenList_Kilavuz.pdf)**
@@ -266,7 +266,7 @@ flowchart LR
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
 | `efb/` | MSFS 2024 EFB tablet uygulaması kaynakları ve derlenmiş `checkerenlist-efb` paketi (`efb/build.ps1`) |
-| `tests/` | Otomatik regresyon ve I18n testleri (**259 test**; ayrıntılar [uyumluluk matrisinde](docs/UYUMLULUK.md)) |
+| `tests/` | Otomatik regresyon ve I18n testleri (**260 test**; ayrıntılar [uyumluluk matrisinde](docs/UYUMLULUK.md)) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 

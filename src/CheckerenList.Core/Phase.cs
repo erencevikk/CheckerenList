@@ -61,7 +61,8 @@ public sealed class PhaseEngine
     /// <summary>While set: the flight has only just been joined on the ground and may turn out to be on a runway.
     /// The engines say nothing about that: an add-on may start them some seconds after loading.</summary>
     private DateTimeOffset? runwayLookUntil;
-    private const double RunwayLookSeconds = 15;
+    /// <summary>Add-ons such as Fenix may take 20-30 s after loading before the runway signal (and the real engines) arrive.</summary>
+    private const double RunwayLookSeconds = 45;
     private readonly Queue<(DateTimeOffset Time, double Speed)> speeds = new();
     private readonly List<PhaseEvent> events = [];
 
@@ -177,10 +178,10 @@ public sealed class PhaseEngine
             firstSeen ??= s.Time;
             if (onGround && !enginesKnown && s.Time - firstSeen < TimeSpan.FromSeconds(10)) return events;
             Initialise(s, onGround, gs, vs, agl, engines, parkBrake);
-            LookForRunwayStart(s, onGround, now);
+            LookForRunwayStart(s, onGround, gs, now);
             return events;
         }
-        LookForRunwayStart(s, onGround, now);
+        LookForRunwayStart(s, onGround, gs, now);
 
         speeds.Enqueue((s.Time, gs));
         while (speeds.Count > 0 && s.Time - speeds.Peek().Time > TimeSpan.FromSeconds(4)) speeds.Dequeue();
@@ -369,10 +370,10 @@ public sealed class PhaseEngine
     }
 
     /// <summary>First seen standing on a runway: the departure is already behind, whatever the engines say.</summary>
-    private void LookForRunwayStart(Snapshot s, bool onGround, DateTimeOffset now)
+    private void LookForRunwayStart(Snapshot s, bool onGround, double gs, DateTimeOffset now)
     {
         if (runwayLookUntil is not { } until || Phase == FlightPhase.Unknown) return;
-        if (!onGround || HasFlown || s.Time > until || Phase == FlightPhase.Takeoff) { runwayLookUntil = null; return; }
+        if (!onGround || HasFlown || gs > 1 || s.Time > until || Phase == FlightPhase.Takeoff) { runwayLookUntil = null; return; }
         if ((s.Read(Sig.OnRunway, now) ?? 0) <= 0.5) return;
         runwayLookUntil = null;
         events.Add(new(PhaseEventKind.RunwayStart, Phase, Phase));
