@@ -14,6 +14,13 @@ public static class ReleaseNotes
 {
     public static readonly IReadOnlyList<ReleaseNote> All =
     [
+        new(new AppVersion(0, 6, 32),
+        [
+            ("MSFS 2024 EFB tablet uygulaması: CheckerenList artık uçak içi EFB'de uygulama olarak açılıyor (VR dahil). Açılışta Community klasörüne kurulum/güncelleme önerilir; Ayarlar → Gelişmiş bölümünden elle kurulabilir ve Community klasörü değiştirilebilir. Gerçek EFB/VR içinde henüz denenmedi.",
+             "MSFS 2024 EFB tablet app: CheckerenList now opens as an app in the in-cockpit EFB (including VR). At startup it offers to install/update it in the Community folder; Settings → Advanced also installs it manually and lets you change the Community folder. Not yet tested inside the EFB/VR."),
+            ("Pist başlangıcı düzeltmeleri: kalkıştan hemen sonra yanlış Approach checklistinin okunması ve geç gelen runway sinyali yüzünden Before start'ın erken okunması engellendi; geç runway sinyali için 45 sn bekleniyor.",
+             "Runway-start fixes: prevented the Approach checklist from being read right after take-off and Before start from being read too early when the runway signal arrives late; the runway signal is now awaited for up to 45 s.")
+        ]),
         new(new AppVersion(0, 6, 31),
         [
             ("MSFS'in başlattığı (EXE.xml) kopya, MSFS kapanınca 10 saniye sonra kendiliğinden çıkar. Elle ya da Windows'la açılan kopya açık kalır. Ayarlar → Hızlı kurulum → MSFS kapanınca kapatılabilir.",

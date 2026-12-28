@@ -1,5 +1,13 @@
 # Uyumluluk ve test matrisi
 
+## 29.12.2026 — v0.6.32 sürümü
+
+- **261/261** otomatik test geçti: EFB paket testleri (loopback sayfası/ping/CORS, token'sız state 403, EFB başlığı, Host doğrulaması, Community klasörü doğrulama/seçim, kurulum/onarım/symlink/atomik kopya, paket sürümü uygulama sürümüyle eşit) ve pist başlangıcı regresyonları (kalkış sonrası erken alçalma, geç runway sinyali 45 sn, touch-and-go tırmanış profili, negatif sürüm bileşeni).
+- Görsel denetim: EFB sayfası, Ayarlar EFB bölümü, açılış teklifi ve VR kneeboard görünümü `docs/gosterim/` altında; hy4-flash, mimo-v2.6-flash ve üst denetim claude-haiku-5-5 tarafından **TEMİZ** bulundu.
+- **Kod denetimi:** hy4-flash, mimo-v2.6-flash, üst denetim claude-haiku-5-5 ve Antigravity Gemini (gemini-4-neon-high); bulgular düzeltildi (bkz. aşağıdaki 28.12.2026 bölümleri). Son Haiku turu: release önünde engel yok.
+- **Paket:** `dist\CheckerenList-0.6.32-win-x64.zip` (245.304.268 bayt, SHA-256 `FF66B56625E15E507EC2DE7F2C9E4C77EDDE3A350292ADAB10DC73460327A746`); zip içinde `CheckerenList.exe`, `paket-manifest.json`, `SimConnect.dll`, ses modeli ve `efb/checkerenlist-efb/manifest.json` (`package_version` 0.6.32) doğrulandı.
+- **Sınanmadı:** canlı MSFS 2024 uçuşu, gerçek EFB içinde uygulama listesi/iframe/XHR, VR'da EFB kullanımı, gerçek Community klasörüyle açılış teklifi ve kurulumu, canlı pist başlangıcı.
+
 ## 28.12.2026 — pistte başlama: erken Approach düzeltmesi
 
 - RunwayStart sonrası 1620 ft AGL kalkışta yanlış Climb→Approach (maxAgl < 3000) ve 19:08 oturumunda geç gelen runway sinyali yüzünden RunwayStart'ın kaçırılması (45 sn bekleme, hareket edince kapatma) düzeltildi; regresyon testleriyle **260/260** test geçti. Canlı MSFS uçuşunda henüz denenmedi.

@@ -2360,6 +2360,35 @@ Test("touch-and-go goes back to take-off without ending the leg", () =>
     Check(!log.Any(e => e.Kind == PhaseEventKind.NewLeg) && !log.Any(e => e.To == FlightPhase.AfterLanding), "treated as full landing");
 });
 
+Test("touch-and-go starts a fresh climb profile: a shallow sink with gear/flaps out is not an Approach", () =>
+{
+    var engine = new PhaseEngine(); var log = new List<PhaseEvent>(); int t = 0;
+    Feed(engine, log, ref t, 5, _ => Flight(true, 12));
+    Feed(engine, log, ref t, 10, i => Flight(true, 20 + i * 12));
+    // Climb above 3000 ft AGL so the first leg has a tall climb profile.
+    Feed(engine, log, ref t, 10, i => Flight(false, 160, 3400 + i * 20, 1000, 3700 + i * 20));
+    Check(engine.Phase == FlightPhase.Climb, "no climb: " + engine.Phase);
+    ToFinal(engine, log, ref t);
+    var shortFinal = Flight(false, 140, 300, -700, 600); shortFinal[Sig.GearHandle] = 1;
+    Feed(engine, log, ref t, 8, _ => shortFinal);
+    Check(engine.Phase == FlightPhase.Landing, "not landing: " + engine.Phase);
+    Feed(engine, log, ref t, 4, i => Flight(true, 120 - i * 2));
+    Feed(engine, log, ref t, 10, i => Flight(true, 112 + i * 4));
+    Feed(engine, log, ref t, 8, _ => Flight(false, 160, 300, 1800, 600));
+    Check(log.Any(e => e.Kind == PhaseEventKind.TouchAndGo), "no touch-and-go");
+    Feed(engine, log, ref t, 8, _ => Flight(false, 160, 1700, 1500, 2000));
+    Check(engine.Phase == FlightPhase.Climb, "no climb after touch-and-go: " + engine.Phase);
+    int after = log.Count;
+    for (int i = 0; i < 20; i++)
+    {
+        var f = Flight(false, 175, 1600 - i * 5, -400, 1900 - i * 5);
+        f[Sig.GearHandle] = 1; f[Sig.FlapsHandle] = 2;
+        Feed(engine, log, ref t, 1, _ => f);
+    }
+    Check(engine.Phase == FlightPhase.Climb, "early sink after touch-and-go changed the phase: " + engine.Phase);
+    Check(!log.Skip(after).Any(e => e.To == FlightPhase.Approach), "Approach read after touch-and-go");
+});
+
 Test("go-around is detected", () =>
 {
     var engine = new PhaseEngine(); var log = new List<PhaseEvent>(); int t = 0;
@@ -4896,6 +4925,8 @@ Test("MSFS 2024 EFB package uses UserCfg, installs only its own folder and stays
               CheckerenList.App.MsfsEfb.CompareVersions("0.6.32-beta", "0.6.32") < 0 &&
               CheckerenList.App.MsfsEfb.CompareVersions("0.6.32", "0.6.32-beta") > 0 &&
               CheckerenList.App.MsfsEfb.CompareVersions("0.6.30", "0.6.31") < 0, "version comparison wrong");
+        Check(CheckerenList.App.MsfsEfb.CompareVersions("-1.-2", "0.0.0") == 0 &&
+              CheckerenList.App.MsfsEfb.CompareVersions("-1.0.0", "0.0.0") == 0, "negative version components must clamp to zero");
         Check(CheckerenList.App.MsfsEfb.IsPackageComplete(community) && !CheckerenList.App.MsfsEfb.NeedsInstallOrUpdate(community, bundle),
             "whole installed package should be up to date");
         File.Delete(Path.Combine(community, "checkerenlist-efb", "html_ui", "efb_ui", "efb_apps", "CheckerenList", "CheckerenList.js"));

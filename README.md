@@ -5,11 +5,11 @@
 
   **Uçuş simülasyonu için sesli checklist yardımcısı**
 
-  [![Release 0.6.31](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
+  [![Release 0.6.32](https://img.shields.io/github/v/release/erencevikk/CheckerenList?style=flat-square&label=release&color=006b80)](https://github.com/erencevikk/CheckerenList/releases/latest)
   ![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%2F11_x64-17263a?style=flat-square)
   ![MSFS 2020 and 2024](https://img.shields.io/badge/MSFS-2020_%26_2024-17263a?style=flat-square)
   ![X-Plane 12](https://img.shields.io/badge/X--Plane-12-17263a?style=flat-square)
-  ![260 tests](https://img.shields.io/badge/tests-260-2e7d32?style=flat-square)
+  ![261 tests](https://img.shields.io/badge/tests-261-2e7d32?style=flat-square)
   [![Source license GPL-3.0](https://img.shields.io/badge/Source-GPL--3.0-006b80?style=flat-square)](LICENSE)
 
   **[English](#-english) · [Türkçe](#-türkçe) · [⬇️ Download / İndir](https://github.com/erencevikk/CheckerenList/releases/latest) · [▶️ Video](https://youtu.be/vOq34GsPcb4) · [Illustrated guide / Görsel kılavuz](docs/CheckerenList_Kilavuz.pdf)**
@@ -26,7 +26,7 @@
 
 | Requirements | Download |
 | --- | --- |
-| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.31 public beta:** [`CheckerenList-0.6.31-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.31) and its SHA-256 file on the Releases page. |
+| Windows 10/11 x64. MSFS 2020/2024 or X-Plane 12 for live use (you can also try it without a simulator). 10 UI languages (default: English; Turkish, German, Spanish, French, Portuguese (Brazil), Italian, Polish, Russian, Simplified Chinese). A microphone is optional. No account, no API key. | **0.6.32 public beta:** [`CheckerenList-0.6.32-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.32) and its SHA-256 file on the Releases page. |
 
 **Aircraft:** Airbus A320 family (Fenix, FlyByWire, iniBuilds, FSLabs, ToLiss), A330 (iniBuilds, Headwind), A350 (iniBuilds), Boeing 737 (PMDG 737 NG, iFly 737 MAX), Boeing 777 (PMDG), Embraer Phenom 300E (FSReborn; new in 0.6.27, not yet tried in the aircraft). Other aircraft get a simple checklist that you confirm item by item.
 
@@ -51,9 +51,9 @@
 > [!IMPORTANT]
 > For flight simulation only. The executable is **not code-signed**, so Windows SmartScreen may warn you (**More info → Run anyway**). Check your download first:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.31-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.32-win-x64.zip -Algorithm SHA256
 > ```
-> If the value differs from `CheckerenList-0.6.31-win-x64.sha256.txt` on the Releases page, do not run it.
+> If the value differs from `CheckerenList-0.6.32-win-x64.sha256.txt` on the Releases page, do not run it.
 
 ➡️ The detailed sections below are in Turkish. Key docs: [compatibility](docs/UYUMLULUK.md), [architecture](docs/MIMARI.md), [aircraft inventory](docs/ENVANTER.md).
 
@@ -70,7 +70,7 @@
 
 | Gereksinimler | İndirme |
 | --- | --- |
-| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.31 herkese açık beta:** [`CheckerenList-0.6.31-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.31) ve SHA-256 dosyası Releases sayfasında. |
+| Windows 10/11 x64. Canlı kullanım için MSFS 2020/2024 veya X-Plane 12 (simülatörsüz de denenebilir). 10 arayüz dili (varsayılan: İngilizce; Türkçe, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, İtalyanca, Lehçe, Rusça, Basitleştirilmiş Çince). Mikrofon isteğe bağlıdır. Hesap veya API anahtarı gerekmez. | **0.6.32 herkese açık beta:** [`CheckerenList-0.6.32-win-x64.zip`](https://github.com/erencevikk/CheckerenList/releases/tag/v0.6.32) ve SHA-256 dosyası Releases sayfasında. |
 
 **VR:** **Ayarlar → Gelişmiş → VR'da kullan** bölümünden yerel kneeboard'ı açıp `127.0.0.1` VR adresini (`?vr=1`) kopyalayabilir, **OpenKneeboard** (Web Dashboard), **OVR Toolkit** veya **XSOverlay** içinde büyük, yüksek kontrastlı görünümü kullanabilirsin. MSFS 2024'te CheckerenList açılışta paketle gelen **CheckerenList** EFB uygulamasını bulunan Community klasörüne kurmayı/güncellemeyi önerir; **Ayarlar → MSFS 2024 EFB tablet uygulaması** elle kurar, durumu gösterir ve istersen başka bir Community klasörü seçmeni sağlar. Sonra uçak içi EFB tabletinden (VR dahil) CheckerenList'i aç. Sesli bas-konuş VR'da da aynı şekilde çalışır *(gerçek VR gözlüğüyle ve EFB'de henüz denenmedi)*.
 
@@ -89,9 +89,9 @@
 > [!IMPORTANT]
 > Yalnız uçuş simülasyonu içindir, gerçek uçuşta kullanılmaz. EXE **kod imzalı değildir** (sertifika ücretli), bu yüzden Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı doğrula:
 > ```powershell
-> Get-FileHash .\CheckerenList-0.6.31-win-x64.zip -Algorithm SHA256
+> Get-FileHash .\CheckerenList-0.6.32-win-x64.zip -Algorithm SHA256
 > ```
-> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.31-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
+> Çıkan değer Releases sayfasındaki `CheckerenList-0.6.32-win-x64.sha256.txt` ile **aynı değilse** dosyayı çalıştırma.
 
 ## ✨ Özellikler
 
@@ -266,7 +266,7 @@ flowchart LR
 | `samples/` | Simülatörsüz deneme için örnek uçuş senaryoları |
 | `tools/` | Test ve yayın araçları (`SimKayit`, `SimPilot`, `SimKumanda`, `yayinla.ps1`…) |
 | `efb/` | MSFS 2024 EFB tablet uygulaması kaynakları ve derlenmiş `checkerenlist-efb` paketi (`efb/build.ps1`) |
-| `tests/` | Otomatik regresyon ve I18n testleri (**260 test**; ayrıntılar [uyumluluk matrisinde](docs/UYUMLULUK.md)) |
+| `tests/` | Otomatik regresyon ve I18n testleri (**261 test**; ayrıntılar [uyumluluk matrisinde](docs/UYUMLULUK.md)) |
 
 ### 🛡️ Yanlış otomatik onaya karşı kurallar
 
@@ -333,8 +333,8 @@ Yapay zeka asistanları ve katkıcılar için kurallar: [AGENTS.md](AGENTS.md).
 - [x] 10.000 ft anonsu ve telsizin kestiği checklist sözlerinin susmaması (0.6.28); uçuşta denenmesi bekliyor
 - [x] Ses seviyesi %200'e kadar (limiter ile) ve VR uyumlu büyük/yüksek kontrastlı kneeboard görünümü + Ayarlar VR rehberi (0.6.30)
 - [x] MSFS'in açtığı kopyanın MSFS kapanınca kendiliğinden çıkması (0.6.31); canlı MSFS'te denenmesi bekliyor
-- [x] MSFS 2024 EFB tablet uygulaması (`checkerenlist-efb`) ve Ayarlar'dan tek tıkla kurulum (0.6.31 kaynağı, yayınlanmadı)
-- [x] Açılışta PilotPing benzeri EFB kurulum/güncelleme teklifi, Community klasörü seçimi ve "bir daha sorma" (0.6.31 kaynağı, yayınlanmadı)
+- [x] MSFS 2024 EFB tablet uygulaması (`checkerenlist-efb`), açılışta Community'ye kurulum/güncelleme teklifi ve Ayarlar'dan kurulum (0.6.32)
+- [x] Pist başlangıcı: kalkıştan hemen sonra yanlış Approach ve geç runway sinyalinde erken Before start okuma düzeltmeleri (0.6.32); canlı uçuşta denenmesi bekliyor
 - [ ] VR gözlükte denenmesi bekliyor (OpenKneeboard, OVR Toolkit, XSOverlay)
 - [ ] MSFS 2024 EFB uygulamasının gerçek uçakta ve VR'da denenmesi
 - [ ] Açılışta EFB kurulum teklifinin gerçek MSFS 2024 Community klasörüyle denenmesi

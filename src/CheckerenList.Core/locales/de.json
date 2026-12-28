@@ -838,5 +838,7 @@
   "When CheckerenList starts, offer to install the MSFS 2024 EFB app if it is missing or outdated": "Beim Start von CheckerenList anbieten, die MSFS 2024 EFB-App zu installieren, wenn sie fehlt oder veraltet ist",
   "Don't ask again": "Nicht mehr fragen",
   "Install the CheckerenList EFB app": "CheckerenList EFB-App installieren",
-  "Update the CheckerenList EFB app": "CheckerenList EFB-App aktualisieren"
+  "Update the CheckerenList EFB app": "CheckerenList EFB-App aktualisieren",
+  "MSFS 2024 EFB tablet app: CheckerenList now opens as an app in the in-cockpit EFB (including VR). At startup it offers to install/update it in the Community folder; Settings → Advanced also installs it manually and lets you change the Community folder. Not yet tested inside the EFB/VR.": "MSFS 2024 EFB-Tablet-App: CheckerenList öffnet sich jetzt als App im Cockpit-EFB (auch in VR). Beim Start wird die Installation/Aktualisierung im Community-Ordner angeboten; unter Einstellungen → Erweitert lässt sie sich auch manuell installieren und der Community-Ordner ändern. Im EFB/VR noch nicht getestet.",
+  "Runway-start fixes: prevented the Approach checklist from being read right after take-off and Before start from being read too early when the runway signal arrives late; the runway signal is now awaited for up to 45 s.": "Korrekturen für den Start auf der Startbahn: Die Approach-Checkliste wird nicht mehr direkt nach dem Abheben gelesen und Before start nicht mehr zu früh gelesen, wenn das Startbahn-Signal verspätet kommt; auf das Signal wird jetzt bis zu 45 s gewartet."
 }

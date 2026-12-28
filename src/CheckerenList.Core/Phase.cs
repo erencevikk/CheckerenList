@@ -391,6 +391,8 @@ public sealed class PhaseEngine
         var old = Phase;
         Phase = next;
         candidate = FlightPhase.Unknown;
+        // A new take-off (also touch-and-go) starts its own climb profile.
+        if (next == FlightPhase.Takeoff && old != FlightPhase.Takeoff) maxAgl = double.MinValue;
         if (old is FlightPhase.Approach or FlightPhase.Landing && next == FlightPhase.Climb)
             events.Add(new(PhaseEventKind.GoAround, old, next));
         if (old is FlightPhase.Landing or FlightPhase.AfterLanding && next == FlightPhase.Takeoff && HasFlown)

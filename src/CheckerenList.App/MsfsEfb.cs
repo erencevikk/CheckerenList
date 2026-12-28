@@ -101,7 +101,11 @@ public static class MsfsEfb
             if (pre) clean = clean[..dash];
             string[] parts = clean.Split('.');
             int[] numbers = [0, 0, 0, 0];
-            for (int i = 0; i < parts.Length && i < 4; i++) int.TryParse(parts[i], out numbers[i]);
+            for (int i = 0; i < parts.Length && i < 4; i++)
+            {
+                int.TryParse(parts[i], out int part);
+                numbers[i] = Math.Max(0, part);
+            }
             return (new Version(numbers[0], numbers[1], numbers[2], numbers[3]), pre);
         }
         var a = Parse(left);

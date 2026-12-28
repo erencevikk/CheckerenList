@@ -19,7 +19,7 @@
   var HEALTH_CHECK_URL = 'http://127.0.0.1:8787/efb/ping';
   var APP_NAME = 'CheckerenList';
   var INTERNAL_NAME = 'CheckerenList';
-  var VERSION = '0.6.31';
+  var VERSION = '0.6.32';
 
   var EFB_API_VERSION = '1.0.3';
   var BASE_URL = 'coui://html_ui/efb_ui/efb_apps/' + INTERNAL_NAME;

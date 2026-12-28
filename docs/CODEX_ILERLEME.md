@@ -1,5 +1,14 @@
 # CheckerenList Codex ilerlemesi
 
+## 29.12.2026 — v0.6.32 sürümü (release)
+
+- **Kapsam:** 0.6.31 kaynağında kalan MSFS 2024 EFB tablet uygulaması (`checkerenlist-efb`) ve açılışta EFB kurulum/güncelleme teklifi (Community klasörü seçimi/otomatik bul/"bir daha sorma", Ayarlar → Gelişmiş bölümü) ilk kez yayınlanıyor; ayrıca pistte başlama düzeltmeleri: kalkıştan hemen sonra yanlış Approach (`maxAgl >= 3000` şartı), geç runway sinyali için 45 sn bekleme (hareket edince arama kapanır), touch-and-go sonrası tırmanış profilinin sıfırlanması (`Phase.Enter(Takeoff)` `maxAgl`'ı sıfırlar) ve `MsfsEfb.CompareVersions` negatif bileşenleri 0'a kırpar.
+- **Sürüm:** `CheckerenList.App.csproj` **0.6.32**, `ReleaseNotes.cs` + 8 locale dosyasında 0.6.32 sürüm notu (tr/en), `efb/build.ps1` ile EFB paketi 0.6.32 olarak yeniden üretildi (`manifest.json` `package_version` 0.6.32), README rozet/indirme/SHA adları ve yol haritası, `tools/paket/BENI OKU.txt` 0.6.32.
+- **Denetimler:** hy4-flash, mimo-v2.6-flash, claude-haiku-5-5 ve Antigravity Gemini (gemini-4-neon-high) kod denetimleri; bulgular düzeltildi (bkz. aşağıdaki 28.12.2026 bölümleri). Son Haiku turu: release önünde engel yok. Ardından 2 küçük bulgu düzeltildi ve bu oturumda regresyon testleri eklendi: touch-and-go sonrası erken alçalma Approach sayılmaz; negatif sürüm bileşeni 0'a kırpılır.
+- **Sınama:** `.NET SDK 10.0.404` Release derlemesi; **261/261** otomatik test geçti (yeni 2 regresyon testi dahil).
+- **Sınanmadı:** canlı MSFS 2024 uçuşu, gerçek EFB içinde uygulama listesi/iframe/XHR, VR'da EFB kullanımı, gerçek Community klasörüyle açılış teklifi, canlı pist başlangıcı.
+- **Release:** `tools/yayinla.ps1` ile `dist\CheckerenList-0.6.32` üretildi (EFB paketi `package_version` 0.6.32, EXE 0.6.32, `paket-manifest.json` 766 dosya); `dist\CheckerenList-0.6.32-win-x64.zip` 245.304.268 bayt, SHA-256 `FF66B56625E15E507EC2DE7F2C9E4C77EDDE3A350292ADAB10DC73460327A746`; kopyaları `release\0.6.32\` içinde, notlar `release\0.6.32\notlar.md`. Yayınlama/upload adımları Eren'in onayı sonrasında.
+
 ## 28.12.2026 — pistte başlama: kalkıştan hemen sonra yanlış Approach (v0.6.31 kaynağı)
 
 - **Belirti:** Pistte başlayan Fenix A321 uçuşunda (ucus-gunlugu 19:49:57 RunwayStart, 19:54:34 kalkış) uygulama kalkıştan 19 sn sonra 1620 ft AGL'de Approach checklistini okumaya başladı (`read approach (its moment)`, 19:55:40).
