@@ -6,6 +6,7 @@
 - Görsel denetim: EFB sayfası, Ayarlar EFB bölümü, açılış teklifi ve VR kneeboard görünümü `docs/gosterim/` altında; hy4-flash, mimo-v2.6-flash ve üst denetim claude-haiku-5-5 tarafından **TEMİZ** bulundu.
 - **Kod denetimi:** hy4-flash, mimo-v2.6-flash, üst denetim claude-haiku-5-5 ve Antigravity Gemini (gemini-4-neon-high); bulgular düzeltildi (bkz. aşağıdaki 28.12.2026 bölümleri). Son Haiku turu: release önünde engel yok.
 - **Paket:** `dist\CheckerenList-0.6.32-win-x64.zip` (245.304.268 bayt, SHA-256 `FF66B56625E15E507EC2DE7F2C9E4C77EDDE3A350292ADAB10DC73460327A746`); zip içinde `CheckerenList.exe`, `paket-manifest.json`, `SimConnect.dll`, ses modeli ve `efb/checkerenlist-efb/manifest.json` (`package_version` 0.6.32) doğrulandı.
+- **Yayın (29.12.2026):** GitHub release `v0.6.32` (tag `v0.6.32`, commit `7924b58`) ve flightsim.to sürümü **0.6.32** yayınlandı (Main Download, Major Update, `CheckerenList-0.6.32-win-x64_4hJak.zip`, 233.9 MB). Release paketi PC'de bir kez açıldı; canlı MSFS/EFB/VR uçuşu hâlâ sınanmadı.
 - **Sınanmadı:** canlı MSFS 2024 uçuşu, gerçek EFB içinde uygulama listesi/iframe/XHR, VR'da EFB kullanımı, gerçek Community klasörüyle açılış teklifi ve kurulumu, canlı pist başlangıcı.
 
 ## 28.12.2026 — pistte başlama: erken Approach düzeltmesi
